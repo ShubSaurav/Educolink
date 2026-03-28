@@ -5,8 +5,9 @@ import {
   IoFlagOutline, IoTimerOutline, IoCreateOutline, IoMoonOutline,
   IoStatsChartOutline, IoBriefcaseOutline, IoDocumentTextOutline,
   IoRocketOutline, IoPeopleOutline, IoPlayCircleOutline,
-  IoColorPaletteOutline, IoMoonSharp, IoBarChartOutline, IoAddOutline,
-  IoCheckmarkSharp, IoTrophyOutline, IoSparklesOutline, IoCloseOutline
+  IoColorPaletteOutline, IoMoonSharp, IoBarChartOutline,
+  IoCheckmarkSharp, IoTrophyOutline, IoSparklesOutline, IoCloseOutline,
+  IoTrashOutline
 } from 'react-icons/io5';
 import {
   GradientMesh, FloatingParticles, AnimatedGradientBg,
@@ -28,7 +29,7 @@ const modules = [
   { id: 'study', path: '/study-room', title: 'Study Room', icon: <IoPeopleOutline />, features: ['Collaborative studying', 'Real-time discussion'], className: 'study' },
   { id: 'lecture', path: '/lectures', title: 'Lecture Zone', icon: <IoPlayCircleOutline />, features: ['Video lectures', 'AI lecture summarizer'], className: 'lecture' },
   { id: 'visual', path: '/visual-labs', title: 'Visual Lab', icon: <IoColorPaletteOutline />, features: ['Flowchart maker', 'Mind map generator'], className: 'visual' },
-  { id: 'focus', path: '/break', title: 'Break Zone', icon: <IoMoonSharp />, features: ['Distraction-free', 'Ambient sounds'], className: 'focus' },
+  { id: 'focus', path: '/break', title: 'Break Zone', icon: <IoMoonSharp />, features: ['Distraction-free lock', 'Ambient focus toolkit'], className: 'focus' },
   { id: 'analytics', path: '/tools', title: 'Tools', icon: <IoBarChartOutline />, features: ['Study time tracking', 'Progress insights'], className: 'analytics-mod' },
 ];
 
@@ -43,8 +44,13 @@ const item = {
 };
 
 const FOCUS_PIN_KEY = 'educolink_focus_pin';
+const POMODORO_TODAY_SECONDS_KEY = 'educolink_pomodoro_today_seconds';
+const POMODORO_TODAY_DATE_KEY = 'educolink_pomodoro_today_date';
+const QUICK_NOTES_DRAFT_KEY = 'educolink_quick_note_draft';
+const QUICK_NOTES_LIST_KEY = 'educolink_quick_notes_list';
 
 const generatePin = () => String(Math.floor(1000 + Math.random() * 9000));
+const getTodayKey = () => new Date().toISOString().slice(0, 10);
 
 export default function Home() {
   const navigate = useNavigate();
@@ -52,6 +58,18 @@ export default function Home() {
   const [pomodoroTime, setPomodoroTime] = useState(25 * 60);
   const [isRunning, setIsRunning] = useState(false);
   const [selectedTimer, setSelectedTimer] = useState(25);
+  const [todayPomodoroDate, setTodayPomodoroDate] = useState(getTodayKey());
+  const [todayPomodoroSeconds, setTodayPomodoroSeconds] = useState(() => {
+    const today = getTodayKey();
+    const savedDate = localStorage.getItem(POMODORO_TODAY_DATE_KEY);
+    const saved = localStorage.getItem(POMODORO_TODAY_SECONDS_KEY);
+    const parsed = Number(saved);
+    if (savedDate !== today) {
+      return 0;
+    }
+
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  });
   const now = new Date();
   const twoDaysAgo = new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000).toISOString();
   const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
@@ -64,8 +82,22 @@ export default function Home() {
   const [goalHistory, setGoalHistory] = useState(initialGoals);
   const [showGoalHistory, setShowGoalHistory] = useState(false);
   const [newGoalText, setNewGoalText] = useState('');
-  const [quickNote, setQuickNote] = useState('');
+  const [quickNote, setQuickNote] = useState(() => localStorage.getItem(QUICK_NOTES_DRAFT_KEY) || '');
+  const [savedNotes, setSavedNotes] = useState(() => {
+    try {
+      const raw = localStorage.getItem(QUICK_NOTES_LIST_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
   const [dndActive, setDndActive] = useState(false);
+  const [focusDuration, setFocusDuration] = useState(45);
+  const [customFocusValue, setCustomFocusValue] = useState('');
+  const [customFocusUnit, setCustomFocusUnit] = useState('m');
+  const [focusEndAt, setFocusEndAt] = useState(null);
+  const [focusTimeLeft, setFocusTimeLeft] = useState(0);
   const [showPinSetupModal, setShowPinSetupModal] = useState(false);
   const [showPinUnlockModal, setShowPinUnlockModal] = useState(false);
   const [setupPin, setSetupPin] = useState('');
@@ -85,17 +117,60 @@ export default function Home() {
   useEffect(() => {
     let interval;
     if (isRunning && pomodoroTime > 0) {
-      interval = setInterval(() => setPomodoroTime((t) => t - 1), 1000);
+      interval = setInterval(() => {
+        setPomodoroTime((t) => t - 1);
+        setTodayPomodoroSeconds((s) => s + 1);
+      }, 1000);
     } else if (pomodoroTime === 0) {
       setIsRunning(false);
     }
     return () => clearInterval(interval);
   }, [isRunning, pomodoroTime]);
 
+  useEffect(() => {
+    localStorage.setItem(POMODORO_TODAY_SECONDS_KEY, String(todayPomodoroSeconds));
+    localStorage.setItem(POMODORO_TODAY_DATE_KEY, todayPomodoroDate);
+  }, [todayPomodoroDate, todayPomodoroSeconds]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const nowDay = getTodayKey();
+      if (nowDay !== todayPomodoroDate) {
+        setTodayPomodoroDate(nowDay);
+        setTodayPomodoroSeconds(0);
+      }
+    }, 60 * 1000);
+
+    return () => clearInterval(interval);
+  }, [todayPomodoroDate]);
+
+  useEffect(() => {
+    localStorage.setItem(QUICK_NOTES_DRAFT_KEY, quickNote);
+  }, [quickNote]);
+
+  useEffect(() => {
+    localStorage.setItem(QUICK_NOTES_LIST_KEY, JSON.stringify(savedNotes));
+  }, [savedNotes]);
+
   const formatTime = useCallback((seconds) => {
     const m = Math.floor(seconds / 60).toString().padStart(2, '0');
     const s = (seconds % 60).toString().padStart(2, '0');
     return `${m}:${s}`;
+  }, []);
+
+  const formatFocusClock = useCallback((seconds) => {
+    const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+    const s = (seconds % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  }, []);
+
+  const formatFocusDurationLabel = useCallback((minutes) => {
+    if (minutes % 60 === 0) {
+      const hours = minutes / 60;
+      return `${hours}h`;
+    }
+
+    return `${minutes}m`;
   }, []);
 
   const selectTimer = (mins) => {
@@ -151,6 +226,10 @@ export default function Home() {
     })
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   const barHeights = [60, 80, 45, 90, 70, 55, 85];
+  const totalSelectedSeconds = selectedTimer * 60;
+  const elapsedSeconds = Math.max(0, totalSelectedSeconds - pomodoroTime);
+  const timerFillPercentage = totalSelectedSeconds ? Math.min(100, Math.max(0, (elapsedSeconds / totalSelectedSeconds) * 100)) : 0;
+  const todayPomodoroHours = (todayPomodoroSeconds / 3600).toFixed(1);
 
   const formatGoalDate = (iso) => new Date(iso).toLocaleDateString(undefined, {
     month: 'short',
@@ -164,6 +243,56 @@ export default function Home() {
 
     const hours = (new Date(goal.completedAt).getTime() - new Date(goal.createdAt).getTime()) / (1000 * 60 * 60);
     return `${hours.toFixed(1)}h`;
+  };
+
+  const addQuickNote = () => {
+    const trimmed = quickNote.trim();
+    if (!trimmed) {
+      return;
+    }
+
+    const nextNote = {
+      id: Date.now(),
+      text: trimmed,
+      createdAt: new Date().toISOString(),
+    };
+
+    setSavedNotes((prev) => [nextNote, ...prev].slice(0, 30));
+    setQuickNote('');
+  };
+
+  const deleteQuickNote = (id) => {
+    setSavedNotes((prev) => prev.filter((note) => note.id !== id));
+  };
+
+  const clearQuickNoteDraft = () => {
+    setQuickNote('');
+  };
+
+  const formatNoteDate = (iso) => new Date(iso).toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+
+  const applyCustomFocusDuration = () => {
+    const parsed = Number(customFocusValue);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      return;
+    }
+
+    const minutes = customFocusUnit === 'h' ? parsed * 60 : parsed;
+    const safeMinutes = Math.min(480, Math.max(1, Math.round(minutes)));
+    setFocusDuration(safeMinutes);
+    setCustomFocusValue('');
+  };
+
+  const adjustCustomFocusValue = (delta) => {
+    const current = Number(customFocusValue || 0);
+    const maxValue = customFocusUnit === 'h' ? 8 : 480;
+    const next = Math.min(maxValue, Math.max(0, current + delta));
+    setCustomFocusValue(next ? String(next) : '');
   };
 
   const enterFullscreen = async () => {
@@ -181,6 +310,9 @@ export default function Home() {
   const enableFocusMode = async () => {
     setPinMessage('');
     setDndActive(true);
+    const nextEndAt = Date.now() + focusDuration * 60 * 1000;
+    setFocusEndAt(nextEndAt);
+    setFocusTimeLeft(focusDuration * 60);
     await enterFullscreen();
   };
 
@@ -249,6 +381,8 @@ export default function Home() {
     setShowPinUnlockModal(false);
     setPinMessage('');
     setDndActive(false);
+    setFocusEndAt(null);
+    setFocusTimeLeft(0);
 
     if (document.fullscreenElement) {
       await document.exitFullscreen().catch(() => {});
@@ -273,6 +407,21 @@ export default function Home() {
     document.addEventListener('fullscreenchange', onFullscreenChange);
     return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
   }, [dndActive]);
+
+  useEffect(() => {
+    if (!dndActive || !focusEndAt) {
+      return;
+    }
+
+    const tick = () => {
+      const remaining = Math.max(0, Math.floor((focusEndAt - Date.now()) / 1000));
+      setFocusTimeLeft(remaining);
+    };
+
+    tick();
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, [dndActive, focusEndAt]);
 
   return (
     <div className="home-page">
@@ -384,9 +533,6 @@ export default function Home() {
         <motion.div className="mini-card goal-tracker" variants={item}>
           <div className="mini-card-header">
             <div className="mini-card-icon"><IoFlagOutline /></div>
-            <button className="goal-add-btn" type="button" onClick={addGoal} aria-label="Add goal">
-              <IoAddOutline />
-            </button>
           </div>
           <div className="mini-card-title">Goal Tracker</div>
           <div className="goal-add-row">
@@ -431,8 +577,27 @@ export default function Home() {
 
         {/* Pomodoro Timer */}
         <motion.div className="mini-card pomodoro" variants={item}>
+          <div className="pomodoro-water-bg" aria-hidden="true">
+            <div className="pomodoro-water-outline">
+              <div className="pomodoro-water-fill" style={{ height: `${timerFillPercentage}%` }}>
+                <div className={`pomodoro-wave ${isRunning ? 'running' : ''}`} />
+                <div className={`pomodoro-drops ${isRunning ? 'running' : ''}`}>
+                  <span />
+                  <span />
+                  <span />
+                </div>
+                <div className="pomodoro-bubbles">
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              </div>
+            </div>
+          </div>
           <div className="mini-card-header">
             <div className="mini-card-icon"><IoTimerOutline /></div>
+            <div className="pomodoro-total-badge">{todayPomodoroHours}h today</div>
           </div>
           <div className="mini-card-title">Pomodoro</div>
           <div className="pomodoro-display">{formatTime(pomodoroTime)}</div>
@@ -464,10 +629,47 @@ export default function Home() {
           <div className="mini-card-title">Quick Notes</div>
           <textarea
             className="quick-note-input"
-            placeholder="Jot something down..."
+            placeholder="Write note and press + or Cmd/Ctrl + Enter"
             value={quickNote}
             onChange={(e) => setQuickNote(e.target.value)}
+            onKeyDown={(e) => {
+              if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                e.preventDefault();
+                addQuickNote();
+              }
+            }}
           />
+          <div className="quick-note-actions">
+            <button type="button" className="quick-note-btn" onClick={addQuickNote}>Save</button>
+            <button
+              type="button"
+              className="quick-note-btn"
+              onClick={clearQuickNoteDraft}
+              disabled={!quickNote.trim()}
+            >
+              Clear
+            </button>
+          </div>
+          <div className="quick-notes-list">
+            {savedNotes.length ? savedNotes.map((note) => (
+              <div key={note.id} className="quick-note-item">
+                <div className="quick-note-item-text">{note.text}</div>
+                <div className="quick-note-item-footer">
+                  <span>{formatNoteDate(note.createdAt)}</span>
+                  <button
+                    type="button"
+                    className="quick-note-delete"
+                    onClick={() => deleteQuickNote(note.id)}
+                    aria-label="Delete note"
+                  >
+                    <IoTrashOutline />
+                  </button>
+                </div>
+              </div>
+            )) : (
+              <div className="quick-notes-empty">No saved notes yet.</div>
+            )}
+          </div>
         </motion.div>
 
         {/* DND Toggle */}
@@ -475,7 +677,7 @@ export default function Home() {
           <div className="mini-card-header">
             <div className="mini-card-icon"><IoMoonOutline /></div>
           </div>
-          <div className="mini-card-title">Break Zone</div>
+          <div className="mini-card-title">Focus Mode</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: '0.5rem' }}>
             <div
               className={`toggle-track ${dndActive ? 'active' : ''}`}
@@ -487,8 +689,61 @@ export default function Home() {
               {dndActive ? 'Active' : 'Off'}
             </span>
           </div>
-          <p style={{ fontSize: '0.6875rem', color: 'var(--on-surface-variant)', marginTop: '0.5rem' }}>
-            {dndActive ? 'Notifications blocked' : 'Enable for focus'}
+          <div className="focus-presets" style={{ marginTop: '0.45rem' }}>
+            {[15, 25, 30, 45, 60, 90, 120, 180, 240].map((mins) => (
+              <button
+                key={mins}
+                type="button"
+                className={`focus-preset-btn ${focusDuration === mins ? 'active' : ''}`}
+                onClick={() => setFocusDuration(mins)}
+                disabled={dndActive}
+              >
+                {formatFocusDurationLabel(mins)}
+              </button>
+            ))}
+          </div>
+          <div className="focus-manual-row">
+            <input
+              type="text"
+              inputMode="numeric"
+              className="focus-manual-input"
+              placeholder="Custom time"
+              value={customFocusValue}
+              onChange={(e) => setCustomFocusValue(e.target.value.replace(/[^\d]/g, ''))}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  adjustCustomFocusValue(1);
+                }
+                if (e.key === 'ArrowDown') {
+                  e.preventDefault();
+                  adjustCustomFocusValue(-1);
+                }
+              }}
+              disabled={dndActive}
+            />
+            <select
+              className="focus-manual-unit"
+              value={customFocusUnit}
+              onChange={(e) => setCustomFocusUnit(e.target.value)}
+              disabled={dndActive}
+            >
+              <option value="m">min</option>
+              <option value="h">hr</option>
+            </select>
+            <button
+              type="button"
+              className="focus-manual-apply"
+              onClick={applyCustomFocusDuration}
+              disabled={dndActive || !customFocusValue}
+            >
+              Set
+            </button>
+          </div>
+          <p className="focus-next-session">
+            {dndActive
+              ? `Session left: ${formatFocusClock(focusTimeLeft)}`
+              : `Next session: ${formatFocusDurationLabel(focusDuration)}`}
           </p>
         </motion.div>
 
@@ -504,6 +759,7 @@ export default function Home() {
             ))}
           </div>
           <div className="insights-monthly-block">
+            <p>Pomodoro today: {todayPomodoroHours}h</p>
             <p>30d Completion: {monthlyCompletionRate}%</p>
             <p>Avg finish time: {avgCompletionHours ? `${avgCompletionHours.toFixed(1)}h` : '--'}</p>
             <p>Goals done: {monthlyDoneGoals}/{monthlySetGoals || 0}</p>
