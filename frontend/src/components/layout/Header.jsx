@@ -7,6 +7,7 @@ import {
   IoOpenOutline,
   IoCloseOutline,
 } from 'react-icons/io5';
+import FlipCardTimer from '../FlipCardTimer';
 import { useAuth } from '../../context/AuthContext';
 import { API_BASE_URL } from '../../services/api';
 
@@ -207,6 +208,7 @@ export default function Header() {
       </div>
 
         <div className="header-right">
+        <FlipCardTimer />
         <button className="btn-icon" title="Toggle Theme">
           <IoSunnyOutline />
         </button>

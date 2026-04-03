@@ -4,6 +4,7 @@ import Home from './pages/Home';
 import EducoAssist from './pages/EducoAssist';
 import NotesHub from './pages/NotesHub';
 import StudyRoom from './pages/StudyRoom';
+import Whiteboard from './pages/Whiteboard';
 import ProductivityTools from './pages/ProductivityTools';
 import VisualLabs from './pages/VisualLabs';
 import SmartWorkspace from './pages/SmartWorkspace';
@@ -22,6 +23,7 @@ import './styles/components.css';
 import './styles/animations.css';
 import './styles/decorations.css';
 import './styles/login.css';
+import './styles/workspace.css';
 
 function App() {
   return (
@@ -38,6 +40,7 @@ function App() {
                 <Route path="/educoassist" element={<EducoAssist />} />
                 <Route path="/notes" element={<NotesHub />} />
                 <Route path="/study-room" element={<StudyRoom />} />
+                <Route path="/whiteboard" element={<Whiteboard />} />
                 <Route path="/tools" element={<ProductivityTools />} />
                 <Route path="/visual-labs" element={<VisualLabs />} />
                 <Route path="/workspace" element={<SmartWorkspace />} />

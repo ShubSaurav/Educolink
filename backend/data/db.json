@@ -11,6 +11,31 @@
         "theme": "light",
         "focusMode": false
       }
+    },
+    {
+      "id": "usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7",
+      "name": "shubham saurav",
+      "email": "shubsaurav1710@gmail.com",
+      "authProvider": "google",
+      "createdAt": "2026-03-28T11:49:50.881Z",
+      "preferences": {
+        "theme": "light",
+        "focusMode": false
+      },
+      "updatedAt": "2026-04-01T12:46:54.713Z"
+    },
+    {
+      "id": "usr_fabeb17f-f1cf-4a0d-b5ff-d45050410830",
+      "name": "shubham saurav",
+      "email": "shubhamsaurav2264@gmail.com",
+      "passwordHash": "$2a$10$4g/KDRt37QR3y6jZSoksgec45zEU2V5WizZ3fM7ZzfubigBhdcBJO",
+      "authProvider": "local",
+      "createdAt": "2026-04-03T07:27:21.287Z",
+      "preferences": {
+        "theme": "light",
+        "focusMode": false
+      },
+      "updatedAt": "2026-04-03T07:27:21.287Z"
     }
   ]
 }

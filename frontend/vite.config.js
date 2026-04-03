@@ -9,4 +9,24 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/@techstark/opencv-js')) return 'openCv';
+          if (id.includes('node_modules/@mediapipe/hands')) return 'mediaPipeHands';
+          if (id.includes('node_modules/socket.io-client')) return 'socketVendor';
+          if (
+            id.includes('node_modules/react/') ||
+            id.includes('node_modules/react-dom/') ||
+            id.includes('node_modules/react-router-dom/') ||
+            id.includes('node_modules/framer-motion/')
+          ) {
+            return 'reactVendor';
+          }
+          return undefined;
+        },
+      },
+    },
+  },
 })

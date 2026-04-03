@@ -108,6 +108,11 @@ export default function StudyRoom() {
             <div className="feature-item"><div className="feature-item-icon" style={{ background: 'rgba(87,77,179,0.1)', color: '#574db3' }}><IoEaselOutline /></div>Shared drawing canvas</div>
             <div className="feature-item"><div className="feature-item-icon" style={{ background: 'rgba(87,77,179,0.1)', color: '#574db3' }}><IoVideocamOutline /></div>Screen sharing</div>
           </div>
+          <div className="feature-card-action">
+            <Link to="/whiteboard" className="btn-primary" style={{ textAlign: 'center', textDecoration: 'none' }}>
+              Launch Whiteboard
+            </Link>
+          </div>
         </motion.div>
 
         <motion.div className="feature-card" variants={item}>
