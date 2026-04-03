@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import multer from 'multer';
+import { PDFParse } from 'pdf-parse';
 import {
   modules,
   breakZoneActivities,
@@ -6,6 +8,18 @@ import {
 } from '../constants/content.js';
 
 const router = Router();
+const syllabusUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 15 * 1024 * 1024 },
+});
+
+function clampAnswer(answer, maxWords = 220) {
+  const clean = String(answer || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return 'No response generated.';
+  const words = clean.split(' ');
+  if (words.length <= maxWords) return clean;
+  return `${words.slice(0, maxWords).join(' ')} ...`;
+}
 
 function normalizeWebResults(results = []) {
   return results
@@ -219,6 +233,272 @@ router.get('/search/web', async (req, res) => {
     results,
     googleSearchUrl: `https://www.google.com/search?q=${encodeURIComponent(q)}`,
   });
+});
+
+router.post('/ai/ask', async (req, res) => {
+  const prompt = String(req.body?.prompt || '').trim();
+  const mode = String(req.body?.mode || 'chat').trim();
+  const subject = String(req.body?.subject || 'General').trim();
+  const level = String(req.body?.level || 'college').trim();
+  const outputLanguage = String(req.body?.outputLanguage || 'english').trim().toLowerCase();
+  const responseStyle = String(req.body?.responseStyle || 'structured').trim().toLowerCase();
+  const includeExamples = req.body?.includeExamples !== false;
+  const shortResponse = req.body?.shortResponse === true;
+  const isPlanMode = mode === 'plan';
+  const tokenLimit = shortResponse ? (isPlanMode ? 500 : 320) : (isPlanMode ? 1500 : 1100);
+
+  if (!prompt) {
+    return res.status(400).json({ message: 'Prompt is required.' });
+  }
+
+  const apiKey = String(process.env.GROK_API_KEY || '').trim();
+  const configuredModel = String(process.env.GROK_MODEL || '').trim();
+
+  if (!apiKey) {
+    return res.status(500).json({
+      message: 'GROK_API_KEY is not configured in backend environment.',
+    });
+  }
+
+  const provider = apiKey.startsWith('gsk_') ? 'groq' : 'xai';
+  const endpoint = provider === 'groq'
+    ? 'https://api.groq.com/openai/v1/chat/completions'
+    : 'https://api.x.ai/v1/chat/completions';
+
+  const languageInstruction = outputLanguage === 'hindi'
+    ? 'Write the response in Hindi.'
+    : outputLanguage === 'hinglish'
+      ? 'Write in Hinglish using simple student-friendly wording.'
+      : 'Write in clear English.';
+
+  const answerPattern = responseStyle === 'structured'
+    ? 'Use short headings and bullet points.'
+    : 'Use a concise paragraph format.';
+
+  const plannerInstruction = [
+    `You are EducoAssist, an academic planner specialized in ${subject}.`,
+    `Target level: ${level}.`,
+    languageInstruction,
+    answerPattern,
+    shortResponse ? 'Keep the response concise. Max 150 words.' : 'Provide complete and well-defined explanation with practical detail.',
+    'Return sections in this exact order:',
+    '1) Goal Snapshot',
+    '2) Weekly Plan Table (Day-wise)',
+    '3) Daily Time Split',
+    includeExamples ? '4) Worked Example Task for Day 1' : '4) Key Task Notes',
+    '5) Revision and Self-Test Checklist',
+    'Keep the schedule practical and realistic.',
+  ].join(' ');
+
+  const tutorInstruction = [
+    `You are EducoAssist, an expert ${subject} tutor for ${level} learners.`,
+    languageInstruction,
+    answerPattern,
+    shortResponse ? 'Keep the response concise. Max 120 words.' : 'Provide detailed, clear and exam-oriented explanation with enough depth.',
+    'Return sections in this exact order:',
+    '1) Concept Snapshot',
+    '2) Step-by-Step Explanation',
+    includeExamples ? '3) Worked Example' : '3) Key Illustration',
+    '4) Common Mistakes',
+    '5) Practice Question with Final Answer',
+    'Keep explanations direct and exam-oriented.',
+  ].join(' ');
+
+  const systemPrompt = mode === 'plan' ? plannerInstruction : tutorInstruction;
+
+  const modelCandidates = provider === 'groq'
+    ? Array.from(new Set([
+      configuredModel || 'llama-3.1-8b-instant',
+      'llama-3.1-8b-instant',
+      'llama-3.3-70b-versatile',
+      'mixtral-8x7b-32768',
+    ].filter(Boolean)))
+    : Array.from(new Set([
+      configuredModel || 'grok-3-mini-beta',
+      'grok-3-mini-beta',
+      'grok-3-beta',
+    ].filter(Boolean)));
+
+  let lastErrorMessage = 'Grok API request failed.';
+
+  try {
+    for (const model of modelCandidates) {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.4,
+          max_tokens: tokenLimit,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: prompt },
+          ],
+        }),
+      });
+
+      const rawText = await response.text();
+      let data = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = {};
+      }
+
+      if (response.ok) {
+        const rawAnswer = data?.choices?.[0]?.message?.content || 'No response generated.';
+        const answer = shortResponse ? clampAnswer(rawAnswer, isPlanMode ? 150 : 120) : rawAnswer;
+        return res.json({ answer, model, provider });
+      }
+
+      const upstreamMessage = data?.error || data?.message || rawText || 'Grok API request failed.';
+      lastErrorMessage = String(upstreamMessage);
+
+      // Retry with fallback model only when model id is rejected.
+      if (!/model not found/i.test(lastErrorMessage)) {
+        break;
+      }
+    }
+
+    return res.status(502).json({ message: lastErrorMessage });
+  } catch {
+    return res.status(502).json({ message: 'Unable to reach Grok API.' });
+  }
+});
+
+router.post('/ai/syllabus-analyze', syllabusUpload.single('file'), async (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ message: 'Please upload a syllabus file using field name "file".' });
+  }
+
+  const subject = String(req.body?.subject || 'General').trim();
+  const level = String(req.body?.level || 'college').trim();
+  const outputLanguage = String(req.body?.outputLanguage || 'english').trim().toLowerCase();
+
+  const apiKey = String(process.env.GROK_API_KEY || '').trim();
+  const configuredModel = String(process.env.GROK_MODEL || '').trim();
+
+  if (!apiKey) {
+    return res.status(500).json({ message: 'GROK_API_KEY is not configured in backend environment.' });
+  }
+
+  let extractedText = '';
+  try {
+    const mimetype = String(req.file.mimetype || '').toLowerCase();
+    const originalName = String(req.file.originalname || '').toLowerCase();
+    const isPdf = mimetype.includes('pdf') || originalName.endsWith('.pdf');
+
+    if (isPdf) {
+      const parser = new PDFParse({ data: req.file.buffer });
+      const parsed = await parser.getText();
+      extractedText = String(parsed?.text || '').trim();
+      await parser.destroy();
+    } else {
+      extractedText = req.file.buffer.toString('utf-8').trim();
+    }
+  } catch {
+    return res.status(400).json({ message: 'Could not read syllabus file. Please upload a clean PDF or text file.' });
+  }
+
+  if (!extractedText) {
+    return res.status(400).json({ message: 'No readable text found in syllabus file.' });
+  }
+
+  const provider = apiKey.startsWith('gsk_') ? 'groq' : 'xai';
+  const endpoint = provider === 'groq'
+    ? 'https://api.groq.com/openai/v1/chat/completions'
+    : 'https://api.x.ai/v1/chat/completions';
+
+  const languageInstruction = outputLanguage === 'hindi'
+    ? 'Write the response in Hindi.'
+    : outputLanguage === 'hinglish'
+      ? 'Write in Hinglish using simple student-friendly wording.'
+      : 'Write in clear English.';
+
+  const systemPrompt = [
+    `You are EducoAssist Syllabus Analyzer for ${subject} (${level}).`,
+    languageInstruction,
+    'Analyze syllabus text and return sections in this exact order:',
+    '1) Syllabus Snapshot',
+    '2) Priority Buckets (High/Medium/Low with reasons)',
+    '3) 4-Week Roadmap (Week-wise focus)',
+    '4) Daily Study Flowchart (Mon-Sun tasks)',
+    '5) Revision + Test Strategy',
+    'Use concise bullets and practical timelines.',
+  ].join(' ');
+
+  const userPrompt = `Analyze this syllabus and generate roadmap + priorities:\n\n${extractedText.slice(0, 12000)}`;
+
+  const modelCandidates = provider === 'groq'
+    ? Array.from(new Set([
+      configuredModel || 'llama-3.1-8b-instant',
+      'llama-3.1-8b-instant',
+      'llama-3.3-70b-versatile',
+      'mixtral-8x7b-32768',
+    ].filter(Boolean)))
+    : Array.from(new Set([
+      configuredModel || 'grok-3-mini-beta',
+      'grok-3-mini-beta',
+      'grok-3-beta',
+    ].filter(Boolean)));
+
+  let lastErrorMessage = 'Syllabus analysis failed.';
+
+  try {
+    for (const model of modelCandidates) {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.35,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
+        }),
+      });
+
+      const rawText = await response.text();
+      let data = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = {};
+      }
+
+      if (response.ok) {
+        const rawAnswer = data?.choices?.[0]?.message?.content || 'No response generated.';
+        const answer = rawAnswer;
+        return res.json({
+          answer,
+          model,
+          provider,
+          extractedChars: extractedText.length,
+          fileName: req.file.originalname,
+        });
+      }
+
+      const upstreamMessage = data?.error || data?.message || rawText || 'Syllabus analysis failed.';
+      lastErrorMessage = String(upstreamMessage);
+
+      if (!/model not found/i.test(lastErrorMessage)) {
+        break;
+      }
+    }
+
+    return res.status(502).json({ message: lastErrorMessage });
+  } catch (error) {
+    return res.status(502).json({
+      message: error?.message || 'Syllabus analysis failed.',
+    });
+  }
 });
 
 export default router;
