@@ -14,11 +14,73 @@ const syllabusUpload = multer({
 });
 
 function clampAnswer(answer, maxWords = 220) {
-  const clean = String(answer || '').replace(/\s+/g, ' ').trim();
-  if (!clean) return 'No response generated.';
-  const words = clean.split(' ');
-  if (words.length <= maxWords) return clean;
-  return `${words.slice(0, maxWords).join(' ')} ...`;
+  const raw = String(answer || '').replace(/\r/g, '').trim();
+  if (!raw) return 'No response generated.';
+
+  const tokens = raw.split(/(\s+)/);
+  let wordCount = 0;
+  const kept = [];
+
+  for (const token of tokens) {
+    if (!token) continue;
+    if (/^\s+$/.test(token)) {
+      kept.push(token);
+      continue;
+    }
+
+    wordCount += 1;
+    if (wordCount > maxWords) {
+      break;
+    }
+    kept.push(token);
+  }
+
+  const trimmed = kept.join('').replace(/[ \t]+\n/g, '\n').trim();
+  if (wordCount <= maxWords) return trimmed;
+  return `${trimmed}\n\n...[Response shortened for smoother app performance]`;
+}
+
+function formatAssistAnswer(answer = '') {
+  const knownHeadings = [
+    'Concept Snapshot',
+    'Step-by-Step Explanation',
+    'Worked Example',
+    'Key Illustration',
+    'Common Mistakes',
+    'Practice Question with Final Answer',
+    'Goal Snapshot',
+    'Weekly Plan Table \(Day-wise\)',
+    'Daily Time Split',
+    'Worked Example Task for Day 1',
+    'Key Task Notes',
+    'Revision and Self-Test Checklist',
+    'Syllabus Snapshot',
+    'Priority Buckets \(High/Medium/Low with reasons\)',
+    '4-Week Roadmap \(Week-wise focus\)',
+    'Daily Study Flowchart \(Mon-Sun tasks\)',
+    'Revision \+ Test Strategy',
+  ];
+
+  let text = String(answer || '').replace(/\r/g, '').trim();
+  if (!text) {
+    return 'No response generated.';
+  }
+
+  text = text.replace(/\s+#{1,6}\s+/g, '\n\n### ');
+
+  for (const heading of knownHeadings) {
+    const regex = new RegExp(`(?:\*\*${heading}\*\*|#{1,6}\\s+${heading}|${heading}:?)`, 'gi');
+    text = text.replace(regex, (match) => {
+      const plain = match.replace(/^[#\s]+/, '').replace(/\*\*/g, '').replace(/:$/, '').trim();
+      return `\n\n**${plain}**\n`;
+    });
+  }
+
+  text = text.replace(/\s([*-])\s+/g, '\n- ');
+  text = text.replace(/\s(\d+[.)])\s+/g, '\n$1 ');
+  text = text.replace(/\n{3,}/g, '\n\n').trim();
+
+  return text;
 }
 
 function normalizeWebResults(results = []) {
@@ -275,12 +337,23 @@ router.post('/ai/ask', async (req, res) => {
     ? 'Use short headings and bullet points.'
     : 'Use a concise paragraph format.';
 
+  const clarityInstruction = [
+    'Use simple, student-friendly words.',
+    'Keep sentences short and clear.',
+    'Avoid jargon. If a technical term is necessary, explain it in one easy line.',
+    'Make the answer feel like a helpful teacher explaining step by step.',
+    'Put each section heading on its own line using bold markdown, for example **Concept Snapshot**.',
+    'Do not place the heading and explanation on the same line.',
+  ].join(' ');
+
   const plannerInstruction = [
     `You are EducoAssist, an academic planner specialized in ${subject}.`,
     `Target level: ${level}.`,
     languageInstruction,
+    clarityInstruction,
     answerPattern,
-    shortResponse ? 'Keep the response concise. Max 150 words.' : 'Provide complete and well-defined explanation with practical detail.',
+    shortResponse ? 'Keep the response concise. Max 150 words.' : 'Provide complete and practical guidance with clear sequencing.',
+    'Use realistic tasks, easy transitions, and direct study instructions.',
     'Return sections in this exact order:',
     '1) Goal Snapshot',
     '2) Weekly Plan Table (Day-wise)',
@@ -293,8 +366,10 @@ router.post('/ai/ask', async (req, res) => {
   const tutorInstruction = [
     `You are EducoAssist, an expert ${subject} tutor for ${level} learners.`,
     languageInstruction,
+    clarityInstruction,
     answerPattern,
-    shortResponse ? 'Keep the response concise. Max 120 words.' : 'Provide detailed, clear and exam-oriented explanation with enough depth.',
+    shortResponse ? 'Keep the response concise. Max 120 words.' : 'Provide detailed but easy-to-follow explanation with good flow.',
+    'Start with the main idea, then explain it in a calm step-by-step way.',
     'Return sections in this exact order:',
     '1) Concept Snapshot',
     '2) Step-by-Step Explanation',
@@ -350,7 +425,8 @@ router.post('/ai/ask', async (req, res) => {
 
       if (response.ok) {
         const rawAnswer = data?.choices?.[0]?.message?.content || 'No response generated.';
-        const answer = shortResponse ? clampAnswer(rawAnswer, isPlanMode ? 150 : 120) : rawAnswer;
+        const formattedAnswer = formatAssistAnswer(rawAnswer);
+        const answer = shortResponse ? clampAnswer(formattedAnswer, isPlanMode ? 150 : 120) : formattedAnswer;
         return res.json({ answer, model, provider });
       }
 
@@ -421,6 +497,9 @@ router.post('/ai/syllabus-analyze', syllabusUpload.single('file'), async (req, r
   const systemPrompt = [
     `You are EducoAssist Syllabus Analyzer for ${subject} (${level}).`,
     languageInstruction,
+    'Use simple student-friendly language and short sentences.',
+    'Put each section heading on its own line using bold markdown, for example **Syllabus Snapshot**.',
+    'Keep the roadmap practical, easy to scan, and easy to follow.',
     'Analyze syllabus text and return sections in this exact order:',
     '1) Syllabus Snapshot',
     '2) Priority Buckets (High/Medium/Low with reasons)',
@@ -475,7 +554,7 @@ router.post('/ai/syllabus-analyze', syllabusUpload.single('file'), async (req, r
 
       if (response.ok) {
         const rawAnswer = data?.choices?.[0]?.message?.content || 'No response generated.';
-        const answer = rawAnswer;
+        const answer = formatAssistAnswer(rawAnswer);
         return res.json({
           answer,
           model,

@@ -33,6 +33,23 @@ app.use(
 app.use(express.json({ limit: '1mb' }));
 app.use('/uploads', express.static(path.resolve(__dirname, '../uploads')));
 
+app.get('/', (_req, res) => {
+  return res.json({
+    ok: true,
+    service: 'educolink-backend',
+    message: 'EducoLink backend is running.',
+    endpoints: {
+      health: '/api/health',
+      auth: '/api/auth',
+      user: '/api/user',
+      content: '/api/modules',
+      files: '/api/files',
+      aiAsk: '/api/ai/ask',
+      syllabusAnalyze: '/api/ai/syllabus-analyze',
+    },
+  });
+});
+
 app.get('/api/health', (_req, res) => {
   return res.json({
     ok: true,

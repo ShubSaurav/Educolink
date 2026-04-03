@@ -2780,6 +2780,51 @@
   overflow: visible;
 }
 
+.educoassist-structured {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.educoassist-section-card {
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(87, 77, 179, 0.14);
+  border-radius: 16px;
+  padding: 0.95rem 1rem;
+  box-shadow: 0 8px 18px rgba(87, 77, 179, 0.08);
+}
+
+.educoassist-section-title {
+  margin: 0 0 0.55rem;
+  font-size: 1rem;
+  line-height: 1.35;
+  font-weight: 800;
+  color: #302870;
+}
+
+.educoassist-paragraph {
+  margin: 0 0 0.55rem;
+  color: #2b2b45;
+  line-height: 1.65;
+  font-size: 0.95rem;
+}
+
+.educoassist-paragraph:last-child {
+  margin-bottom: 0;
+}
+
+.educoassist-bullet-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.educoassist-bullet-item {
+  color: #2b2b45;
+  line-height: 1.6;
+  font-size: 0.94rem;
+}
+
 .download-menu-container {
   position: relative;
 }

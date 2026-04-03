@@ -126,6 +126,58 @@ function parseSections(text = '') {
   return sections;
 }
 
+function parseAssistSections(text = '') {
+  const lines = String(text).replace(/\r/g, '').split('\n');
+  const sections = [];
+  let current = null;
+
+  const pushCurrent = () => {
+    if (!current) return;
+    if (!current.items.length && !current.paragraphs.length) return;
+    sections.push(current);
+  };
+
+  const ensureCurrent = () => {
+    if (!current) {
+      current = { title: 'Answer', items: [], paragraphs: [] };
+    }
+  };
+
+  for (const rawLine of lines) {
+    const line = String(rawLine || '').trim();
+    if (!line) {
+      continue;
+    }
+
+    const headingMatch =
+      line.match(/^\*\*(.+?)\*\*$/)
+      || line.match(/^#{1,6}\s+(.+)$/)
+      || line.match(/^\d+\)\s+(.+)$/);
+
+    if (headingMatch) {
+      pushCurrent();
+      current = {
+        title: normalizeLine(headingMatch[1]),
+        items: [],
+        paragraphs: [],
+      };
+      continue;
+    }
+
+    ensureCurrent();
+
+    if (/^(?:[-*+•]|\d+[.)])\s+/.test(line)) {
+      current.items.push(normalizeLine(line));
+      continue;
+    }
+
+    current.paragraphs.push(line.replace(/\*\*/g, '').trim());
+  }
+
+  pushCurrent();
+  return sections;
+}
+
 function buildSyllabusVisualModel(answer = '') {
   const sections = parseSections(answer);
 
@@ -428,7 +480,7 @@ export default function EducoAssist() {
       });
       setAnswer(result.answer || 'No answer generated.');
     } catch (err) {
-      setError(err?.message || 'Unable to get response from Grok.');
+      setError(err?.message || 'Unable to get response right now.');
     } finally {
       setLoading(false);
     }
@@ -442,6 +494,7 @@ export default function EducoAssist() {
   ];
 
   const syllabusVisual = mode === 'syllabus' ? buildSyllabusVisualModel(answer) : null;
+  const assistSections = mode !== 'syllabus' ? parseAssistSections(answer) : [];
 
   return (
     <div className="module-page">
@@ -731,7 +784,7 @@ export default function EducoAssist() {
         </div>
 
         <div className={`tools-panel workbench-holo ${mode !== 'syllabus' ? 'workbench-holo-active' : ''}`} style={{ marginTop: 'var(--space-4)' }}>
-          <label className="tools-label">{mode === 'syllabus' ? 'Syllabus Analyzer (Grok)' : 'Ask EducoAssist (Grok)'}</label>
+          <label className="tools-label">{mode === 'syllabus' ? 'Syllabus Analyzer' : 'Ask EducoAssist'}</label>
           <div className="educoassist-meta-row">
             {mode === 'syllabus' ? (
               <>
@@ -817,7 +870,7 @@ export default function EducoAssist() {
               />
               <div className="tools-action-row">
                 <button className="btn-primary" onClick={runAssist} disabled={loading}>
-                  <IoSendOutline /> {loading ? 'Thinking...' : 'Ask Grok'}
+                  <IoSendOutline /> {loading ? 'Thinking...' : 'Ask'}
                 </button>
               </div>
             </>
@@ -972,6 +1025,28 @@ export default function EducoAssist() {
                     <summary>View raw AI response</summary>
                     <div className="tools-list-item" style={{ whiteSpace: 'pre-wrap' }}>{answer}</div>
                   </details>
+                </div>
+              ) : assistSections.length ? (
+                <div className="educoassist-structured">
+                  {assistSections.map((section, index) => (
+                    <section key={`${section.title}-${index}`} className="educoassist-section-card">
+                      <h4 className="educoassist-section-title">{section.title}</h4>
+                      {section.paragraphs.map((paragraph, paragraphIndex) => (
+                        <p key={`${section.title}-p-${paragraphIndex}`} className="educoassist-paragraph">
+                          {paragraph}
+                        </p>
+                      ))}
+                      {!!section.items.length && (
+                        <ul className="educoassist-bullet-list">
+                          {section.items.map((item, itemIndex) => (
+                            <li key={`${section.title}-i-${itemIndex}`} className="educoassist-bullet-item">
+                              {item}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </section>
+                  ))}
                 </div>
               ) : (
                 <div className="tools-list-item" style={{ whiteSpace: 'pre-wrap' }}>
