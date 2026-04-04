@@ -34,10 +34,12 @@
           "totalFocusMinutes": 0,
           "completedTaskCount": 0,
           "sosTodayCount": 0,
-          "lastActiveAt": "2026-04-03T14:46:43.800Z"
+          "lastActiveAt": "2026-04-04T05:08:24.553Z"
         }
       },
-      "updatedAt": "2026-04-03T14:46:43.808Z"
+      "updatedAt": "2026-04-04T05:08:24.556Z",
+      "learnerCode": "WKGF2D29",
+      "linkedLearnerIds": []
     },
     {
       "id": "usr_fabeb17f-f1cf-4a0d-b5ff-d45050410830",
@@ -196,12 +198,29 @@
           "totalFocusMinutes": 0,
           "completedTaskCount": 2,
           "sosTodayCount": 2,
-          "lastActiveAt": "2026-04-03T21:03:31.708Z"
+          "lastActiveAt": "2026-04-04T05:41:52.412Z"
         }
       },
-      "updatedAt": "2026-04-03T21:03:31.708Z",
+      "updatedAt": "2026-04-04T05:41:52.424Z",
       "learnerCode": "9E75SHBT",
-      "linkedLearnerIds": []
+      "linkedLearnerIds": [],
+      "subscription": {
+        "tier": "premium",
+        "status": "active",
+        "planKey": "premium-monthly",
+        "planLabel": "Premium Monthly",
+        "interval": "month",
+        "currency": "INR",
+        "amount": 50,
+        "provider": "razorpay",
+        "currentPeriodEnd": "2026-05-04T05:41:24.401Z",
+        "purchasedAt": "2026-04-04T05:41:24.401Z",
+        "razorpayOrderId": "order_SZIt4sr5SiQfjS",
+        "razorpayPaymentId": "pay_SZItUWY64QoMkZ",
+        "lastOrderId": "order_SZIt4sr5SiQfjS",
+        "lastVerifiedAt": "2026-04-04T05:41:24.403Z",
+        "lastSyncedAt": "2026-04-04T05:41:24.403Z"
+      }
     },
     {
       "id": "usr_4c51eb79-cce0-4f11-aecd-aefb8e2e1a13",
