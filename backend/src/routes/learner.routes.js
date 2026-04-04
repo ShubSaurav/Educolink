@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 import { Router } from 'express';
 import { createSosRequest, createTaskSubmission, findTaskById, listSosRequests, listTaskSubmissions, listTasks, listUsers, upsertTask, upsertUser } from '../lib/db.js';
+import { toPublicUser } from '../lib/publicUser.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 
 const router = Router();
@@ -121,12 +122,7 @@ router.get('/learner/dashboard', requireAuth, requireRole('learner'), async (req
 
   return res.json({
     learner: {
-      id: learner.id,
-      name: learner.name,
-      email: learner.email,
-      role: learner.role || 'learner',
-      linkedWellwisherId: learner.linkedWellwisherId || null,
-      learnerCode: learner.learnerCode || null,
+      ...toPublicUser(learner),
       preferences,
     },
     tasks: tasks.map(sanitizeTask),
@@ -148,12 +144,7 @@ router.post('/learner/ensure-code', requireAuth, requireRole('learner'), async (
   return res.json({
     learnerCode: learner.learnerCode,
     learner: {
-      id: learner.id,
-      name: learner.name,
-      email: learner.email,
-      role: learner.role || 'learner',
-      linkedWellwisherId: learner.linkedWellwisherId || null,
-      learnerCode: learner.learnerCode,
+      ...toPublicUser(learner),
       preferences: getLearnerPreferences(learner),
     },
   });

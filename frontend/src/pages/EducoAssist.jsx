@@ -527,11 +527,6 @@ export default function EducoAssist() {
           <IllustrationMind />
         </div>
         <div className="module-hero-content">
-          <div className="breadcrumb">
-            <Link to="/">Home</Link>
-            <IoChevronForward />
-            <span>EducoAssist</span>
-          </div>
           <h1>EducoAssist</h1>
           <p>Your AI-Powered Study Companion. Get answers, plans, and guidance — all powered by intelligence.</p>
         </div>

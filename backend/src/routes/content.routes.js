@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import multer from 'multer';
 import { PDFParse } from 'pdf-parse';
+import { requireAuth, requirePremium } from '../middleware/auth.js';
 import {
   modules,
   breakZoneActivities,
@@ -297,7 +298,7 @@ router.get('/search/web', async (req, res) => {
   });
 });
 
-router.post('/ai/ask', async (req, res) => {
+router.post('/ai/ask', requireAuth, requirePremium, async (req, res) => {
   const prompt = String(req.body?.prompt || '').trim();
   const mode = String(req.body?.mode || 'chat').trim();
   const subject = String(req.body?.subject || 'General').trim();
@@ -445,7 +446,7 @@ router.post('/ai/ask', async (req, res) => {
   }
 });
 
-router.post('/ai/syllabus-analyze', syllabusUpload.single('file'), async (req, res) => {
+router.post('/ai/syllabus-analyze', requireAuth, requirePremium, syllabusUpload.single('file'), async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ message: 'Please upload a syllabus file using field name "file".' });
   }
@@ -887,7 +888,7 @@ router.post('/lectures/verify', async (req, res) => {
   }
 });
 
-router.post('/lectures/transcript', async (req, res) => {
+router.post('/lectures/transcript', requireAuth, requirePremium, async (req, res) => {
   const url = String(req.body?.url || '').trim();
 
   if (!url) {

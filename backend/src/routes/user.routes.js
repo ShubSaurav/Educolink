@@ -1,22 +1,13 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.js';
 import { upsertUser } from '../lib/db.js';
+import { toPublicUser } from '../lib/publicUser.js';
 
 const router = Router();
 
 router.get('/me', requireAuth, async (req, res) => {
-  const { user } = req.auth;
   return res.json({
-    user: {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role || 'learner',
-      linkedLearnerIds: Array.isArray(user.linkedLearnerIds) ? user.linkedLearnerIds : [],
-      linkedWellwisherId: user.linkedWellwisherId || null,
-      authProvider: user.authProvider,
-      preferences: user.preferences || {},
-    },
+    user: toPublicUser(req.auth.user),
   });
 });
 

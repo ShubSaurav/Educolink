@@ -39,11 +39,6 @@ export default function StudyRoom() {
           <IllustrationNetwork />
         </div>
         <div className="module-hero-content">
-          <div className="breadcrumb">
-            <Link to="/">Home</Link>
-            <IoChevronForward />
-            <span>Study Room</span>
-          </div>
           <h1>Study Room</h1>
           <p>Collaborate, discuss, and learn together in real-time study rooms.</p>
         </div>
@@ -69,7 +64,9 @@ export default function StudyRoom() {
                   <div style={{ fontSize: '0.75rem', color: 'var(--outline)' }}>{room.members} members</div>
                 </div>
               </div>
-              {room.active && <span className="chip" style={{ background: 'rgba(0,104,90,0.1)', color: '#00685a' }}>Live</span>}
+              <span className={`status-badge ${room.active ? 'status-online' : 'status-busy'}`}>
+                {room.active ? 'Active' : 'Offline'}
+              </span>
             </motion.div>
           ))}
         </div>

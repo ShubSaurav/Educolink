@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/layout/Layout';
+import PremiumRoute from './components/PremiumRoute';
 import Home from './pages/Home';
 import EducoAssist from './pages/EducoAssist';
 import NotesHub from './pages/NotesHub';
@@ -12,6 +13,7 @@ import BreakZone from './pages/BreakZone';
 import LectureZone from './pages/LectureZone';
 import Profile from './pages/Profile';
 import Settings from './pages/Settings';
+import PremiumAccess from './pages/PremiumAccess';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import WellwisherDashboard from './pages/WellwisherDashboard';
@@ -50,15 +52,16 @@ function App() {
               <Routes>
                 <Route path="/" element={<RoleHome />} />
                 <Route path="/wellwisher" element={<WellwisherDashboard />} />
-                <Route path="/educoassist" element={<EducoAssist />} />
-                <Route path="/notes" element={<NotesHub />} />
-                <Route path="/study-room" element={<StudyRoom />} />
-                <Route path="/whiteboard" element={<Whiteboard />} />
-                <Route path="/tools" element={<ProductivityTools />} />
-                <Route path="/visual-labs" element={<VisualLabs />} />
-                <Route path="/workspace" element={<SmartWorkspace />} />
-                <Route path="/break" element={<BreakZone />} />
-                <Route path="/lectures" element={<LectureZone />} />
+                <Route path="/premium" element={<PremiumAccess />} />
+                <Route path="/educoassist" element={<PremiumRoute><EducoAssist /></PremiumRoute>} />
+                <Route path="/notes" element={<PremiumRoute><NotesHub /></PremiumRoute>} />
+                <Route path="/study-room" element={<PremiumRoute><StudyRoom /></PremiumRoute>} />
+                <Route path="/whiteboard" element={<PremiumRoute><Whiteboard /></PremiumRoute>} />
+                <Route path="/tools" element={<PremiumRoute><ProductivityTools /></PremiumRoute>} />
+                <Route path="/visual-labs" element={<PremiumRoute><VisualLabs /></PremiumRoute>} />
+                <Route path="/workspace" element={<PremiumRoute><SmartWorkspace /></PremiumRoute>} />
+                <Route path="/break" element={<PremiumRoute><BreakZone /></PremiumRoute>} />
+                <Route path="/lectures" element={<PremiumRoute><LectureZone /></PremiumRoute>} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/settings" element={<Settings />} />
               </Routes>

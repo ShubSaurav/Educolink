@@ -1014,11 +1014,6 @@ export default function BreakZone() {
         animate={{ opacity: 1, y: 0 }}
       >
         <div className="module-hero-content">
-          <div className="breadcrumb">
-            <Link to="/">Home</Link>
-            <IoChevronForward />
-            <span>Break Zone</span>
-          </div>
           <h1>Break Zone</h1>
           <p>Reset your energy with short mindful breaks between study sessions.</p>
           <div className="break-zone-hero-strip">

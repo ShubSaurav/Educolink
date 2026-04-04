@@ -935,11 +935,6 @@ export default function VisualLabs() {
         animate={{ opacity: 1, y: 0 }}
       >
         <div className="module-hero-content">
-          <div className="breadcrumb">
-            <Link to="/">Home</Link>
-            <IoChevronForward />
-            <span>Visual Labs</span>
-          </div>
           <h1>Visual Labs</h1>
           <p>Turn syllabus into clean visual maps and flow, then capture ideas on a modern live whiteboard.</p>
         </div>

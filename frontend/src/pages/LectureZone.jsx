@@ -170,7 +170,6 @@ export default function LectureZone() {
     return subjectMatch && searchMatch;
   });
   const activeEmbedUrl = extractYoutubeEmbedUrl(lectureUrl || selectedLecture?.url || '');
-  const curatedCount = filteredLectures.length;
 
   useEffect(() => {
     const saved = localStorage.getItem('lecturezone-notes');
@@ -519,11 +518,6 @@ export default function LectureZone() {
         animate={{ opacity: 1, y: 0 }}
       >
         <div className="module-hero-content">
-          <div className="breadcrumb">
-            <Link to="/">Home</Link>
-            <IoChevronForward />
-            <span>Lecture Zone</span>
-          </div>
           <h1>Lecture Zone</h1>
           <p>Watch curated lectures, capture live transcripts, and generate AI summaries — all in one flow.</p>
         </div>

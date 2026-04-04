@@ -1,5 +1,6 @@
 import { verifyToken } from '../lib/token.js';
 import { findUserById } from '../lib/db.js';
+import { isPremiumActive } from '../lib/subscription.js';
 
 export async function requireAuth(req, res, next) {
   try {
@@ -36,4 +37,15 @@ export function requireRole(...roles) {
     }
     return next();
   };
+}
+
+export function requirePremium(req, res, next) {
+  if (isPremiumActive(req.auth?.user)) {
+    return next();
+  }
+
+  return res.status(402).json({
+    message: 'Premium subscription required to access this feature.',
+    code: 'PREMIUM_REQUIRED',
+  });
 }

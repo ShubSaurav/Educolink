@@ -579,11 +579,6 @@ export default function ProductivityTools() {
           <IllustrationLaptop />
         </div>
         <div className="module-hero-content">
-          <div className="breadcrumb">
-            <Link to="/">Home</Link>
-            <IoChevronForward />
-            <span>Productivity Tools</span>
-          </div>
           <h1>Productivity Tools</h1>
           <p>Workbench mode: practical tools you can use instantly for documents, decks, data, and writing.</p>
           <div className="productivity-hero-strip">

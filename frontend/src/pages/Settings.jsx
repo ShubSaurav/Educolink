@@ -1,10 +1,12 @@
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import {
   IoSettingsOutline,
   IoNotificationsOutline,
   IoMoonOutline,
   IoShieldCheckmarkOutline,
-  IoLanguageOutline
+  IoLanguageOutline,
+  IoSparklesOutline,
 } from 'react-icons/io5';
 
 const options = [
@@ -12,6 +14,7 @@ const options = [
   { title: 'Appearance', desc: 'Tune theme density and visual comfort.', icon: <IoMoonOutline /> },
   { title: 'Privacy', desc: 'Control account data and permissions.', icon: <IoShieldCheckmarkOutline /> },
   { title: 'Language', desc: 'Set your preferred app language.', icon: <IoLanguageOutline /> },
+  { title: 'Premium', desc: 'Upgrade, manage billing, and unlock all modules.', icon: <IoSparklesOutline />, path: '/premium' },
 ];
 
 export default function Settings() {
@@ -54,6 +57,13 @@ export default function Settings() {
                 {opt.desc}
               </div>
             </div>
+            {opt.path && (
+              <div className="feature-card-action">
+                <Link to={opt.path} className="btn-secondary premium-link-btn">
+                  Open
+                </Link>
+              </div>
+            )}
           </motion.div>
         ))}
       </div>

@@ -3,6 +3,7 @@ import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import authRoutes from './routes/auth.routes.js';
+import billingRoutes from './routes/billing.routes.js';
 import userRoutes from './routes/user.routes.js';
 import contentRoutes from './routes/content.routes.js';
 import filesRoutes from './routes/files.routes.js';
@@ -66,6 +67,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api', billingRoutes);
 app.use('/api/user', userRoutes);
 app.use('/api', learnerRoutes);
 app.use('/api', wellwisherRoutes);

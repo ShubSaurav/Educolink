@@ -1,5 +1,21 @@
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001';
 
+function getStoredToken() {
+  return localStorage.getItem('token') || '';
+}
+
+function withAuthorization(headers = {}, token) {
+  const resolvedToken = token || getStoredToken();
+  if (!resolvedToken) {
+    return headers;
+  }
+
+  return {
+    ...headers,
+    Authorization: `Bearer ${resolvedToken}`,
+  };
+}
+
 export async function requestJson(path, options = {}) {
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, options);
@@ -69,12 +85,14 @@ export async function uploadFile(file) {
 
 export async function askEducoAssist(prompt, options = 'chat') {
   const payload = typeof options === 'string' ? { mode: options } : { ...(options || {}) };
+  const token = payload.token;
+  delete payload.token;
 
   const data = await requestJson('/api/ai/ask', {
     method: 'POST',
-    headers: {
+    headers: withAuthorization({
       'Content-Type': 'application/json',
-    },
+    }, token),
     body: JSON.stringify({ prompt, ...payload }),
   });
 
@@ -94,9 +112,11 @@ export async function analyzeSyllabus(file, options = {}) {
   formData.append('subject', options.subject || 'General');
   formData.append('level', options.level || 'college');
   formData.append('outputLanguage', options.outputLanguage || 'english');
+  const token = options.token;
 
   const response = await fetch(`${API_BASE_URL}/api/ai/syllabus-analyze`, {
     method: 'POST',
+    headers: withAuthorization({}, token),
     body: formData,
   });
 
@@ -238,11 +258,12 @@ export async function checkCallStatus(token, executionSid) {
 }
 
 export async function fetchLectureTranscript(url) {
+  const token = getStoredToken();
   const data = await requestJson('/api/lectures/transcript', {
     method: 'POST',
-    headers: {
+    headers: withAuthorization({
       'Content-Type': 'application/json',
-    },
+    }, token),
     body: JSON.stringify({ url }),
   });
 
@@ -270,4 +291,38 @@ export async function verifyLectureVideo(url) {
     title: data?.title || '',
     authorName: data?.authorName || '',
   };
+}
+
+export async function getBillingPlans() {
+  return requestJson('/api/billing/plans');
+}
+
+export async function getBillingStatus(token) {
+  return authorizedJson('/api/billing/status', token);
+}
+
+export async function createBillingOrder(token, planKey) {
+  return authorizedJson('/api/billing/order', token, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ planKey }),
+  });
+}
+
+export async function verifyBillingPayment(token, payload) {
+  return authorizedJson('/api/billing/verify', token, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload || {}),
+  });
+}
+
+export async function syncBillingSubscription(token) {
+  return authorizedJson('/api/billing/sync', token, {
+    method: 'POST',
+  });
 }

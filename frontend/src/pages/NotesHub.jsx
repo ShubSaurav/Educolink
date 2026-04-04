@@ -107,11 +107,6 @@ export default function NotesHub() {
           <IllustrationBook3D />
         </div>
         <div className="module-hero-content">
-          <div className="breadcrumb">
-            <Link to="/">Home</Link>
-            <IoChevronForward />
-            <span>Notes Hub</span>
-          </div>
           <h1>Notes Hub</h1>
           <p>Real file uploads from your PC. Drag, drop, upload, and open notes instantly.</p>
         </div>
@@ -119,10 +114,6 @@ export default function NotesHub() {
 
       <motion.div className="feature-grid" initial="hidden" animate="show">
         <motion.div className="feature-card" variants={item} style={{ gridColumn: 'span 2' }}>
-          <div className="module-card-illustration" style={{ opacity: 0.08, transform: 'rotate(-4deg)' }}>
-            <IllustrationBook3D />
-          </div>
-
           <div className="feature-card-header">
             <div className="feature-card-icon" style={{ background: 'var(--accent-notes)', color: '#00685a' }}>
               <IoCloudUploadOutline />
@@ -132,7 +123,6 @@ export default function NotesHub() {
               <div className="feature-card-subtitle">No mock data. Real files saved on server storage.</div>
             </div>
           </div>
-
           <div
             className={`upload-dropzone ${dragging ? 'dragging' : ''}`}
             onDragOver={(e) => {
@@ -161,7 +151,7 @@ export default function NotesHub() {
               className="upload-hidden-input"
               onChange={(e) => handleUpload(e.target.files)}
             />
-          </div>
+            </div>
 
           {message && (
             <div className={`upload-message ${messageType === 'error' ? 'error' : 'success'}`}>

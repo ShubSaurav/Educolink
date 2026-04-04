@@ -1059,13 +1059,6 @@ export default function Whiteboard() {
         animate={{ opacity: 1, y: 0 }}
       >
         <div className="module-hero-content">
-          <div className="breadcrumb">
-            <Link to="/">Home</Link>
-            <IoChevronForward />
-            <Link to="/study-room">Study Room</Link>
-            <IoChevronForward />
-            <span>Whiteboard</span>
-          </div>
           <h1>Collaborative Whiteboard</h1>
           <p>Sketch ideas, solve problems, and export your board for revision.</p>
         </div>
@@ -1100,7 +1093,7 @@ export default function Whiteboard() {
               Erase
             </button>
             <button type="button" className={`whiteboard-chip ${tool === 'hand' ? 'active' : ''}`} onClick={() => setTool('hand')}>
-              <IoHandLeftOutline /> Hand Tool
+              Hand
             </button>
           </div>
 

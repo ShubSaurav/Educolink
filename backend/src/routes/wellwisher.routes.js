@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 import { Router } from 'express';
 import { findUserByEmail, findUserById, listSosRequests, listTaskSubmissions, listTasks, listUsers, upsertTask, upsertUser } from '../lib/db.js';
+import { toPublicUser } from '../lib/publicUser.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 
 const router = Router();
@@ -46,10 +47,7 @@ router.get('/wellwisher/dashboard', requireAuth, requireRole('wellwisher'), asyn
 
   return res.json({
     wellwisher: {
-      id: wellwisher.id,
-      name: wellwisher.name,
-      email: wellwisher.email,
-      role: wellwisher.role || 'wellwisher',
+      ...toPublicUser(wellwisher),
       linkedLearnerIds,
     },
     learners: linkedLearners.map((learner) => ({

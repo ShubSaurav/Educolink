@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { randomUUID } from 'crypto';
 import bcrypt from 'bcryptjs';
 import { findUserByEmail, listUsers, upsertUser } from '../lib/db.js';
+import { toPublicUser } from '../lib/publicUser.js';
 import { signToken } from '../lib/token.js';
 
 const router = Router();
@@ -13,20 +14,6 @@ function generateLearnerCode() {
     code += LEARNER_CODE_CHARS[Math.floor(Math.random() * LEARNER_CODE_CHARS.length)];
   }
   return code;
-}
-
-function toPublicUser(user) {
-  return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role || 'learner',
-    learnerCode: user.learnerCode || null,
-    linkedLearnerIds: Array.isArray(user.linkedLearnerIds) ? user.linkedLearnerIds : [],
-    linkedWellwisherId: user.linkedWellwisherId || null,
-    authProvider: user.authProvider,
-    preferences: user.preferences || {},
-  };
 }
 
 function issueAuthResponse(user) {
