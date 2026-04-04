@@ -27,3 +27,13 @@ export async function requireAuth(req, res, next) {
     return res.status(401).json({ message: 'Invalid or expired token' });
   }
 }
+
+export function requireRole(...roles) {
+  return (req, res, next) => {
+    const currentRole = req.auth?.user?.role || 'learner';
+    if (!roles.includes(currentRole)) {
+      return res.status(403).json({ message: 'Insufficient permissions' });
+    }
+    return next();
+  };
+}

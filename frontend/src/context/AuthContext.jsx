@@ -26,6 +26,15 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem('user', JSON.stringify(userData));
   };
 
+  const updateUser = (userData) => {
+    setUser(userData);
+    if (userData) {
+      localStorage.setItem('user', JSON.stringify(userData));
+    } else {
+      localStorage.removeItem('user');
+    }
+  };
+
   const logout = () => {
     setUser(null);
     setToken(null);
@@ -34,7 +43,18 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        loading,
+        login,
+        logout,
+        updateUser,
+        isAuthenticated: Boolean(token && user),
+        homePath: user?.role === 'wellwisher' ? '/wellwisher' : '/',
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

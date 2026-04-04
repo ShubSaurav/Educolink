@@ -25,6 +25,16 @@ export async function requestJson(path, options = {}) {
   }
 }
 
+export async function authorizedJson(path, token, options = {}) {
+  return requestJson(path, {
+    ...options,
+    headers: {
+      ...(options.headers || {}),
+      Authorization: `Bearer ${token}`,
+    },
+  });
+}
+
 export async function listUploadedFiles() {
   const data = await requestJson('/api/files');
   return Array.isArray(data?.files) ? data.files : [];
@@ -107,5 +117,157 @@ export async function analyzeSyllabus(file, options = {}) {
     provider: data?.provider || 'grok',
     extractedChars: data?.extractedChars || 0,
     fileName: data?.fileName || file.name,
+  };
+}
+
+export async function getCurrentUser(token) {
+  return authorizedJson('/api/user/me', token);
+}
+
+export async function getLearnerDashboard(token) {
+  return authorizedJson('/api/learner/dashboard', token);
+}
+
+export async function ensureLearnerCode(token) {
+  return authorizedJson('/api/learner/ensure-code', token, {
+    method: 'POST',
+  });
+}
+
+export async function syncLearnerFocusState(token, payload) {
+  return authorizedJson('/api/learner/focus-state', token, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload || {}),
+  });
+}
+
+export async function submitLearnerSos(token, payload) {
+  return authorizedJson('/api/learner/sos', token, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload || {}),
+  });
+}
+
+export async function submitLearnerTaskSubmission(token, taskId, payload) {
+  return authorizedJson(`/api/learner/tasks/${taskId}/submissions`, token, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload || {}),
+  });
+}
+
+export async function getWellwisherDashboard(token) {
+  return authorizedJson('/api/wellwisher/dashboard', token);
+}
+
+export async function linkLearnerAccount(token, payload) {
+  // payload: { learnerEmail } or { inviteCode }
+  return authorizedJson('/api/wellwisher/link-learner', token, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function assignLearnerTask(token, payload) {
+  return authorizedJson('/api/wellwisher/tasks', token, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload || {}),
+  });
+}
+
+export async function updateLearnerFocusControl(token, payload) {
+  return authorizedJson('/api/wellwisher/focus-control', token, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload || {}),
+  });
+}
+
+export async function reviewLearnerTask(token, taskId, status) {
+  return authorizedJson(`/api/wellwisher/tasks/${taskId}`, token, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ status }),
+  });
+}
+
+export async function getMessages(token, partnerId) {
+  return authorizedJson(`/api/messages/${encodeURIComponent(partnerId)}`, token);
+}
+
+export async function sendMessage(token, payload) {
+  return authorizedJson('/api/messages', token, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload || {}),
+  });
+}
+
+export async function clearMessages(token, partnerId) {
+  return authorizedJson(`/api/messages/${encodeURIComponent(partnerId)}`, token, {
+    method: 'DELETE',
+  });
+}
+
+export async function initiateCall(token, payload) {
+  return authorizedJson('/api/calls/initiate', token, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload || {}),
+  });
+}
+
+export async function checkCallStatus(token, executionSid) {
+  return authorizedJson(`/api/calls/status/${encodeURIComponent(executionSid)}`, token);
+}
+
+export async function fetchLectureTranscript(url) {
+  const data = await requestJson('/api/lectures/transcript', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ url }),
+  });
+
+  return {
+    transcript: data?.transcript || '',
+    parts: Array.isArray(data?.parts) ? data.parts : [],
+    videoId: data?.videoId || '',
+  };
+}
+
+export async function verifyLectureVideo(url) {
+  const data = await requestJson('/api/lectures/verify', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ url }),
+  });
+
+  return {
+    ok: data?.ok === true,
+    videoId: data?.videoId || '',
+    watchUrl: data?.watchUrl || '',
+    embedUrl: data?.embedUrl || '',
+    title: data?.title || '',
+    authorName: data?.authorName || '',
   };
 }

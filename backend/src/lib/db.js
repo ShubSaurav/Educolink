@@ -15,8 +15,16 @@ async function ensureDbFile() {
     await fs.access(dbFilePath);
   } catch {
     await fs.mkdir(path.dirname(dbFilePath), { recursive: true });
-    await fs.writeFile(dbFilePath, JSON.stringify({ users: [] }, null, 2), 'utf-8');
+    await fs.writeFile(dbFilePath, JSON.stringify({ users: [], tasks: [], sosRequests: [], taskSubmissions: [], messages: [] }, null, 2), 'utf-8');
   }
+}
+
+function ensureCollections(db) {
+  if (!Array.isArray(db.users)) db.users = [];
+  if (!Array.isArray(db.tasks)) db.tasks = [];
+  if (!Array.isArray(db.sosRequests)) db.sosRequests = [];
+  if (!Array.isArray(db.taskSubmissions)) db.taskSubmissions = [];
+  if (!Array.isArray(db.messages)) db.messages = [];
 }
 
 export async function loadDb() {
@@ -26,10 +34,8 @@ export async function loadDb() {
 
   await ensureDbFile();
   const raw = await fs.readFile(dbFilePath, 'utf-8');
-  inMemoryDb = JSON.parse(raw || '{"users": []}');
-  if (!Array.isArray(inMemoryDb.users)) {
-    inMemoryDb.users = [];
-  }
+  inMemoryDb = JSON.parse(raw || '{"users": [], "tasks": [], "sosRequests": [], "taskSubmissions": []}');
+  ensureCollections(inMemoryDb);
   return inMemoryDb;
 }
 
@@ -76,6 +82,22 @@ export async function findUserById(id) {
   return db.users.find((u) => u.id === String(id)) || null;
 }
 
+export async function listUsers() {
+  if (isMongoConfigured()) {
+    try {
+      const users = await getUsersCollection();
+      if (users) {
+        return users.find({}, { projection: { _id: 0 } }).toArray();
+      }
+    } catch {
+      // Fall through to local file fallback for development resilience.
+    }
+  }
+
+  const db = await loadDb();
+  return [...db.users];
+}
+
 export async function upsertUser(user) {
   const normalizedEmail = String(user.email || '').toLowerCase().trim();
   const normalizedUser = {
@@ -117,4 +139,85 @@ export async function upsertUser(user) {
   }
   await saveDb();
   return normalizedUser;
+}
+
+export async function listTasks() {
+  const db = await loadDb();
+  return [...db.tasks];
+}
+
+export async function findTaskById(taskId) {
+  const db = await loadDb();
+  return db.tasks.find((task) => task.id === String(taskId)) || null;
+}
+
+export async function upsertTask(task) {
+  const db = await loadDb();
+  const normalizedTask = {
+    ...task,
+    updatedAt: new Date().toISOString(),
+  };
+  const index = db.tasks.findIndex((entry) => entry.id === normalizedTask.id);
+  if (index >= 0) {
+    db.tasks[index] = { ...db.tasks[index], ...normalizedTask };
+  } else {
+    db.tasks.push(normalizedTask);
+  }
+  await saveDb();
+  return normalizedTask;
+}
+
+export async function listSosRequests() {
+  const db = await loadDb();
+  return [...db.sosRequests];
+}
+
+export async function createSosRequest(entry) {
+  const db = await loadDb();
+  db.sosRequests.push(entry);
+  await saveDb();
+  return entry;
+}
+
+export async function listTaskSubmissions() {
+  const db = await loadDb();
+  return [...db.taskSubmissions];
+}
+
+export async function createTaskSubmission(entry) {
+  const db = await loadDb();
+  db.taskSubmissions.push(entry);
+  await saveDb();
+  return entry;
+}
+
+export async function listMessages() {
+  const db = await loadDb();
+  return [...db.messages];
+}
+
+export async function createMessage(entry) {
+  const db = await loadDb();
+  db.messages.push(entry);
+  await saveDb();
+  return entry;
+}
+
+export async function clearConversationMessages(userAId, userBId) {
+  const db = await loadDb();
+  const a = String(userAId || '').trim();
+  const b = String(userBId || '').trim();
+
+  const before = db.messages.length;
+  db.messages = db.messages.filter(
+    (m) =>
+      !(
+        (m.senderId === a && m.receiverId === b) ||
+        (m.senderId === b && m.receiverId === a)
+      ),
+  );
+  const removedCount = before - db.messages.length;
+
+  await saveDb();
+  return { removedCount };
 }

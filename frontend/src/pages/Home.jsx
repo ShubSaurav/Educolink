@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -7,12 +7,14 @@ import {
   IoRocketOutline, IoPeopleOutline, IoPlayCircleOutline,
   IoColorPaletteOutline, IoMoonSharp, IoBarChartOutline,
   IoCheckmarkSharp, IoTrophyOutline, IoSparklesOutline, IoCloseOutline,
-  IoTrashOutline
+  IoTrashOutline, IoClipboardOutline, IoChatbubblesOutline, IoSendOutline,
 } from 'react-icons/io5';
 import {
   GradientMesh, FloatingParticles, AnimatedGradientBg,
   IllustrationBook3D, IllustrationTrophy, IllustrationLaptop
 } from '../components/SVGBackgrounds/SVGBackgrounds';
+import { useAuth } from '../context/AuthContext';
+import { clearMessages, getLearnerDashboard, submitLearnerTaskSubmission, syncLearnerFocusState, uploadFile, getMessages, sendMessage } from '../services/api';
 
 const quotes = [
   { text: "Success is the sum of small efforts, repeated day in and day out.", author: "Robert Collier" },
@@ -54,6 +56,13 @@ const getTodayKey = () => new Date().toISOString().slice(0, 10);
 
 export default function Home() {
   const navigate = useNavigate();
+  const { user, token, updateUser } = useAuth();
+  // Keep a stable ref to updateUser so loadLearnerDashboard doesn't recreate
+  // every time user changes (which would restart the polling interval).
+  const updateUserRef = useRef(updateUser);
+  useEffect(() => { updateUserRef.current = updateUser; }, [updateUser]);
+  const userRoleRef = useRef(user?.role);
+  useEffect(() => { userRoleRef.current = user?.role; }, [user?.role]);
   const [currentQuote, setCurrentQuote] = useState(0);
   const [pomodoroTime, setPomodoroTime] = useState(25 * 60);
   const [isRunning, setIsRunning] = useState(false);
@@ -104,6 +113,61 @@ export default function Home() {
   const [confirmSetupPin, setConfirmSetupPin] = useState('');
   const [unlockPin, setUnlockPin] = useState('');
   const [pinMessage, setPinMessage] = useState('');
+  const [learnerDashboard, setLearnerDashboard] = useState(null);
+  const [learnerDashboardError, setLearnerDashboardError] = useState('');
+  const [learnerDashboardLoading, setLearnerDashboardLoading] = useState(false);
+
+  // Task Assigned mini-module
+  const [activeTaskId, setActiveTaskId] = useState(null);
+  const [taskFocusTimer, setTaskFocusTimer] = useState(0);
+  const [taskFocusRunning, setTaskFocusRunning] = useState(false);
+  const [taskSubmitNotes, setTaskSubmitNotes] = useState('');
+  const [taskSubmitFiles, setTaskSubmitFiles] = useState([]);
+  const [taskSubmitMsg, setTaskSubmitMsg] = useState('');
+  const [taskSubmitLoading, setTaskSubmitLoading] = useState(false);
+
+  // Wellwisher Messages mini-module
+  const [messages, setMessages] = useState([]);
+  const [newMsg, setNewMsg] = useState('');
+  const [msgLoading, setMsgLoading] = useState(false);
+  const [msgError, setMsgError] = useState('');
+  const chatBoxRef = useRef(null);
+  const msgEndRef = useRef(null);
+  const [codeCopied, setCodeCopied] = useState(false);
+  const sosUnlockInProgressRef = useRef(false);
+
+  const loadLearnerDashboard = useCallback(async ({ silent = false } = {}) => {
+    if (!token || userRoleRef.current === 'wellwisher') {
+      return;
+    }
+
+    if (!silent) {
+      setLearnerDashboardLoading(true);
+    }
+
+    try {
+      const data = await getLearnerDashboard(token);
+      setLearnerDashboard(data);
+      setLearnerDashboardError('');
+
+      if (data?.learner) {
+        // Use the ref so this call never causes the callback to recreate
+        updateUserRef.current(data.learner);
+      }
+
+      const managedFocus = data?.learner?.preferences?.managedFocus;
+      if (managedFocus?.pin) {
+        localStorage.setItem(FOCUS_PIN_KEY, String(managedFocus.pin));
+      }
+      if (managedFocus?.durationMinutes) {
+        setFocusDuration(Number(managedFocus.durationMinutes));
+      }
+    } catch (error) {
+      setLearnerDashboardError(error.message);
+    } finally {
+      setLearnerDashboardLoading(false);
+    }
+  }, [token]);
 
   // Rotate quotes
   useEffect(() => {
@@ -151,6 +215,22 @@ export default function Home() {
   useEffect(() => {
     localStorage.setItem(QUICK_NOTES_LIST_KEY, JSON.stringify(savedNotes));
   }, [savedNotes]);
+
+  useEffect(() => {
+    loadLearnerDashboard();
+  }, [loadLearnerDashboard]);
+
+  useEffect(() => {
+    if (!token || user?.role === 'wellwisher') {
+      return undefined;
+    }
+
+    const intervalId = window.setInterval(() => {
+      loadLearnerDashboard({ silent: true });
+    }, 15000);
+
+    return () => window.clearInterval(intervalId);
+  }, [loadLearnerDashboard, token]);
 
   const formatTime = useCallback((seconds) => {
     const m = Math.floor(seconds / 60).toString().padStart(2, '0');
@@ -307,12 +387,13 @@ export default function Home() {
     }
   };
 
-  const enableFocusMode = async () => {
+  const enableFocusMode = async (overrideMinutes) => {
     setPinMessage('');
     setDndActive(true);
-    const nextEndAt = Date.now() + focusDuration * 60 * 1000;
+    const durationMinutes = Number(overrideMinutes) || focusDuration;
+    const nextEndAt = Date.now() + durationMinutes * 60 * 1000;
     setFocusEndAt(nextEndAt);
-    setFocusTimeLeft(focusDuration * 60);
+    setFocusTimeLeft(durationMinutes * 60);
     await enterFullscreen();
   };
 
@@ -396,8 +477,42 @@ export default function Home() {
     setUnlockPin('');
   };
 
+  const exitManagedFocus = useCallback(async (message = '') => {
+    setDndActive(false);
+    setFocusEndAt(null);
+    setFocusTimeLeft(0);
+    setShowPinUnlockModal(false);
+    setUnlockPin('');
+    if (message) {
+      setPinMessage(message);
+    }
+
+    if (document.fullscreenElement) {
+      await document.exitFullscreen().catch(() => {});
+    }
+  }, []);
+
+  useEffect(() => {
+    const onSosSubmitted = async () => {
+      if (!dndActive) {
+        return;
+      }
+
+      sosUnlockInProgressRef.current = true;
+      await exitManagedFocus('SOS sent to your wellwisher. Focus mode exited.');
+    };
+
+    window.addEventListener('educolink:sos-submitted', onSosSubmitted);
+    return () => window.removeEventListener('educolink:sos-submitted', onSosSubmitted);
+  }, [dndActive, exitManagedFocus]);
+
   useEffect(() => {
     const onFullscreenChange = () => {
+      if (sosUnlockInProgressRef.current) {
+        sosUnlockInProgressRef.current = false;
+        return;
+      }
+
       if (dndActive && !document.fullscreenElement) {
         setShowPinUnlockModal(true);
         setPinMessage('Focus lock active. Enter PIN to exit.');
@@ -422,6 +537,175 @@ export default function Home() {
     const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
   }, [dndActive, focusEndAt]);
+
+  useEffect(() => {
+    if (!dndActive || focusTimeLeft > 0) {
+      return;
+    }
+
+    exitManagedFocus('Focus session completed.');
+  }, [dndActive, exitManagedFocus, focusTimeLeft]);
+
+  useEffect(() => {
+    const managedFocus = learnerDashboard?.learner?.preferences?.managedFocus;
+    if (!managedFocus?.updatedAt) {
+      return;
+    }
+
+    if (managedFocus.status === 'active' && !dndActive) {
+      enableFocusMode(managedFocus.durationMinutes);
+      if (managedFocus.message) {
+        setPinMessage(managedFocus.message);
+      }
+      return;
+    }
+
+    if ((managedFocus.status === 'paused' || managedFocus.status === 'stopped' || managedFocus.status === 'idle') && dndActive) {
+      exitManagedFocus(managedFocus.message || 'Focus mode updated by your wellwisher.');
+    }
+  }, [dndActive, exitManagedFocus, learnerDashboard?.learner?.preferences?.managedFocus?.updatedAt]);
+
+  useEffect(() => {
+    if (!token || user?.role === 'wellwisher') {
+      return;
+    }
+
+    syncLearnerFocusState(token, {
+      totalFocusMinutes: Math.round(todayPomodoroSeconds / 60),
+      lastActiveAt: new Date().toISOString(),
+    }).catch(() => {});
+  }, [todayPomodoroSeconds, token, user?.role]);
+
+  const handleLearnerSos = async () => {
+    // SOS is now handled via the Header SOS button; this stub stays for compatibility
+  };
+
+  const handleProofSubmit = async (taskId, notes, files) => {
+    if (!taskId) return;
+    setTaskSubmitLoading(true);
+    setTaskSubmitMsg('');
+    try {
+      const uploadedProof = [];
+      for (const file of (files || [])) {
+        const uploaded = await uploadFile(file);
+        uploadedProof.push(uploaded);
+      }
+      await submitLearnerTaskSubmission(token, taskId, { notes: notes || '', proofFiles: uploadedProof });
+      setTaskSubmitNotes('');
+      setTaskSubmitFiles([]);
+      setTaskSubmitMsg('Task submitted! ');
+      setActiveTaskId(null);
+      setTaskFocusRunning(false);
+      setTaskFocusTimer(0);
+      await exitManagedFocus('Task completed!');
+      await loadLearnerDashboard({ silent: true });
+    } catch (error) {
+      setTaskSubmitMsg(error.message);
+    } finally {
+      setTaskSubmitLoading(false);
+    }
+  };
+
+  const startTask = useCallback((task) => {
+    const mins = Number(task.durationMinutes) || focusDuration;
+    setActiveTaskId(task.id);
+    setTaskFocusTimer(mins * 60);
+    setTaskFocusRunning(true);
+    setTaskSubmitMsg('');
+    enableFocusMode(mins);
+  }, [focusDuration, enableFocusMode]);
+
+  // Task focus countdown
+  useEffect(() => {
+    if (!taskFocusRunning || taskFocusTimer <= 0) return undefined;
+    const interval = setInterval(() => setTaskFocusTimer((t) => t - 1), 1000);
+    return () => clearInterval(interval);
+  }, [taskFocusRunning, taskFocusTimer]);
+
+  // Auto-exit focus when task timer hits 0
+  useEffect(() => {
+    if (taskFocusRunning && taskFocusTimer === 0) {
+      setTaskFocusRunning(false);
+      exitManagedFocus('Task time is up!');
+      setTaskSubmitMsg('Time is up — submit your work to close the task.');
+    }
+  }, [taskFocusRunning, taskFocusTimer, exitManagedFocus]);
+
+  // Messages helpers
+  const wellwisherId = user?.linkedWellwisherId || null;
+
+  const loadMessages = useCallback(async () => {
+    if (!token || !wellwisherId || user?.role === 'wellwisher') return;
+    try {
+      const data = await getMessages(token, wellwisherId);
+      const nextMessages = data?.messages || [];
+      setMessages(nextMessages);
+      setMsgError('');
+
+      // Mark incoming wellwisher messages as read while this chat is visible.
+      const latestIncoming = [...nextMessages]
+        .reverse()
+        .find((m) => m.senderId === wellwisherId);
+      if (latestIncoming && user?.id) {
+        localStorage.setItem(`educolink_wellwisher_last_seen_${user.id}`, latestIncoming.createdAt || '');
+        window.dispatchEvent(new CustomEvent('educolink:wellwisher-messages-read'));
+      }
+    } catch (err) {
+      setMsgError(err.message || 'Could not load messages.');
+    }
+  }, [token, wellwisherId, user?.id, user?.role]);
+
+  useEffect(() => {
+    loadMessages();
+  }, [loadMessages]);
+
+  useEffect(() => {
+    if (!token || !wellwisherId || user?.role === 'wellwisher') return undefined;
+    const id = window.setInterval(() => loadMessages(), 8000);
+    return () => window.clearInterval(id);
+  }, [loadMessages, token, wellwisherId, user?.role]);
+
+  // Scroll chat content to bottom without moving the whole page
+  useEffect(() => {
+    if (!chatBoxRef.current) return;
+    chatBoxRef.current.scrollTop = chatBoxRef.current.scrollHeight;
+  }, [messages]);
+
+  const handleSendMessage = async () => {
+    const trimmed = newMsg.trim();
+    if (!trimmed || !wellwisherId) return;
+    setMsgLoading(true);
+    try {
+      await sendMessage(token, { receiverId: wellwisherId, text: trimmed });
+      setNewMsg('');
+      await loadMessages();
+    } catch (err) {
+      setMsgError(err.message || 'Send failed.');
+    } finally {
+      setMsgLoading(false);
+    }
+  };
+
+  const handleClearMessages = async () => {
+    if (!wellwisherId || !token) {
+      return;
+    }
+    const ok = window.confirm('Clear all messages in this chat?');
+    if (!ok) {
+      return;
+    }
+    try {
+      await clearMessages(token, wellwisherId);
+      setMessages([]);
+      setMsgError('');
+    } catch (err) {
+      setMsgError(err.message || 'Could not clear messages.');
+    }
+  };
+
+  const assignedTasks = learnerDashboard?.tasks || [];
+  const managedFocus = learnerDashboard?.learner?.preferences?.managedFocus || null;
+  const currentTask = assignedTasks.find((t) => t.id === activeTaskId) || null;
 
   return (
     <div className="home-page">
@@ -527,8 +811,14 @@ export default function Home() {
         <GradientMesh colors={['#574db3', '#9c93fe', '#b8b3ff']} />
       </div>
 
-      {/* Mini Modules */}
-      <motion.div className="mini-modules" variants={container} initial="hidden" animate="show">
+      {user?.role !== 'wellwisher' && (
+        <>
+          {/* nothing — SOS moved to header, task + messages are mini-cards below */}
+        </>
+      )}
+
+      {/* Mini Modules — initial={false} prevents re-animation on re-renders */}
+      <motion.div className="mini-modules" variants={container} initial="hidden" animate="show" layout={false}>
         {/* Goal Tracker */}
         <motion.div className="mini-card goal-tracker" variants={item}>
           <div className="mini-card-header">
@@ -772,6 +1062,156 @@ export default function Home() {
             View 30d history
           </button>
         </motion.div>
+
+        {/* Task Assigned — only for learners with an assigned task */}
+        {user?.role !== 'wellwisher' && (
+          <motion.div className="mini-card task-assigned-card" variants={item}>
+            <div className="mini-card-header">
+              <div className="mini-card-icon" style={{ background: 'rgba(15,76,92,0.12)', color: '#0f4c5c' }}><IoClipboardOutline /></div>
+            </div>
+            <div className="mini-card-title">Task Assigned</div>
+            {learnerDashboardLoading && <p className="feature-card-subtitle">Loading tasks...</p>}
+            {!learnerDashboardLoading && assignedTasks.length === 0 && (
+              <p className="task-empty-hint">No tasks assigned yet. Your wellwisher will assign tasks here.</p>
+            )}
+            {!learnerDashboardLoading && assignedTasks.length > 0 && (
+              <div className="task-list">
+                {assignedTasks.filter((t) => t.status !== 'approved').map((task) => (
+                  <div key={task.id} className={`task-item ${activeTaskId === task.id ? 'active' : ''}`}>
+                    <div className="task-item-header">
+                      <strong className="task-item-title">{task.title}</strong>
+                      <span className={`task-status-chip task-status-${task.status}`}>{task.status}</span>
+                    </div>
+                    {task.details && <p className="task-item-details">{task.details}</p>}
+                    {task.durationMinutes && (
+                      <p className="task-item-duration">Timer: {task.durationMinutes} min</p>
+                    )}
+
+                    {/* Active task view */}
+                    {activeTaskId === task.id ? (
+                      <div className="task-active-area">
+                        <div className="task-countdown">{formatTime(taskFocusTimer)}</div>
+                        <textarea
+                          className="task-submit-notes"
+                          rows={2}
+                          placeholder="Completion notes (optional)"
+                          value={taskSubmitNotes}
+                          onChange={(e) => setTaskSubmitNotes(e.target.value)}
+                        />
+                        <input
+                          type="file"
+                          className="task-submit-file"
+                          multiple
+                          accept="image/*,.pdf"
+                          capture="environment"
+                          onChange={(e) => setTaskSubmitFiles(Array.from(e.target.files || []))}
+                        />
+                        <div className="task-active-actions">
+                          <button
+                            type="button"
+                            className="btn-primary task-submit-btn"
+                            disabled={taskSubmitLoading}
+                            onClick={() => handleProofSubmit(task.id, taskSubmitNotes, taskSubmitFiles)}
+                          >
+                            {taskSubmitLoading ? 'Submitting...' : 'Submit & Finish'}
+                          </button>
+                        </div>
+                        {taskSubmitMsg && (
+                          <div className={`task-submit-msg ${taskSubmitMsg.includes('submitted') || taskSubmitMsg.includes('completed') ? 'success' : ''}`}>{taskSubmitMsg}</div>
+                        )}
+                      </div>
+                    ) : (
+                      task.status === 'assigned' && (
+                        <button
+                          type="button"
+                          className="btn-primary task-start-btn"
+                          onClick={() => startTask(task)}
+                        >
+                          Start Task
+                        </button>
+                      )
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </motion.div>
+        )}
+
+        {/* Wellwisher Messages — only for learners linked to a wellwisher */}
+        {user?.role !== 'wellwisher' && (
+          <motion.div className="mini-card wellwisher-chat-card" variants={item}>
+            <div className="mini-card-header">
+              <div className="mini-card-icon" style={{ background: 'rgba(111,76,179,0.12)', color: '#6f4cb3' }}><IoChatbubblesOutline /></div>
+            </div>
+            <div className="mini-card-title">Wellwisher Messages</div>
+            {!wellwisherId && (
+              <div className="invite-code-section">
+                <p className="task-empty-hint">Share your Learner Code with your wellwisher so they can link your account.</p>
+                {user?.learnerCode ? (
+                  <div className="invite-code-display">
+                    <span className="invite-code-value">{user.learnerCode}</span>
+                    <button
+                      type="button"
+                      className="invite-code-copy-btn"
+                      onClick={() => {
+                        navigator.clipboard.writeText(user.learnerCode);
+                        setCodeCopied(true);
+                        setTimeout(() => setCodeCopied(false), 2000);
+                      }}
+                    >
+                      {codeCopied ? 'Copied!' : 'Copy Code'}
+                    </button>
+                    <p className="invite-code-expiry">This is your permanent learner code — it never changes.</p>
+                  </div>
+                ) : (
+                  <p className="invite-code-expiry">Code loading…</p>
+                )}
+              </div>
+            )}
+            {wellwisherId && (
+              <>
+                <div className="chat-messages-box" ref={chatBoxRef}>
+                  {messages.length === 0 && <p className="chat-empty">No messages yet. Say hello!</p>}
+                  {messages.map((m) => (
+                    <div
+                      key={m.id}
+                      className={`chat-bubble ${m.senderId === user?.id ? 'mine' : 'theirs'}`}
+                    >
+                      <span className="chat-text">{m.text}</span>
+                      <span className="chat-time">
+                        {new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </span>
+                    </div>
+                  ))}
+                  <div ref={msgEndRef} />
+                </div>
+                {msgError && <div className="chat-error">{msgError}</div>}
+                <div className="chat-tools-row">
+                  <button type="button" className="chat-clear-btn" onClick={handleClearMessages}>Clear chat</button>
+                </div>
+                <div className="chat-input-row">
+                  <input
+                    type="text"
+                    className="chat-input"
+                    placeholder="Type a message..."
+                    value={newMsg}
+                    onChange={(e) => setNewMsg(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSendMessage(); } }}
+                  />
+                  <button
+                    type="button"
+                    className="chat-send-btn"
+                    onClick={handleSendMessage}
+                    disabled={msgLoading || !newMsg.trim()}
+                  >
+                    <IoSendOutline />
+                  </button>
+                </div>
+              </>
+            )}
+          </motion.div>
+        )}
       </motion.div>
 
       {/* Motivational Quote */}
@@ -781,6 +1221,10 @@ export default function Home() {
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.3 }}
       >
+        <div className="quote-backdrop-vectors" aria-hidden="true">
+          <img src="/quote-ribbon.svg" alt="" className="quote-vector quote-vector-ribbon" />
+          <img src="/quote-orb.svg" alt="" className="quote-vector quote-vector-orb" />
+        </div>
         <div className="quote-illustration-container">
           <IllustrationTrophy />
         </div>

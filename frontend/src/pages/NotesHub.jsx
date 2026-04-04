@@ -1,22 +1,96 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
-  IoFolderOutline, IoCreateOutline, IoCameraOutline,
-  IoSparkles, IoSearchOutline, IoChevronForward,
-  IoDocumentTextOutline, IoLanguageOutline
+  IoCloudUploadOutline,
+  IoDocumentTextOutline,
+  IoChevronForward,
+  IoFolderOpenOutline,
+  IoRefreshOutline,
+  IoOpenOutline,
+  IoCheckmarkCircleOutline,
+  IoWarningOutline
 } from 'react-icons/io5';
 import { FloatingParticles, GradientMesh, IllustrationBook3D } from '../components/SVGBackgrounds/SVGBackgrounds';
+import { listUploadedFiles, uploadFile } from '../services/api';
 
-const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.1 } } };
-const item = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } };
+const item = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } };
+
+function formatBytes(bytes) {
+  if (!Number.isFinite(bytes) || bytes < 1) {
+    return '0 B';
+  }
+  const units = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+  return `${(bytes / (1024 ** i)).toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+}
 
 export default function NotesHub() {
-  const illustrations = [
-    <IllustrationBook3D key="0" />,
-    <IoCreateOutline key="1" />,
-    <IoCameraOutline key="2" />,
-    <IoSparkles key="3" />
-  ];
+  const [dragging, setDragging] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [message, setMessage] = useState('');
+  const [messageType, setMessageType] = useState('success');
+  const [files, setFiles] = useState([]);
+  const [loadingFiles, setLoadingFiles] = useState(true);
+  const fileInputRef = useRef(null);
+
+  const totalStorage = useMemo(
+    () => files.reduce((sum, file) => sum + Number(file.size || 0), 0),
+    [files],
+  );
+
+  const showMessage = (text, type = 'success') => {
+    setMessage(text);
+    setMessageType(type);
+    setTimeout(() => setMessage(''), 2200);
+  };
+
+  const refreshFiles = async () => {
+    setLoadingFiles(true);
+    try {
+      const uploaded = await listUploadedFiles();
+      setFiles(uploaded);
+    } catch (error) {
+      showMessage(error.message || 'Could not load files', 'error');
+    } finally {
+      setLoadingFiles(false);
+    }
+  };
+
+  useEffect(() => {
+    refreshFiles();
+  }, []);
+
+  const handleUpload = async (selectedFiles) => {
+    const fileList = Array.from(selectedFiles || []).filter(Boolean);
+    if (!fileList.length) {
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      for (const file of fileList) {
+        // Upload one-by-one to keep progress and failure handling simple.
+        await uploadFile(file);
+      }
+      showMessage(`${fileList.length} file(s) uploaded successfully`);
+      await refreshFiles();
+    } catch (error) {
+      showMessage(error.message || 'Upload failed', 'error');
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleDrop = async (event) => {
+    event.preventDefault();
+    setDragging(false);
+    await handleUpload(event.dataTransfer?.files);
+  };
+
+  const handleBrowse = () => {
+    fileInputRef.current?.click();
+  };
 
   return (
     <div className="module-page">
@@ -39,127 +113,97 @@ export default function NotesHub() {
             <span>Notes Hub</span>
           </div>
           <h1>Notes Hub</h1>
-          <p>All your notes, organized and searchable. Write, scan, and summarize with AI.</p>
+          <p>Real file uploads from your PC. Drag, drop, upload, and open notes instantly.</p>
         </div>
       </motion.div>
 
-      <motion.div className="feature-grid" variants={container} initial="hidden" animate="show">
-        <motion.div className="feature-card" variants={item}>
-          <div className="module-card-illustration" style={{ opacity: 0.08, transform: 'rotate(-5deg)' }}>
-            {illustrations[0]}
+      <motion.div className="feature-grid" initial="hidden" animate="show">
+        <motion.div className="feature-card" variants={item} style={{ gridColumn: 'span 2' }}>
+          <div className="module-card-illustration" style={{ opacity: 0.08, transform: 'rotate(-4deg)' }}>
+            <IllustrationBook3D />
           </div>
+
           <div className="feature-card-header">
             <div className="feature-card-icon" style={{ background: 'var(--accent-notes)', color: '#00685a' }}>
-              <IoFolderOutline />
+              <IoCloudUploadOutline />
             </div>
             <div>
-              <div className="feature-card-title">Notes Repository</div>
-              <div className="feature-card-subtitle">File manager for notes</div>
+              <div className="feature-card-title">Upload Notes From This PC</div>
+              <div className="feature-card-subtitle">No mock data. Real files saved on server storage.</div>
             </div>
           </div>
-          <div className="feature-card-body">
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(0,104,90,0.1)', color: '#00685a' }}><IoFolderOutline /></div>
-              Organized folders by subject
-            </div>
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(0,104,90,0.1)', color: '#00685a' }}><IoDocumentTextOutline /></div>
-              Quick file preview & editing
-            </div>
-          </div>
-          <div className="feature-card-action"><button className="btn-primary">Open Repository</button></div>
-        </motion.div>
 
-        <motion.div className="feature-card" variants={item}>
-          <div className="module-card-illustration" style={{ opacity: 0.08, transform: 'rotate(8deg)' }}>
-            {illustrations[1]}
+          <div
+            className={`upload-dropzone ${dragging ? 'dragging' : ''}`}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={handleDrop}
+          >
+            <IoCloudUploadOutline className="upload-dropzone-icon" />
+            <h3>Drop Your File Here</h3>
+            <p>PDF, DOCX, TXT, PPT, XLS and more (max 25 MB)</p>
+            <div className="feature-card-action">
+              <button className="btn-primary" onClick={handleBrowse} disabled={isUploading}>
+                {isUploading ? 'Uploading...' : 'Choose File From PC'}
+              </button>
+              <button className="btn-secondary" onClick={refreshFiles} disabled={loadingFiles}>
+                <IoRefreshOutline /> Refresh
+              </button>
+            </div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              accept="*/*"
+              className="upload-hidden-input"
+              onChange={(e) => handleUpload(e.target.files)}
+            />
           </div>
-          <div className="feature-card-header">
-            <div className="feature-card-icon" style={{ background: 'var(--accent-ai)', color: '#574db3' }}>
-              <IoCreateOutline />
-            </div>
-            <div>
-              <div className="feature-card-title">Digital Handwritten Notes</div>
-              <div className="feature-card-subtitle">Write naturally with your device</div>
-            </div>
-          </div>
-          <div className="feature-card-body">
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(87,77,179,0.1)', color: '#574db3' }}><IoCreateOutline /></div>
-              Writing pad with stylus support
-            </div>
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(87,77,179,0.1)', color: '#574db3' }}><IoDocumentTextOutline /></div>
-              Handwritten + Typed modes
-            </div>
-          </div>
-          <div className="feature-card-action"><button className="btn-secondary">Start Writing</button></div>
-        </motion.div>
 
-        <motion.div className="feature-card" variants={item}>
-          <div className="module-card-illustration" style={{ opacity: 0.08, transform: 'rotate(-5deg)' }}>
-            {illustrations[2]}
-          </div>
-          <div className="feature-card-header">
-            <div className="feature-card-icon" style={{ background: 'var(--accent-visual)', color: '#e65100' }}>
-              <IoCameraOutline />
+          {message && (
+            <div className={`upload-message ${messageType === 'error' ? 'error' : 'success'}`}>
+              {messageType === 'error' ? <IoWarningOutline /> : <IoCheckmarkCircleOutline />} {message}
             </div>
-            <div>
-              <div className="feature-card-title">Document Scanner</div>
-              <div className="feature-card-subtitle">Digitize your handwritten notes</div>
-            </div>
-          </div>
-          <div className="feature-card-body">
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(230,81,0,0.1)', color: '#e65100' }}><IoCameraOutline /></div>
-              Scan using camera
-            </div>
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(230,81,0,0.1)', color: '#e65100' }}><IoDocumentTextOutline /></div>
-              Auto-crop & enhance
-            </div>
-          </div>
-          <div className="feature-card-action"><button className="btn-secondary">Scan Notes</button></div>
-        </motion.div>
-
-        <motion.div className="feature-card" variants={item}>
-          <div className="module-card-illustration" style={{ opacity: 0.08, transform: 'rotate(8deg)' }}>
-            {illustrations[3]}
-          </div>
-          <div className="feature-card-header">
-            <div className="feature-card-icon" style={{ background: 'var(--accent-focus)', color: '#6a1b9a' }}>
-              <IoSparkles />
-            </div>
-            <div>
-              <div className="feature-card-title">AI Notes Summarizer</div>
-              <div className="feature-card-subtitle">Get instant summaries</div>
-            </div>
-          </div>
-          <div className="feature-card-body">
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(106,27,154,0.1)', color: '#6a1b9a' }}><IoSparkles /></div>
-              Upload & summarize any notes
-            </div>
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(106,27,154,0.1)', color: '#6a1b9a' }}><IoLanguageOutline /></div>
-              Multi-language support
-            </div>
-          </div>
-          <div className="feature-card-action"><button className="btn-primary">Summarize Notes</button></div>
+          )}
         </motion.div>
 
         <motion.div className="feature-card" variants={item} style={{ gridColumn: 'span 2' }}>
           <div className="feature-card-header">
-            <div className="feature-card-icon" style={{ background: 'var(--accent-workspace)', color: '#bf6c00' }}>
-              <IoSearchOutline />
+            <div className="feature-card-icon" style={{ background: 'var(--accent-notes)', color: '#00685a' }}>
+              <IoFolderOpenOutline />
             </div>
             <div>
-              <div className="feature-card-title">Tag-Based Search</div>
-              <div className="feature-card-subtitle">Find any note instantly with smart search</div>
+              <div className="feature-card-title">Uploaded Files</div>
+              <div className="feature-card-subtitle">
+                {files.length} files • {formatBytes(totalStorage)} total storage
+              </div>
             </div>
           </div>
-          <div style={{ marginTop: 'var(--space-4)' }}>
-            <input className="clay-input" type="text" placeholder="Search notes by keywords, tags, or topics..." />
+
+          <div className="uploaded-file-list">
+            {loadingFiles && <div className="uploaded-empty">Loading files...</div>}
+
+            {!loadingFiles && files.length === 0 && (
+              <div className="uploaded-empty">No files uploaded yet. Use the upload area above.</div>
+            )}
+
+            {!loadingFiles && files.map((file) => (
+              <div key={file.name} className="uploaded-file-item">
+                <div className="uploaded-file-main">
+                  <IoDocumentTextOutline />
+                  <div>
+                    <div className="uploaded-file-name">{file.name}</div>
+                    <div className="uploaded-file-meta">{formatBytes(file.size)} • {new Date(file.uploadedAt).toLocaleString()}</div>
+                  </div>
+                </div>
+                <a className="btn-secondary" href={file.url} target="_blank" rel="noreferrer">
+                  <IoOpenOutline /> Open
+                </a>
+              </div>
+            ))}
           </div>
         </motion.div>
       </motion.div>

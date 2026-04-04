@@ -6,6 +6,10 @@ import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
 import contentRoutes from './routes/content.routes.js';
 import filesRoutes from './routes/files.routes.js';
+import learnerRoutes from './routes/learner.routes.js';
+import wellwisherRoutes from './routes/wellwisher.routes.js';
+import messagesRoutes from './routes/messages.routes.js';
+import callsRoutes from './routes/calls.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -42,6 +46,9 @@ app.get('/', (_req, res) => {
       health: '/api/health',
       auth: '/api/auth',
       user: '/api/user',
+      learner: '/api/learner',
+      wellwisher: '/api/wellwisher',
+      calls: '/api/calls',
       content: '/api/modules',
       files: '/api/files',
       aiAsk: '/api/ai/ask',
@@ -60,6 +67,10 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/user', userRoutes);
+app.use('/api', learnerRoutes);
+app.use('/api', wellwisherRoutes);
+app.use('/api', messagesRoutes);
+app.use('/api', callsRoutes);
 app.use('/api', contentRoutes);
 app.use('/api', filesRoutes);
 

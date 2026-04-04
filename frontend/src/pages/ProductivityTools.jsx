@@ -16,10 +16,10 @@ const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { st
 const item = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } };
 
 const tools = [
-  { id: 'pdf', title: 'PDF Tools', icon: <IoDocumentOutline />, color: '#b41340', bg: 'var(--accent-lecture)', features: ['Merge Planner', 'Compression Estimator', 'Page Split Helper', 'Export Checklist'] },
-  { id: 'word', title: 'Word Tools', icon: <IoCreateOutline />, color: '#574db3', bg: 'var(--accent-ai)', features: ['Text Cleaner', 'Case Converter', 'Word Counter', 'Read Time Estimator'] },
-  { id: 'ppt', title: 'PPT Tools', icon: <IoEaselOutline />, color: '#e65100', bg: 'var(--accent-visual)', features: ['Deck Outline Builder', 'Slide Budget', 'Flow Checker', 'Speaker Notes Tips'] },
-  { id: 'excel', title: 'Excel Tools', icon: <IoGridOutline />, color: '#00685a', bg: 'var(--accent-notes)', features: ['CSV Analyzer', 'Column Inspector', 'Data Density Check', 'Export Assistant'] },
+  { id: 'pdf', title: 'PDF Tools', tag: 'Docs', bestFor: 'Merges and exports', icon: <IoDocumentOutline />, color: '#b41340', bg: 'var(--accent-lecture)', features: ['Merge Planner', 'Compression Estimator', 'Page Split Helper', 'Export Checklist'] },
+  { id: 'word', title: 'Word Tools', tag: 'Writing', bestFor: 'Editing and clarity', icon: <IoCreateOutline />, color: '#574db3', bg: 'var(--accent-ai)', features: ['Text Cleaner', 'Case Converter', 'Word Counter', 'Read Time Estimator'] },
+  { id: 'ppt', title: 'PPT Tools', tag: 'Presentations', bestFor: 'Outline and delivery', icon: <IoEaselOutline />, color: '#e65100', bg: 'var(--accent-visual)', features: ['Deck Outline Builder', 'Slide Budget', 'Flow Checker', 'Speaker Notes Tips'] },
+  { id: 'excel', title: 'Excel Tools', tag: 'Data', bestFor: 'Quick analysis', icon: <IoGridOutline />, color: '#00685a', bg: 'var(--accent-notes)', features: ['CSV Analyzer', 'Column Inspector', 'Data Density Check', 'Export Assistant'] },
 ];
 
 const defaultChecklist = [
@@ -145,6 +145,11 @@ export default function ProductivityTools() {
   const currentToolMeta = tools.find((tool) => tool.id === activeTool) || tools[0];
   const currentFeatureDescription = featureGuide[activeFeature] || 'Upload from your device and work on the selected tool instantly.';
   const currentToolCount = currentToolMeta?.features?.length || 0;
+  const productivityTips = [
+    'Pick one module and finish one file at a time',
+    'Use upload + live workbench for fastest flow',
+    'Export summary before switching module',
+  ];
 
   useEffect(() => {
     const current = tools.find((tool) => tool.id === activeTool);
@@ -560,12 +565,12 @@ export default function ProductivityTools() {
   ];
 
   return (
-    <div className="module-page">
+    <div className="module-page productivity-page">
       <FloatingParticles />
       <GradientMesh colors={['#b41340', '#e91e63', '#f48fb1']} />
       
       <motion.div
-        className="module-hero"
+        className="module-hero productivity-hero"
         style={{ background: 'linear-gradient(135deg, rgba(180,19,64,0.7), rgba(233,30,99,0.5), rgba(244,143,177,0.4))' }}
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -581,12 +586,23 @@ export default function ProductivityTools() {
           </div>
           <h1>Productivity Tools</h1>
           <p>Workbench mode: practical tools you can use instantly for documents, decks, data, and writing.</p>
+          <div className="productivity-hero-strip">
+            <span>Fast File Workbench</span>
+            <span>4 Tool Modules</span>
+            <span>Upload + Edit + Export</span>
+          </div>
         </div>
       </motion.div>
 
-      <motion.div className="feature-grid" variants={container} initial="hidden" animate="show">
+      <div className="productivity-tip-strip">
+        {productivityTips.map((tip) => (
+          <div key={tip} className="productivity-tip-chip">{tip}</div>
+        ))}
+      </div>
+
+      <motion.div className="feature-grid productivity-tool-grid" variants={container} initial="hidden" animate="show">
         {tools.map((tool, i) => (
-          <motion.div key={i} className="feature-card" variants={item}>
+          <motion.div key={i} className="feature-card productivity-tool-card" variants={item}>
             <div className="module-card-illustration" style={{ opacity: 0.08, transform: i % 2 === 0 ? 'rotate(-5deg)' : 'rotate(8deg)' }}>
               {illustrations[i]}
             </div>
@@ -596,8 +612,9 @@ export default function ProductivityTools() {
               </div>
               <div>
                 <div className="feature-card-title">{tool.title}</div>
-                <div className="feature-card-subtitle">{tool.features.length} tools available</div>
+                <div className="feature-card-subtitle">{tool.bestFor}</div>
               </div>
+              <span className="productivity-card-tag">{tool.tag}</span>
             </div>
             <div className="feature-card-body">
               {tool.features.map((feat, j) => (
@@ -628,7 +645,7 @@ export default function ProductivityTools() {
         ))}
       </motion.div>
 
-      <section ref={workbenchRef} className="info-section tools-workbench">
+      <section ref={workbenchRef} className="info-section tools-workbench productivity-workbench">
         <div className="tools-workbench-spotlight">
           <div className="tools-spotlight-copy">
             <div className="tools-spotlight-tag">Live Tools Workbench</div>

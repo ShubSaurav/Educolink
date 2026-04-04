@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import Home from './pages/Home';
 import EducoAssist from './pages/EducoAssist';
@@ -14,6 +14,8 @@ import Profile from './pages/Profile';
 import Settings from './pages/Settings';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import WellwisherDashboard from './pages/WellwisherDashboard';
+import { useAuth } from './context/AuthContext';
 import './App.css';
 import './styles/layout.css';
 import './styles/modern.css';
@@ -25,18 +27,29 @@ import './styles/decorations.css';
 import './styles/login.css';
 import './styles/workspace.css';
 
+function RoleHome() {
+  const { user } = useAuth();
+  if (user?.role === 'wellwisher') {
+    return <Navigate to="/wellwisher" replace />;
+  }
+  return <Home />;
+}
+
 function App() {
   return (
     <Router>
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/wellwisher/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/wellwisher/register" element={<Register />} />
         <Route
           path="*"
           element={
             <Layout>
               <Routes>
-                <Route path="/" element={<Home />} />
+                <Route path="/" element={<RoleHome />} />
+                <Route path="/wellwisher" element={<WellwisherDashboard />} />
                 <Route path="/educoassist" element={<EducoAssist />} />
                 <Route path="/notes" element={<NotesHub />} />
                 <Route path="/study-room" element={<StudyRoom />} />

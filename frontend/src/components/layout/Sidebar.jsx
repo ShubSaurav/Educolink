@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { 
   IoHomeOutline, IoHome,
   IoRocketOutline, IoRocket,
@@ -13,7 +14,7 @@ import {
   IoSettingsOutline, IoSettings
 } from 'react-icons/io5';
 
-const navItems = [
+const learnerNavItems = [
   { path: '/', label: 'Home', icon: IoHomeOutline, activeIcon: IoHome },
   { path: '/educoassist', label: 'EducoAssist', icon: IoRocketOutline, activeIcon: IoRocket },
   { path: '/notes', label: 'Notes Hub', icon: IoDocumentTextOutline, activeIcon: IoDocumentText },
@@ -25,14 +26,21 @@ const navItems = [
   { path: '/lectures', label: 'Lecture Zone', icon: IoPlayCircleOutline, activeIcon: IoPlayCircle },
 ];
 
+const wellwisherNavItems = [
+  { path: '/wellwisher', label: 'Dashboard', icon: IoHomeOutline, activeIcon: IoHome },
+];
+
 const bottomItems = [
   { path: '/profile', label: 'Profile', icon: IoPersonOutline, activeIcon: IoPerson },
   { path: '/settings', label: 'Settings', icon: IoSettingsOutline, activeIcon: IoSettings },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ isOpen = true }) {
+  const { user } = useAuth();
+  const navItems = user?.role === 'wellwisher' ? wellwisherNavItems : learnerNavItems;
+
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
       <div className="sidebar-logo">
         <img src="/Educolink%20logo.png" alt="EducoLink" className="sidebar-logo-img" />
       </div>
@@ -44,7 +52,7 @@ export default function Sidebar() {
             <NavLink
               key={path}
               to={path}
-              end={path === '/'}
+              end={path === '/' || path === '/wellwisher'}
               className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
             >
               {({ isActive }) => (

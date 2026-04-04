@@ -1,23 +1,45 @@
-import { useEffect, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { GoogleLogin } from '@react-oauth/google';
-import { IoMailOutline, IoLockClosedOutline, IoEyeOutline, IoEyeOffOutline, IoCloseOutline } from 'react-icons/io5';
+import { IoMailOutline, IoLockClosedOutline, IoEyeOutline, IoEyeOffOutline, IoCloseOutline, IoPeopleOutline, IoShieldCheckmarkOutline } from 'react-icons/io5';
 import { FloatingParticles, GradientMesh } from '../components/SVGBackgrounds/SVGBackgrounds';
 import { useAuth } from '../context/AuthContext';
 import { requestJson } from '../services/api';
 import '../styles/login.css';
 
 export default function Login() {
+  const location = useLocation();
+  const isWellwisherRoute = location.pathname.startsWith('/wellwisher');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [selectedRole, setSelectedRole] = useState(isWellwisherRoute ? 'wellwisher' : 'learner');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
   const { login } = useAuth();
   const hasGoogleClientId = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
   const showSignupCta = error.toLowerCase().includes('invalid credentials');
+  const destinationPath = selectedRole === 'wellwisher' ? '/wellwisher' : '/';
+  const registerPath = selectedRole === 'wellwisher' ? '/wellwisher/register' : '/register';
+
+  useEffect(() => {
+    setSelectedRole(isWellwisherRoute ? 'wellwisher' : 'learner');
+  }, [isWellwisherRoute]);
+
+  const roleCopy = useMemo(() => {
+    if (selectedRole === 'wellwisher') {
+      return {
+        title: 'Wellwisher Login',
+        subtitle: 'Monitor progress, assign tasks, and guide focus sessions in real time.',
+      };
+    }
+    return {
+      title: 'Welcome Back',
+      subtitle: 'Sign in to continue to your learning dashboard',
+    };
+  }, [selectedRole]);
 
   useEffect(() => {
     if (!error) {
@@ -42,11 +64,11 @@ export default function Login() {
       const data = await requestJson('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ email, password, role: selectedRole })
       });
 
       login(data.user, data.token);
-      navigate('/');
+      navigate(destinationPath);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -66,11 +88,11 @@ export default function Login() {
       const data = await requestJson('/api/auth/google', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: credential })
+        body: JSON.stringify({ token: credential, role: selectedRole })
       });
 
       login(data.user, data.token);
-      navigate('/');
+      navigate(destinationPath);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -143,8 +165,31 @@ export default function Login() {
         <div className="login-form-section">
           <motion.div className="login-form-wrapper" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3, duration: 0.6 }}>
             <div className="login-form-header">
-              <h2>Welcome Back</h2>
-              <p>Sign in to continue to your learning dashboard</p>
+              <h2>{roleCopy.title}</h2>
+              <p>{roleCopy.subtitle}</p>
+            </div>
+
+            <div className="role-toggle" role="tablist" aria-label="Select dashboard type">
+              <button
+                type="button"
+                className={`role-toggle-btn ${selectedRole === 'learner' ? 'active' : ''}`}
+                onClick={() => {
+                  setSelectedRole('learner');
+                  navigate('/login', { replace: true });
+                }}
+              >
+                <IoPeopleOutline /> Learner
+              </button>
+              <button
+                type="button"
+                className={`role-toggle-btn ${selectedRole === 'wellwisher' ? 'active' : ''}`}
+                onClick={() => {
+                  setSelectedRole('wellwisher');
+                  navigate('/wellwisher/login', { replace: true });
+                }}
+              >
+                <IoShieldCheckmarkOutline /> Wellwisher
+              </button>
             </div>
 
             <form onSubmit={handleLogin} className="login-form">
@@ -239,7 +284,7 @@ export default function Login() {
 
             {/* Sign Up Link */}
             <div className="signup-link">
-              Don't have an account? <Link to="/register">Create one</Link>
+              Don't have an account? <Link to={registerPath}>Create one</Link>
             </div>
           </motion.div>
         </div>
