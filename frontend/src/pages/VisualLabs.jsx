@@ -221,6 +221,8 @@ export default function VisualLabs() {
   const [subject, setSubject] = useState('General');
   const [level, setLevel] = useState('college');
   const [syllabusFile, setSyllabusFile] = useState(null);
+  const [syllabusText, setSyllabusText] = useState('');
+  const [inputMode, setInputMode] = useState('file');
   const [syllabusInfo, setSyllabusInfo] = useState(null);
   const [syllabusAnswer, setSyllabusAnswer] = useState('');
   const [syllabusLoading, setSyllabusLoading] = useState(false);
@@ -811,24 +813,42 @@ export default function VisualLabs() {
 
   const handleSyllabusUpload = (event) => {
     const file = event.target.files?.[0] || null;
+    if (file) {
+      const allowed = ['application/pdf', 'image/png', 'image/jpeg', 'image/jpg', 'text/plain'];
+      const ext = file.name.split('.').pop().toLowerCase();
+      const allowedExt = ['pdf', 'png', 'jpeg', 'jpg', 'txt'];
+      if (!allowed.includes(file.type) && !allowedExt.includes(ext)) {
+        setSyllabusError('Only PDF, PNG, JPEG, JPG, and TXT files are supported.');
+        setSyllabusFile(null);
+        return;
+      }
+    }
     setSyllabusFile(file);
     setSyllabusInfo(null);
     setSyllabusError('');
-    if (file) {
-      setVisualMessage(`Selected syllabus: ${file.name}. Now generate visuals.`);
-    }
   };
 
   const runSyllabusAnalyzer = async () => {
-    if (!syllabusFile) {
-      setSyllabusError('Please upload your syllabus PDF or TXT first.');
+    let fileToSend = syllabusFile;
+
+    if (inputMode === 'text') {
+      const trimmed = syllabusText.trim();
+      if (!trimmed) {
+        setSyllabusError('Please enter some text content first.');
+        return;
+      }
+      fileToSend = new File([trimmed], 'input.txt', { type: 'text/plain' });
+    }
+
+    if (!fileToSend) {
+      setSyllabusError('Please upload a document or enter text first.');
       return;
     }
 
     setSyllabusLoading(true);
     setSyllabusError('');
     try {
-      const result = await analyzeSyllabus(syllabusFile, {
+      const result = await analyzeSyllabus(fileToSend, {
         subject,
         level,
         outputLanguage: 'english',
@@ -961,36 +981,18 @@ export default function VisualLabs() {
       </div>
 
       <div className="visual-labs-workspace">
-        <div className="visual-workspace-banner">
-          <div className="visual-workspace-badge">
-            <ActiveLabIcon />
-            <span>Active Lab</span>
-          </div>
-          <div className="visual-workspace-copy">
-            <h3>{currentLab.title}</h3>
-            <p>{currentLab.detail}</p>
-          </div>
-        </div>
-
-        <div className="visual-guide-strip">
-          {quickGuide.map((line) => (
-            <div key={line} className="visual-guide-chip">{line}</div>
-          ))}
-        </div>
 
         {(activeLab === 'mindmap' || activeLab === 'flowchart') && (
-          <div className="visual-lab-two-column">
-            <motion.div className="visual-lab-control-panel" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-              <div className="visual-panel-header">
-                <div>
-                  <div className="visual-panel-kicker">Syllabus to Visuals</div>
-                  <h3>Upload & Generate</h3>
-                </div>
-                <span className="visual-panel-badge">{subject}</span>
+          <div className="vl-simple-section">
+            {/* Upload area */}
+            <motion.div className="vl-upload-card" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+              <div className="vl-upload-header">
+                <h3>{activeLab === 'mindmap' ? 'Generate Mind Map' : 'Generate Flowchart'}</h3>
+                <p>Upload a document or enter text to generate</p>
               </div>
 
-              <div className="visual-control-grid">
-                <div>
+              <div className="vl-upload-row">
+                <div className="vl-field-group">
                   <label className="tools-label">Subject</label>
                   <select className="tools-input" value={subject} onChange={(e) => setSubject(e.target.value)}>
                     {SUBJECTS.map((entry) => (
@@ -998,7 +1000,7 @@ export default function VisualLabs() {
                     ))}
                   </select>
                 </div>
-                <div>
+                <div className="vl-field-group">
                   <label className="tools-label">Level</label>
                   <select className="tools-input" value={level} onChange={(e) => setLevel(e.target.value)}>
                     {LEVELS.map((entry) => (
@@ -1008,116 +1010,184 @@ export default function VisualLabs() {
                 </div>
               </div>
 
-              <div className="visual-upload-card">
-                <label className="tools-label">Upload Syllabus PDF / TXT</label>
-                <input
-                  className="tools-input"
-                  type="file"
-                  accept=".pdf,.txt"
-                  onChange={handleSyllabusUpload}
-                />
-                {syllabusFile && <div className="visual-file-chip">Selected: {syllabusFile.name}</div>}
-              </div>
-
-              <div className="visual-action-row">
-                <button className="btn-primary" onClick={runSyllabusAnalyzer} disabled={syllabusLoading}>
-                  <IoCloudUploadOutline /> {syllabusLoading ? 'Generating...' : 'Upload & Generate'}
+              <div className="vl-input-toggle">
+                <button className={`vl-toggle-btn ${inputMode === 'file' ? 'active' : ''}`} onClick={() => setInputMode('file')}>
+                  <IoCloudUploadOutline /> Upload File
                 </button>
-                <button className="btn-secondary" onClick={() => setSyllabusAnswer('')}>Reset</button>
-              </div>
-
-              {syllabusInfo && (
-                <div className="visual-meta-strip">
-                  <span>File: {syllabusInfo.fileName}</span>
-                  <span>Extracted: {syllabusInfo.extractedChars} chars</span>
-                </div>
-              )}
-              {syllabusError && <div className="upload-message error">{syllabusError}</div>}
-
-              <div className="visual-actions-grid">
-                <button className="visual-action-card" onClick={downloadMindMap} disabled={!mindmapSvg}>
-                  <IoDownloadOutline />
-                  <span>Download Mind Map</span>
-                </button>
-                <button className="visual-action-card" onClick={downloadFlowchart} disabled={!flowchartSvg}>
-                  <IoDownloadOutline />
-                  <span>Download Flowchart</span>
+                <button className={`vl-toggle-btn ${inputMode === 'text' ? 'active' : ''}`} onClick={() => setInputMode('text')}>
+                  <IoDocumentTextOutline /> Enter Text
                 </button>
               </div>
 
-            </motion.div>
-
-            <motion.div className="visual-lab-preview-panel" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-              <div className="visual-panel-header">
-                <div>
-                  <div className="visual-panel-kicker">{activePreviewTitle}</div>
-                  <h3>{previewSubtitle}</h3>
-                </div>
-                <span className="visual-panel-badge">{activeLab === 'flowchart' ? 'Flow' : 'Mind Map'}</span>
-              </div>
-
-              {!previewSvg ? (
-                <div className="visual-empty-state">
-                  <IoSparklesOutline />
-                  <h4>Upload a syllabus first</h4>
-                  <p>The mind map and flowchart will appear here in a premium holographic layout.</p>
+              {inputMode === 'file' ? (
+                <div className="vl-file-input">
+                  <label className="tools-label">Upload Document (PDF, PNG, JPEG, JPG, TXT)</label>
+                  <input
+                    className="tools-input"
+                    type="file"
+                    accept=".pdf,.png,.jpeg,.jpg,.txt,image/png,image/jpeg,application/pdf,text/plain"
+                    onChange={handleSyllabusUpload}
+                  />
+                  {syllabusFile && <div className="vl-file-chip">{syllabusFile.name}</div>}
                 </div>
               ) : (
-                <div className="visual-sv-wrapper">
-                  <img className="visual-sv-image" src={previewSvg} alt={`${activePreviewTitle} preview`} />
+                <div className="vl-text-input">
+                  <label className="tools-label">Paste or type your content</label>
+                  <textarea
+                    className="tools-input vl-textarea"
+                    rows={6}
+                    value={syllabusText}
+                    onChange={(e) => setSyllabusText(e.target.value)}
+                    placeholder="Paste your syllabus, notes, or any text content here..."
+                  />
+                </div>
+              )}
+
+              <div className="vl-btn-row">
+                <button className="btn-primary" onClick={runSyllabusAnalyzer} disabled={syllabusLoading || (inputMode === 'file' ? !syllabusFile : !syllabusText.trim())}>
+                  <IoCloudUploadOutline /> {syllabusLoading ? 'Generating...' : 'Generate'}
+                </button>
+                <button className="btn-secondary" onClick={() => { setSyllabusAnswer(''); setSyllabusFile(null); setSyllabusText(''); setSyllabusError(''); setSyllabusInfo(null); }}>
+                  <IoRefreshOutline /> Reset
+                </button>
+              </div>
+
+              {syllabusError && <div className="vl-error">{syllabusError}</div>}
+              {syllabusInfo && (
+                <div className="vl-meta">
+                  <span>File: {syllabusInfo.fileName}</span>
+                  <span>&middot;</span>
+                  <span>{syllabusInfo.extractedChars} chars extracted</span>
                 </div>
               )}
             </motion.div>
+
+            {/* Result area */}
+            {previewSvg ? (
+              <motion.div className="vl-result-card" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+                <div className="vl-result-header">
+                  <h3>{activeLab === 'mindmap' ? 'Mind Map' : 'Flowchart'}</h3>
+                  <button className="btn-secondary vl-download-btn" onClick={activeLab === 'mindmap' ? downloadMindMap : downloadFlowchart}>
+                    <IoDownloadOutline /> Download SVG
+                  </button>
+                </div>
+                <div className="vl-result-preview">
+                  <img src={previewSvg} alt={`${activeLab} preview`} />
+                </div>
+              </motion.div>
+            ) : (
+              <div className="vl-empty-state">
+                <IoSparklesOutline />
+                <p>Upload a document and click Generate to see the {activeLab === 'mindmap' ? 'mind map' : 'flowchart'} here.</p>
+              </div>
+            )}
           </div>
         )}
 
         {activeLab === 'board' && (
-          <div className="visual-board-layout">
-            <motion.div className="visual-board-header-card" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-              <div className="visual-panel-header">
-                <div>
-                  <div className="visual-panel-kicker">Concept Board</div>
-                  <h3>Visual Syllabus Canvas</h3>
+          <div className="vl-simple-section">
+            <motion.div className="vl-upload-card" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+              <div className="vl-upload-header">
+                <h3>Generate Concept Board</h3>
+                <p>Upload a document to generate priority clusters, revision cards, and topic lanes</p>
+              </div>
+
+              <div className="vl-upload-row">
+                <div className="vl-field-group">
+                  <label className="tools-label">Subject</label>
+                  <select className="tools-input" value={subject} onChange={(e) => setSubject(e.target.value)}>
+                    {SUBJECTS.map((entry) => (
+                      <option key={entry} value={entry}>{entry}</option>
+                    ))}
+                  </select>
                 </div>
-                <span className="visual-panel-badge">Best Study View</span>
+                <div className="vl-field-group">
+                  <label className="tools-label">Level</label>
+                  <select className="tools-input" value={level} onChange={(e) => setLevel(e.target.value)}>
+                    {LEVELS.map((entry) => (
+                      <option key={entry.value} value={entry.value}>{entry.label}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
-              <div className="visual-board-grid">
-                {conceptCards.length ? conceptCards.map((card) => (
-                  <div key={card.title} className={`visual-concept-card ${card.tone}`}>
-                    <div className="visual-concept-title">{card.title}</div>
-                    <div className="visual-concept-list">
-                      {card.items.length ? card.items.slice(0, 6).map((line, idx) => (
-                        <div key={`${card.title}-${idx}`} className="visual-concept-item">{line}</div>
-                      )) : <div className="visual-concept-item muted">No items found</div>}
-                    </div>
-                  </div>
-                )) : (
-                  <div className="visual-empty-state visual-empty-board">
-                    <IoColorPaletteOutline />
-                    <h4>Generate a syllabus first</h4>
-                    <p>Your board will show snapshot, priorities, roadmap, and revision cards.</p>
-                  </div>
-                )}
-              </div>
-
-              <div className="visual-board-legend">
-                <span className="legend-high">High: revise first</span>
-                <span className="legend-medium">Medium: practice next</span>
-                <span className="legend-low">Low: final review</span>
-              </div>
-
-              <div className="visual-actions-grid compact">
-                <button className="visual-action-card" onClick={downloadConceptBoard} disabled={!visualModel}>
-                  <IoDownloadOutline />
-                  <span>Download Board Notes</span>
+              <div className="vl-input-toggle">
+                <button className={`vl-toggle-btn ${inputMode === 'file' ? 'active' : ''}`} onClick={() => setInputMode('file')}>
+                  <IoCloudUploadOutline /> Upload File
                 </button>
-                <button className="visual-action-card" onClick={() => setActiveLab('mindmap')}>
-                  <IoGitNetworkOutline />
-                  <span>Open Mind Map</span>
+                <button className={`vl-toggle-btn ${inputMode === 'text' ? 'active' : ''}`} onClick={() => setInputMode('text')}>
+                  <IoDocumentTextOutline /> Enter Text
                 </button>
               </div>
+
+              {inputMode === 'file' ? (
+                <div className="vl-file-input">
+                  <label className="tools-label">Upload Document (PDF, PNG, JPEG, JPG, TXT)</label>
+                  <input
+                    className="tools-input"
+                    type="file"
+                    accept=".pdf,.png,.jpeg,.jpg,.txt,image/png,image/jpeg,application/pdf,text/plain"
+                    onChange={handleSyllabusUpload}
+                  />
+                  {syllabusFile && <div className="vl-file-chip">{syllabusFile.name}</div>}
+                </div>
+              ) : (
+                <div className="vl-text-input">
+                  <label className="tools-label">Paste or type your content</label>
+                  <textarea
+                    className="tools-input vl-textarea"
+                    rows={6}
+                    value={syllabusText}
+                    onChange={(e) => setSyllabusText(e.target.value)}
+                    placeholder="Paste your syllabus, notes, or any text content here..."
+                  />
+                </div>
+              )}
+
+              <div className="vl-btn-row">
+                <button className="btn-primary" onClick={runSyllabusAnalyzer} disabled={syllabusLoading || (inputMode === 'file' ? !syllabusFile : !syllabusText.trim())}>
+                  <IoCloudUploadOutline /> {syllabusLoading ? 'Generating...' : 'Generate'}
+                </button>
+                <button className="btn-secondary" onClick={() => { setSyllabusAnswer(''); setSyllabusFile(null); setSyllabusText(''); setSyllabusError(''); setSyllabusInfo(null); }}>
+                  <IoRefreshOutline /> Reset
+                </button>
+              </div>
+
+              {syllabusError && <div className="vl-error">{syllabusError}</div>}
             </motion.div>
+
+            {conceptCards.length ? (
+              <motion.div className="vl-result-card" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+                <div className="vl-result-header">
+                  <h3>Concept Board</h3>
+                  <button className="btn-secondary vl-download-btn" onClick={downloadConceptBoard}>
+                    <IoDownloadOutline /> Download Notes
+                  </button>
+                </div>
+                <div className="visual-board-grid">
+                  {conceptCards.map((card) => (
+                    <div key={card.title} className={`visual-concept-card ${card.tone}`}>
+                      <div className="visual-concept-title">{card.title}</div>
+                      <div className="visual-concept-list">
+                        {card.items.length ? card.items.slice(0, 6).map((line, idx) => (
+                          <div key={`${card.title}-${idx}`} className="visual-concept-item">{line}</div>
+                        )) : <div className="visual-concept-item muted">No items found</div>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="visual-board-legend">
+                  <span className="legend-high">High: revise first</span>
+                  <span className="legend-medium">Medium: practice next</span>
+                  <span className="legend-low">Low: final review</span>
+                </div>
+              </motion.div>
+            ) : (
+              <div className="vl-empty-state">
+                <IoColorPaletteOutline />
+                <p>Upload a document and click Generate to see the concept board here.</p>
+              </div>
+            )}
           </div>
         )}
 

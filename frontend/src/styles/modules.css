@@ -5046,6 +5046,114 @@
   }
 }
 
+/* ── Visual Labs Simplified UI ── */
+.vl-simple-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.vl-upload-card {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  border: 1px solid var(--outline-variant);
+  box-shadow: 0 2px 12px rgba(0,0,0,.05);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.vl-upload-header h3 { margin: 0; font-size: 1.15rem; }
+.vl-upload-header p { margin: .25rem 0 0; font-size: .85rem; color: var(--outline); }
+.vl-upload-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.vl-field-group { display: flex; flex-direction: column; gap: .3rem; }
+.vl-file-input {
+  display: flex; flex-direction: column; gap: .4rem;
+}
+.vl-text-input {
+  display: flex; flex-direction: column; gap: .4rem;
+}
+.vl-textarea {
+  resize: vertical; min-height: 120px; max-height: 320px;
+  font-family: inherit; line-height: 1.6; padding: .7rem .9rem;
+}
+.vl-input-toggle {
+  display: flex; gap: .5rem;
+}
+.vl-toggle-btn {
+  display: flex; align-items: center; gap: .4rem;
+  padding: .45rem 1rem; border-radius: 20px;
+  font-size: .82rem; font-weight: 500; cursor: pointer;
+  border: 1.5px solid var(--outline-variant);
+  background: transparent; color: var(--on-surface-variant);
+  transition: all .2s;
+}
+.vl-toggle-btn.active {
+  background: var(--primary); color: #fff;
+  border-color: var(--primary);
+}
+.vl-toggle-btn:hover:not(.active) {
+  border-color: var(--primary); color: var(--primary);
+}
+.vl-file-chip {
+  display: inline-block; padding: .3rem .7rem; font-size: .8rem;
+  background: rgba(14,116,144,.08); color: #0e7490; border-radius: 20px;
+  width: fit-content;
+}
+.vl-btn-row {
+  display: flex; gap: var(--space-3); align-items: center;
+}
+.vl-error {
+  padding: .6rem .8rem; border-radius: var(--radius-md);
+  background: rgba(180,19,64,.08); color: #b41340; font-size: .85rem;
+}
+.vl-meta {
+  display: flex; gap: .5rem; font-size: .78rem; color: var(--outline);
+}
+
+/* Result card */
+.vl-result-card {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  border: 1px solid var(--outline-variant);
+  box-shadow: 0 2px 12px rgba(0,0,0,.05);
+}
+.vl-result-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: var(--space-4);
+}
+.vl-result-header h3 { margin: 0; font-size: 1.1rem; }
+.vl-download-btn {
+  display: flex; align-items: center; gap: .35rem; font-size: .82rem;
+}
+.vl-result-preview {
+  border-radius: var(--radius-md); overflow: auto;
+  background: #f7fafc; padding: var(--space-3);
+  max-height: 600px;
+}
+.vl-result-preview img {
+  width: 100%; height: auto; display: block;
+}
+
+.vl-empty-state {
+  text-align: center; padding: var(--space-8) var(--space-4);
+  color: var(--outline); font-size: .9rem;
+}
+.vl-empty-state svg {
+  font-size: 2.5rem; opacity: .35; margin-bottom: var(--space-3);
+  display: block; margin-left: auto; margin-right: auto;
+}
+.vl-empty-state p { margin: 0; }
+
+@media (max-width: 600px) {
+  .vl-upload-row { grid-template-columns: 1fr; }
+  .vl-btn-row { flex-wrap: wrap; }
+}
+
 /* ============================================================
    PRODUCTIVITY TOOLS — premium modern UI
    ============================================================ */
