@@ -50,16 +50,16 @@ function formatAssistAnswer(answer = '') {
     'Common Mistakes',
     'Practice Question with Final Answer',
     'Goal Snapshot',
-    'Weekly Plan Table \(Day-wise\)',
+    'Weekly Plan Table (Day-wise)',
     'Daily Time Split',
     'Worked Example Task for Day 1',
     'Key Task Notes',
     'Revision and Self-Test Checklist',
     'Syllabus Snapshot',
-    'Priority Buckets \(High/Medium/Low with reasons\)',
-    '4-Week Roadmap \(Week-wise focus\)',
-    'Daily Study Flowchart \(Mon-Sun tasks\)',
-    'Revision \+ Test Strategy',
+    'Priority Buckets (High/Medium/Low with reasons)',
+    '4-Week Roadmap (Week-wise focus)',
+    'Daily Study Flowchart (Mon-Sun tasks)',
+    'Revision + Test Strategy',
   ];
 
   let text = String(answer || '').replace(/\r/g, '').trim();
@@ -70,7 +70,8 @@ function formatAssistAnswer(answer = '') {
   text = text.replace(/\s+#{1,6}\s+/g, '\n\n### ');
 
   for (const heading of knownHeadings) {
-    const regex = new RegExp(`(?:\*\*${heading}\*\*|#{1,6}\\s+${heading}|${heading}:?)`, 'gi');
+    const escaped = heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`(?:\\*\\*${escaped}\\*\\*|#{1,6}\\s+${escaped}|${escaped}:?)`, 'gi');
     text = text.replace(regex, (match) => {
       const plain = match.replace(/^[#\s]+/, '').replace(/\*\*/g, '').replace(/:$/, '').trim();
       return `\n\n**${plain}**\n`;
