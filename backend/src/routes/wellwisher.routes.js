@@ -49,6 +49,7 @@ router.get('/wellwisher/dashboard', requireAuth, requireRole('wellwisher'), asyn
     wellwisher: {
       ...toPublicUser(wellwisher),
       linkedLearnerIds,
+      whatsappNumber: wellwisher.whatsappNumber || '',
     },
     learners: linkedLearners.map((learner) => ({
       ...sanitizeLearner(learner),
@@ -223,6 +224,90 @@ router.patch('/wellwisher/tasks/:taskId', requireAuth, requireRole('wellwisher')
   }
 
   return res.json({ task: updatedTask });
+});
+
+// ── Save wellwisher WhatsApp number ──
+router.put('/wellwisher/whatsapp-number', requireAuth, requireRole('wellwisher'), async (req, res) => {
+  const wellwisher = req.auth.user;
+  const { whatsappNumber } = req.body || {};
+  const cleaned = String(whatsappNumber || '').replace(/[^0-9+]/g, '').trim();
+
+  if (!cleaned || cleaned.length < 10) {
+    return res.status(400).json({ message: 'Provide a valid WhatsApp number with country code (e.g. +91XXXXXXXXXX).' });
+  }
+
+  const updatedWellwisher = {
+    ...wellwisher,
+    whatsappNumber: cleaned,
+  };
+  await upsertUser(updatedWellwisher);
+
+  return res.json({ message: 'WhatsApp number saved.', whatsappNumber: cleaned });
+});
+
+// ── Learner tab-close → WhatsApp notification to wellwisher ──
+router.post('/learner/tab-close-notify', requireAuth, async (req, res) => {
+  const learner = req.auth.user;
+  if ((learner.role || 'learner') !== 'learner') {
+    return res.status(403).json({ message: 'Only learners can trigger this.' });
+  }
+
+  const wellwisherId = learner.linkedWellwisherId;
+  if (!wellwisherId) {
+    return res.json({ sent: false, reason: 'No linked wellwisher.' });
+  }
+
+  const wellwisher = await findUserById(wellwisherId);
+  if (!wellwisher || !wellwisher.whatsappNumber) {
+    return res.json({ sent: false, reason: 'Wellwisher has no WhatsApp number configured.' });
+  }
+
+  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+  const accessToken = process.env.WHATSAPP_ACCESS_TOKEN;
+
+  if (!phoneNumberId || !accessToken) {
+    return res.json({ sent: false, reason: 'WhatsApp API not configured on server.' });
+  }
+
+  const recipientNumber = wellwisher.whatsappNumber.startsWith('+')
+    ? wellwisher.whatsappNumber.slice(1)
+    : wellwisher.whatsappNumber;
+
+  const learnerName = learner.name || learner.email || 'Your learner';
+  const timestamp = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+
+  try {
+    const response = await fetch(
+      `https://graph.facebook.com/v21.0/${phoneNumberId}/messages`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          messaging_product: 'whatsapp',
+          to: recipientNumber,
+          type: 'text',
+          text: {
+            body: `📚 EducoLink Alert\n\n${learnerName} has closed the study tab at ${timestamp}.\n\nPlease check on their study progress.`,
+          },
+        }),
+      },
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      console.error('WhatsApp API error:', result);
+      return res.json({ sent: false, reason: result?.error?.message || 'WhatsApp API error.' });
+    }
+
+    return res.json({ sent: true, messageId: result?.messages?.[0]?.id });
+  } catch (error) {
+    console.error('WhatsApp send failed:', error);
+    return res.json({ sent: false, reason: 'Failed to send WhatsApp message.' });
+  }
 });
 
 export default router;

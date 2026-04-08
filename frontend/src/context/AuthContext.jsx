@@ -1,5 +1,5 @@
-import { createContext, useContext, useState, useEffect } from 'react';
-import { getCurrentUser } from '../services/api';
+import { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { getCurrentUser, notifyTabClose } from '../services/api';
 
 const AuthContext = createContext();
 
@@ -65,6 +65,30 @@ export const AuthProvider = ({ children }) => {
     return () => {
       active = false;
     };
+  }, []);
+
+  // ── Notify wellwisher via WhatsApp when learner closes tab ──
+  const tokenRef = useRef(token);
+  const userRef = useRef(user);
+  useEffect(() => { tokenRef.current = token; }, [token]);
+  useEffect(() => { userRef.current = user; }, [user]);
+
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      const currentToken = tokenRef.current;
+      const currentUser = userRef.current;
+      if (
+        currentToken &&
+        currentUser &&
+        (currentUser.role || 'learner') === 'learner' &&
+        currentUser.linkedWellwisherId
+      ) {
+        notifyTabClose(currentToken);
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, []);
 
   const login = (userData, authToken) => {

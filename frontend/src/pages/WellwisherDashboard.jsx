@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { IoAlertCircleOutline, IoChatbubblesOutline, IoCheckmarkCircleOutline, IoLinkOutline, IoLockClosedOutline, IoPeopleOutline, IoSendOutline, IoTimerOutline, IoCallOutline } from 'react-icons/io5';
+import { IoAlertCircleOutline, IoChatbubblesOutline, IoCheckmarkCircleOutline, IoLinkOutline, IoLockClosedOutline, IoPeopleOutline, IoSendOutline, IoTimerOutline, IoCallOutline, IoLogoWhatsapp } from 'react-icons/io5';
 import { useAuth } from '../context/AuthContext';
-import { assignLearnerTask, clearMessages, getMessages, getWellwisherDashboard, linkLearnerAccount, reviewLearnerTask, sendMessage, updateLearnerFocusControl, initiateCall } from '../services/api';
+import { assignLearnerTask, clearMessages, getMessages, getWellwisherDashboard, linkLearnerAccount, reviewLearnerTask, sendMessage, updateLearnerFocusControl, initiateCall, updateWellwisherWhatsApp } from '../services/api';
 
 const emptyTaskForm = {
   learnerId: '',
@@ -48,6 +48,11 @@ export default function WellwisherDashboard() {
   const [callLoading, setCallLoading] = useState({}); // { learnerId: boolean }
   const [callMessage, setCallMessage] = useState('');
 
+  // WhatsApp number
+  const [whatsappNumber, setWhatsappNumber] = useState('');
+  const [whatsappSaving, setWhatsappSaving] = useState(false);
+  const [whatsappMsg, setWhatsappMsg] = useState('');
+
   const loadDashboard = async ({ silent = false } = {}) => {
     if (!token) {
       setLoading(false);
@@ -65,6 +70,9 @@ export default function WellwisherDashboard() {
       const firstLearnerId = data?.learners?.[0]?.id || '';
       setTaskForm((prev) => ({ ...prev, learnerId: prev.learnerId || firstLearnerId }));
       setFocusForm((prev) => ({ ...prev, learnerId: prev.learnerId || firstLearnerId }));
+      if (data?.wellwisher?.whatsappNumber) {
+        setWhatsappNumber((prev) => prev || data.wellwisher.whatsappNumber);
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -163,6 +171,20 @@ export default function WellwisherDashboard() {
       await loadDashboard({ silent: true });
     } catch (err) {
       setActionError(err.message);
+    }
+  };
+
+  const handleSaveWhatsApp = async (event) => {
+    event.preventDefault();
+    setWhatsappMsg('');
+    setWhatsappSaving(true);
+    try {
+      await updateWellwisherWhatsApp(token, whatsappNumber);
+      setWhatsappMsg('WhatsApp number saved! You will receive alerts when your learner closes the tab.');
+    } catch (err) {
+      setWhatsappMsg(err.message || 'Failed to save number.');
+    } finally {
+      setWhatsappSaving(false);
     }
   };
 
@@ -382,6 +404,31 @@ export default function WellwisherDashboard() {
             />
           )}
           <button type="submit" className="login-button">Link learner</button>
+        </form>
+
+        <form className="feature-card oversight-form" onSubmit={handleSaveWhatsApp}>
+          <div className="feature-card-header">
+            <div className="feature-card-icon" style={{ background: 'rgba(37,211,102,0.12)', color: '#25d366' }}><IoLogoWhatsapp /></div>
+            <div>
+              <div className="feature-card-title">WhatsApp Alerts</div>
+              <div className="feature-card-subtitle">Get notified when your learner closes the study tab.</div>
+            </div>
+          </div>
+          <input
+            className="oversight-input"
+            type="tel"
+            placeholder="+91XXXXXXXXXX"
+            value={whatsappNumber}
+            onChange={(event) => setWhatsappNumber(event.target.value)}
+            required
+          />
+          <button type="submit" className="login-button" disabled={whatsappSaving} style={{ background: '#25d366' }}>
+            <IoLogoWhatsapp style={{ marginRight: '0.4rem', verticalAlign: 'middle' }} />
+            {whatsappSaving ? 'Saving...' : 'Save WhatsApp Number'}
+          </button>
+          {whatsappMsg && (
+            <div className="oversight-action-msg" style={{ marginTop: '0.5rem', fontSize: '0.8rem' }}>{whatsappMsg}</div>
+          )}
         </form>
 
         <form className="feature-card oversight-form" onSubmit={handleAssignTask}>

@@ -28,7 +28,7 @@ const modules = [
   { id: 'workspace', path: '/workspace', title: 'Smart Workspace', icon: <IoBriefcaseOutline />, features: ['Custom study websites', 'All-in-one workspace'], className: 'workspace' },
   { id: 'notes', path: '/notes', title: 'Notes Hub', icon: <IoDocumentTextOutline />, features: ['Digital notes organizer', 'Document scanner'], className: 'notes' },
   { id: 'ai', path: '/educoassist', title: 'EducoAssist', icon: <IoRocketOutline />, features: ['AI-powered assistance', 'Study plan generator'], className: 'ai' },
-  { id: 'study', path: '/study-room', title: 'Study Room', icon: <IoPeopleOutline />, features: ['Collaborative studying', 'Real-time discussion'], className: 'study' },
+  { id: 'study', path: '/study-room', title: 'Collab Room', icon: <IoPeopleOutline />, features: ['Video study room', 'Collaborative whiteboard'], className: 'study' },
   { id: 'lecture', path: '/lectures', title: 'Lecture Zone', icon: <IoPlayCircleOutline />, features: ['Video lectures', 'AI lecture summarizer'], className: 'lecture' },
   { id: 'visual', path: '/visual-labs', title: 'Visual Lab', icon: <IoColorPaletteOutline />, features: ['Flowchart maker', 'Mind map generator'], className: 'visual' },
   { id: 'focus', path: '/break', title: 'Break Zone', icon: <IoMoonSharp />, features: ['Distraction-free lock', 'Ambient focus toolkit'], className: 'focus' },

@@ -326,3 +326,27 @@ export async function syncBillingSubscription(token) {
     method: 'POST',
   });
 }
+
+export async function updateWellwisherWhatsApp(token, whatsappNumber) {
+  return authorizedJson('/api/wellwisher/whatsapp-number', token, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ whatsappNumber }),
+  });
+}
+
+export function notifyTabClose(token) {
+  const url = `${API_BASE_URL}/api/learner/tab-close-notify`;
+  const body = JSON.stringify({});
+  // Use sendBeacon for reliability on tab close; fall back to fetch.
+  if (navigator.sendBeacon) {
+    const blob = new Blob([body], { type: 'application/json' });
+    // sendBeacon can't send auth headers, so we use fetch with keepalive instead.
+  }
+  fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    keepalive: true,
+    body,
+  }).catch(() => {});
+}

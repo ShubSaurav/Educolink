@@ -19,7 +19,7 @@ const learnerNavItems = [
   { path: '/', label: 'Home', icon: IoHomeOutline, activeIcon: IoHome },
   { path: '/educoassist', label: 'EducoAssist', icon: IoRocketOutline, activeIcon: IoRocket },
   { path: '/notes', label: 'Notes Hub', icon: IoDocumentTextOutline, activeIcon: IoDocumentText },
-  { path: '/study-room', label: 'Study Room', icon: IoPeopleOutline, activeIcon: IoPeople },
+  { path: '/study-room', label: 'Collab Room', icon: IoPeopleOutline, activeIcon: IoPeople },
   { path: '/tools', label: 'Productivity', icon: IoConstructOutline, activeIcon: IoConstruct },
   { path: '/visual-labs', label: 'Visual Labs', icon: IoColorPaletteOutline, activeIcon: IoColorPalette },
   { path: '/workspace', label: 'Workspace', icon: IoGlobeOutline, activeIcon: IoGlobe },
