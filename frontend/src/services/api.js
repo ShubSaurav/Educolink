@@ -35,7 +35,7 @@ export async function requestJson(path, options = {}) {
     return data;
   } catch (error) {
     if (error instanceof TypeError) {
-      throw new Error('Unable to connect to server. Start backend on http://localhost:5001 and try again.');
+      throw new Error(`Unable to connect to server (${API_BASE_URL}). Please try again later.`);
     }
     throw error;
   }
