@@ -1063,156 +1063,177 @@ export default function Home() {
           </button>
         </motion.div>
 
-        {/* Task Assigned — only for learners with an assigned task */}
-        {user?.role !== 'wellwisher' && (
-          <motion.div className="mini-card task-assigned-card" variants={item}>
-            <div className="mini-card-header">
-              <div className="mini-card-icon" style={{ background: 'rgba(15,76,92,0.12)', color: '#0f4c5c' }}><IoClipboardOutline /></div>
-            </div>
-            <div className="mini-card-title">Task Assigned</div>
-            {learnerDashboardLoading && <p className="feature-card-subtitle">Loading tasks...</p>}
-            {!learnerDashboardLoading && assignedTasks.length === 0 && (
-              <p className="task-empty-hint">No tasks assigned yet. Your wellwisher will assign tasks here.</p>
-            )}
-            {!learnerDashboardLoading && assignedTasks.length > 0 && (
-              <div className="task-list">
-                {assignedTasks.filter((t) => t.status !== 'approved').map((task) => (
-                  <div key={task.id} className={`task-item ${activeTaskId === task.id ? 'active' : ''}`}>
-                    <div className="task-item-header">
-                      <strong className="task-item-title">{task.title}</strong>
-                      <span className={`task-status-chip task-status-${task.status}`}>{task.status}</span>
-                    </div>
-                    {task.details && <p className="task-item-details">{task.details}</p>}
-                    {task.durationMinutes && (
-                      <p className="task-item-duration">Timer: {task.durationMinutes} min</p>
-                    )}
+      </motion.div>
 
-                    {/* Active task view */}
-                    {activeTaskId === task.id ? (
-                      <div className="task-active-area">
-                        <div className="task-countdown">{formatTime(taskFocusTimer)}</div>
-                        <textarea
-                          className="task-submit-notes"
-                          rows={2}
-                          placeholder="Completion notes (optional)"
-                          value={taskSubmitNotes}
-                          onChange={(e) => setTaskSubmitNotes(e.target.value)}
-                        />
-                        <input
-                          type="file"
-                          className="task-submit-file"
-                          multiple
-                          accept="image/*,.pdf"
-                          capture="environment"
-                          onChange={(e) => setTaskSubmitFiles(Array.from(e.target.files || []))}
-                        />
-                        <div className="task-active-actions">
+      {/* Wellwisher Section — full-width row below the mini-modules grid */}
+      {user?.role !== 'wellwisher' && (
+        <motion.div
+          className="wellwisher-section-row"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+        >
+          <div className="wellwisher-section-cards">
+            {/* Task Assigned */}
+            <motion.div className="mini-card task-assigned-card" variants={item}>
+              <div className="mini-card-header">
+                <div className="mini-card-icon" style={{ background: 'rgba(15,76,92,0.12)', color: '#0f4c5c' }}><IoClipboardOutline /></div>
+              </div>
+              <div className="mini-card-title">Task Assigned</div>
+              {learnerDashboardLoading && <p className="feature-card-subtitle">Loading tasks...</p>}
+              {!learnerDashboardLoading && assignedTasks.length === 0 && (
+                <p className="task-empty-hint">No tasks assigned yet. Your wellwisher will assign tasks here.</p>
+              )}
+              {!learnerDashboardLoading && assignedTasks.length > 0 && (
+                <div className="task-list">
+                  {assignedTasks.filter((t) => t.status !== 'approved').map((task) => (
+                    <div key={task.id} className={`task-item ${activeTaskId === task.id ? 'active' : ''}`}>
+                      <div className="task-item-header">
+                        <strong className="task-item-title">{task.title}</strong>
+                        <span className={`task-status-chip task-status-${task.status}`}>{task.status}</span>
+                      </div>
+                      {task.details && <p className="task-item-details">{task.details}</p>}
+                      {task.durationMinutes && (
+                        <p className="task-item-duration">Timer: {task.durationMinutes} min</p>
+                      )}
+
+                      {activeTaskId === task.id ? (
+                        <div className="task-active-area">
+                          <div className="task-countdown">{formatTime(taskFocusTimer)}</div>
+                          <textarea
+                            className="task-submit-notes"
+                            rows={2}
+                            placeholder="Completion notes (optional)"
+                            value={taskSubmitNotes}
+                            onChange={(e) => setTaskSubmitNotes(e.target.value)}
+                          />
+                          <input
+                            type="file"
+                            className="task-submit-file"
+                            multiple
+                            accept="image/*,.pdf"
+                            capture="environment"
+                            onChange={(e) => setTaskSubmitFiles(Array.from(e.target.files || []))}
+                          />
+                          <div className="task-active-actions">
+                            <button
+                              type="button"
+                              className="btn-primary task-submit-btn"
+                              disabled={taskSubmitLoading}
+                              onClick={() => handleProofSubmit(task.id, taskSubmitNotes, taskSubmitFiles)}
+                            >
+                              {taskSubmitLoading ? 'Submitting...' : 'Submit & Finish'}
+                            </button>
+                          </div>
+                          {taskSubmitMsg && (
+                            <div className={`task-submit-msg ${taskSubmitMsg.includes('submitted') || taskSubmitMsg.includes('completed') ? 'success' : ''}`}>{taskSubmitMsg}</div>
+                          )}
+                        </div>
+                      ) : (
+                        task.status === 'assigned' && (
                           <button
                             type="button"
-                            className="btn-primary task-submit-btn"
-                            disabled={taskSubmitLoading}
-                            onClick={() => handleProofSubmit(task.id, taskSubmitNotes, taskSubmitFiles)}
+                            className="btn-primary task-start-btn"
+                            onClick={() => startTask(task)}
                           >
-                            {taskSubmitLoading ? 'Submitting...' : 'Submit & Finish'}
+                            Start Task
                           </button>
-                        </div>
-                        {taskSubmitMsg && (
-                          <div className={`task-submit-msg ${taskSubmitMsg.includes('submitted') || taskSubmitMsg.includes('completed') ? 'success' : ''}`}>{taskSubmitMsg}</div>
-                        )}
-                      </div>
-                    ) : (
-                      task.status === 'assigned' && (
-                        <button
-                          type="button"
-                          className="btn-primary task-start-btn"
-                          onClick={() => startTask(task)}
-                        >
-                          Start Task
-                        </button>
-                      )
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </motion.div>
-        )}
-
-        {/* Wellwisher Messages — only for learners linked to a wellwisher */}
-        {user?.role !== 'wellwisher' && (
-          <motion.div className="mini-card wellwisher-chat-card" variants={item}>
-            <div className="mini-card-header">
-              <div className="mini-card-icon" style={{ background: 'rgba(111,76,179,0.12)', color: '#6f4cb3' }}><IoChatbubblesOutline /></div>
-            </div>
-            <div className="mini-card-title">Wellwisher Messages</div>
-            {!wellwisherId && (
-              <div className="invite-code-section">
-                <p className="task-empty-hint">Share your Learner Code with your wellwisher so they can link your account.</p>
-                {user?.learnerCode ? (
-                  <div className="invite-code-display">
-                    <span className="invite-code-value">{user.learnerCode}</span>
-                    <button
-                      type="button"
-                      className="invite-code-copy-btn"
-                      onClick={() => {
-                        navigator.clipboard.writeText(user.learnerCode);
-                        setCodeCopied(true);
-                        setTimeout(() => setCodeCopied(false), 2000);
-                      }}
-                    >
-                      {codeCopied ? 'Copied!' : 'Copy Code'}
-                    </button>
-                    <p className="invite-code-expiry">This is your permanent learner code — it never changes.</p>
-                  </div>
-                ) : (
-                  <p className="invite-code-expiry">Code loading…</p>
-                )}
-              </div>
-            )}
-            {wellwisherId && (
-              <>
-                <div className="chat-messages-box" ref={chatBoxRef}>
-                  {messages.length === 0 && <p className="chat-empty">No messages yet. Say hello!</p>}
-                  {messages.map((m) => (
-                    <div
-                      key={m.id}
-                      className={`chat-bubble ${m.senderId === user?.id ? 'mine' : 'theirs'}`}
-                    >
-                      <span className="chat-text">{m.text}</span>
-                      <span className="chat-time">
-                        {new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      </span>
+                        )
+                      )}
                     </div>
                   ))}
-                  <div ref={msgEndRef} />
                 </div>
-                {msgError && <div className="chat-error">{msgError}</div>}
-                <div className="chat-tools-row">
-                  <button type="button" className="chat-clear-btn" onClick={handleClearMessages}>Clear chat</button>
+              )}
+            </motion.div>
+
+            {/* Wellwisher Messages + Illustration together */}
+            <motion.div className="mini-card wellwisher-chat-card" variants={item}>
+              <div className="wellwisher-chat-inner">
+                <div className="wellwisher-chat-content">
+                  <div className="mini-card-header">
+                    <div className="mini-card-icon" style={{ background: 'rgba(111,76,179,0.12)', color: '#6f4cb3' }}><IoChatbubblesOutline /></div>
+                  </div>
+                  <div className="mini-card-title">Wellwisher Messages</div>
+                  {!wellwisherId && (
+                    <div className="invite-code-section">
+                      <p className="task-empty-hint">Share your Learner Code with your wellwisher so they can link your account.</p>
+                      {user?.learnerCode ? (
+                        <div className="invite-code-display">
+                          <span className="invite-code-value">{user.learnerCode}</span>
+                          <button
+                            type="button"
+                            className="invite-code-copy-btn"
+                            onClick={() => {
+                              navigator.clipboard.writeText(user.learnerCode);
+                              setCodeCopied(true);
+                              setTimeout(() => setCodeCopied(false), 2000);
+                            }}
+                          >
+                            {codeCopied ? 'Copied!' : 'Copy Code'}
+                          </button>
+                          <p className="invite-code-expiry">This is your permanent learner code — it never changes.</p>
+                        </div>
+                      ) : (
+                        <p className="invite-code-expiry">Code loading…</p>
+                      )}
+                    </div>
+                  )}
+                  {wellwisherId && (
+                    <div className="chat-messages-box" ref={chatBoxRef}>
+                      {messages.length === 0 && <p className="chat-empty">No messages yet. Say hello!</p>}
+                      {messages.map((m) => (
+                        <div
+                          key={m.id}
+                          className={`chat-bubble ${m.senderId === user?.id ? 'mine' : 'theirs'}`}
+                        >
+                          <span className="chat-text">{m.text}</span>
+                          <span className="chat-time">
+                            {new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                        </div>
+                      ))}
+                      <div ref={msgEndRef} />
+                    </div>
+                  )}
                 </div>
-                <div className="chat-input-row">
-                  <input
-                    type="text"
-                    className="chat-input"
-                    placeholder="Type a message..."
-                    value={newMsg}
-                    onChange={(e) => setNewMsg(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSendMessage(); } }}
+                <div className="wellwisher-chat-illustration">
+                  <img
+                    src="/parents msg.png"
+                    alt="Parent and child staying connected"
+                    className="wellwisher-section-img"
                   />
-                  <button
-                    type="button"
-                    className="chat-send-btn"
-                    onClick={handleSendMessage}
-                    disabled={msgLoading || !newMsg.trim()}
-                  >
-                    <IoSendOutline />
-                  </button>
                 </div>
-              </>
-            )}
-          </motion.div>
-        )}
-      </motion.div>
+              </div>
+              {wellwisherId && (
+                <>
+                  {msgError && <div className="chat-error">{msgError}</div>}
+                  <div className="chat-tools-row">
+                    <button type="button" className="chat-clear-btn" onClick={handleClearMessages}>Clear chat</button>
+                  </div>
+                  <div className="chat-input-row">
+                    <input
+                      type="text"
+                      className="chat-input"
+                      placeholder="Type a message..."
+                      value={newMsg}
+                      onChange={(e) => setNewMsg(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSendMessage(); } }}
+                    />
+                    <button
+                      type="button"
+                      className="chat-send-btn"
+                      onClick={handleSendMessage}
+                      disabled={msgLoading || !newMsg.trim()}
+                    >
+                      <IoSendOutline />
+                    </button>
+                  </div>
+                </>
+              )}
+            </motion.div>
+          </div>
+        </motion.div>
+      )}
 
       {/* Motivational Quote */}
       <motion.div

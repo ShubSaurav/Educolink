@@ -1812,18 +1812,33 @@
 }
 
 .chat-clear-btn {
-  border: 1px solid var(--outline-variant);
-  background: transparent;
+  border: 1.5px solid var(--outline-variant);
+  background: var(--surface-container);
   color: var(--on-surface-variant);
   border-radius: var(--radius-pill);
-  font-size: 0.72rem;
-  padding: 0.22rem 0.58rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.35rem 0.9rem;
   cursor: pointer;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: background 0.25s, border-color 0.25s, color 0.25s, box-shadow 0.25s, transform 0.2s;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 }
 
 .chat-clear-btn:hover {
+  background: rgba(186, 26, 26, 0.08);
   border-color: var(--error);
   color: var(--error);
+  box-shadow: 0 2px 8px rgba(186, 26, 26, 0.13);
+  transform: translateY(-1px);
+}
+
+.chat-clear-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 3px rgba(186, 26, 26, 0.1);
 }
 
 .chat-input-row {
@@ -1903,7 +1918,114 @@
    ============================================ */
 .wellwisher-chat-card {
   min-width: 0;
-  height: 300px;
+  height: 320px;
   display: flex;
   flex-direction: column;
+}
+
+.wellwisher-chat-inner {
+  display: flex;
+  gap: var(--space-3);
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.wellwisher-chat-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wellwisher-chat-illustration {
+  flex: 0 0 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.wellwisher-chat-illustration .wellwisher-section-img {
+  width: 100%;
+  max-width: 150px;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), filter 0.4s ease;
+  filter: drop-shadow(0 4px 12px rgba(111, 76, 179, 0.15));
+}
+
+.wellwisher-chat-illustration .wellwisher-section-img:hover {
+  transform: translateY(-8px) scale(1.06);
+  filter: drop-shadow(0 12px 24px rgba(111, 76, 179, 0.28));
+}
+
+/* ============================================
+   WELLWISHER SECTION — FULL-WIDTH ROW
+   ============================================ */
+.wellwisher-section-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+  animation: slideInTop 0.6s ease-out;
+}
+
+.wellwisher-section-cards {
+  display: grid;
+  grid-template-columns: 1fr 1.8fr;
+  gap: var(--space-4);
+  flex: 1;
+  min-width: 0;
+}
+
+.wellwisher-section-cards .mini-card {
+  height: 320px;
+}
+
+.wellwisher-section-illustration {
+  display: none;
+}
+
+.wellwisher-section-illustration svg {
+  width: 200px;
+  height: 180px;
+  opacity: 0.9;
+}
+
+.wellwisher-section-img {
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), filter 0.4s ease;
+  filter: drop-shadow(0 4px 12px rgba(15, 76, 92, 0.15));
+}
+
+.wellwisher-section-img:hover {
+  transform: translateY(-10px) scale(1.05);
+  filter: drop-shadow(0 12px 24px rgba(111, 76, 179, 0.25));
+}
+
+.wellwisher-section-tagline {
+  font-size: 0.82rem;
+  color: var(--on-surface-variant);
+  text-align: center;
+  margin-top: var(--space-3);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 900px) {
+  .wellwisher-section-row {
+    flex-direction: column;
+  }
+  .wellwisher-section-cards {
+    grid-template-columns: 1fr;
+  }
+  .wellwisher-chat-illustration {
+    display: none;
+  }
 }

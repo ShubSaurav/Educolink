@@ -347,6 +347,66 @@ export const IllustrationMegaphone = () => (
   </svg>
 );
 
+// Parent-Child Connection Illustration
+export const IllustrationParentChild = () => (
+  <svg viewBox="0 0 260 220" width="260" height="220">
+    <defs>
+      <radialGradient id="pc-parent-grad" cx="40%" cy="35%">
+        <stop offset="0%" stopColor="#fff" stopOpacity="0.7" />
+        <stop offset="100%" stopColor="#0f4c5c" />
+      </radialGradient>
+      <radialGradient id="pc-child-grad" cx="40%" cy="35%">
+        <stop offset="0%" stopColor="#fff" stopOpacity="0.7" />
+        <stop offset="100%" stopColor="#6f4cb3" />
+      </radialGradient>
+      <linearGradient id="pc-link-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#0f4c5c" stopOpacity="0.5" />
+        <stop offset="100%" stopColor="#6f4cb3" stopOpacity="0.5" />
+      </linearGradient>
+      <filter id="pc-glow">
+        <feGaussianBlur stdDeviation="3" result="blur" />
+        <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
+    </defs>
+
+    {/* Background soft circle */}
+    <circle cx="130" cy="110" r="95" fill="#0f4c5c" opacity="0.04" />
+    <circle cx="130" cy="110" r="70" fill="#6f4cb3" opacity="0.04" />
+
+    {/* Connection line (dashed heartbeat) */}
+    <path d="M 85 90 Q 130 50 175 90" fill="none" stroke="url(#pc-link-grad)" strokeWidth="2.5" strokeDasharray="6 4" opacity="0.5" />
+    {/* Heart on the link */}
+    <path d="M 130 62 C 126 56, 118 56, 118 64 C 118 72, 130 78, 130 78 C 130 78, 142 72, 142 64 C 142 56, 134 56, 130 62 Z" fill="#e05680" opacity="0.45" />
+
+    {/* Parent figure (left) */}
+    <circle cx="80" cy="100" r="18" fill="url(#pc-parent-grad)" filter="url(#pc-glow)" opacity="0.85" />
+    <circle cx="80" cy="100" r="22" fill="none" stroke="#0f4c5c" strokeWidth="1.5" opacity="0.2" />
+    {/* Parent head */}
+    <circle cx="80" cy="91" r="7" fill="#fff" opacity="0.6" />
+    {/* Parent body */}
+    <path d="M 70 104 Q 80 110 90 104" fill="none" stroke="#fff" strokeWidth="1.5" opacity="0.5" />
+
+    {/* Child figure (right) */}
+    <circle cx="180" cy="100" r="15" fill="url(#pc-child-grad)" filter="url(#pc-glow)" opacity="0.85" />
+    <circle cx="180" cy="100" r="19" fill="none" stroke="#6f4cb3" strokeWidth="1.5" opacity="0.2" />
+    {/* Child head */}
+    <circle cx="180" cy="93" r="5.5" fill="#fff" opacity="0.6" />
+    {/* Child body */}
+    <path d="M 172 103 Q 180 108 188 103" fill="none" stroke="#fff" strokeWidth="1.5" opacity="0.5" />
+
+    {/* Shield / safety icon below */}
+    <path d="M 130 140 L 118 148 L 118 162 Q 118 172 130 178 Q 142 172 142 162 L 142 148 Z" fill="#0f4c5c" opacity="0.12" stroke="#0f4c5c" strokeWidth="1" strokeOpacity="0.2" />
+    <path d="M 127 158 L 130 162 L 137 153" fill="none" stroke="#0f4c5c" strokeWidth="1.8" strokeLinecap="round" opacity="0.35" />
+
+    {/* Signal dots around */}
+    <circle cx="50" cy="70" r="3" fill="#5bcfc0" opacity="0.3" />
+    <circle cx="210" cy="75" r="2.5" fill="#c0b3ff" opacity="0.3" />
+    <circle cx="130" cy="195" r="3" fill="#0f4c5c" opacity="0.15" />
+    <circle cx="45" cy="145" r="2" fill="#5bcfc0" opacity="0.2" />
+    <circle cx="215" cy="140" r="2" fill="#c0b3ff" opacity="0.2" />
+  </svg>
+);
+
 // Animated Background: Floating Particles
 export const FloatingParticles = () => (
   <svg width="100%" height="100%" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" style={{ position: 'absolute', top: 0, left: 0, zIndex: -1 }}>
