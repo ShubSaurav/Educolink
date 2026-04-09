@@ -5277,20 +5277,29 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--space-6);
   max-width: 820px;
-  margin: 0 auto;
+  margin: var(--space-6) auto 0;
+  align-items: stretch;
 }
 .sr-hub-card {
   background: var(--surface);
   border-radius: var(--radius-lg);
-  padding: var(--space-7) var(--space-6);
+  padding: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   text-align: center;
-  gap: var(--space-4);
   border: 1px solid var(--outline-variant);
   box-shadow: 0 2px 12px rgba(0,0,0,.06);
   transition: transform .2s, box-shadow .2s;
+}
+.sr-hub-card-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-7) var(--space-6) var(--space-5) var(--space-6);
+  width: 100%;
+  height: 100%;
 }
 .sr-hub-card:hover {
   transform: translateY(-3px);
@@ -5306,6 +5315,7 @@
 .sr-hub-card-icon.board { background: rgba(196,144,0,.12); color: #c49000; }
 .sr-hub-actions {
   width: 100%; display: flex; flex-direction: column; gap: var(--space-3);
+  margin-top: auto;
 }
 .sr-lobby-btn { width: 100%; justify-content: center; }
 .sr-join-btn { width: auto; min-width: 44px; padding: .55rem .7rem; }
@@ -5474,6 +5484,48 @@
   cursor: pointer; display: grid; place-items: center; transition: background .2s;
 }
 .sr-code-modal-code button:hover { background: rgba(255,255,255,.2); }
+.sr-code-modal-link {
+  display: flex; align-items: center; gap: .5rem;
+  background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.08);
+  border-radius: 8px; padding: .5rem .8rem; margin-bottom: 1.4rem;
+  overflow: hidden;
+}
+.sr-code-modal-link span {
+  flex: 1; font-size: .75rem; color: rgba(255,255,255,.55);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-family: monospace;
+}
+.sr-code-modal-link button {
+  background: rgba(255,255,255,.1); border: none; color: #ccc;
+  border-radius: 6px; padding: .35rem .5rem; font-size: 1rem;
+  cursor: pointer; display: grid; place-items: center; transition: background .2s;
+  flex-shrink: 0;
+}
+.sr-code-modal-link button:hover { background: rgba(255,255,255,.2); }
+
+/* ── Persistent floating code badge (bottom-right) ── */
+.sr-code-badge-float {
+  position: fixed; bottom: 80px; right: 20px; z-index: 90;
+  display: flex; align-items: center; gap: .5rem;
+  background: rgba(30,30,60,.92); backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 12px; padding: .5rem .8rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,.4);
+}
+.sr-badge-label {
+  font-size: .68rem; color: rgba(255,255,255,.45);
+  text-transform: uppercase; letter-spacing: .5px; font-weight: 600;
+}
+.sr-badge-code {
+  font-size: .9rem; font-weight: 700; color: #b3a8f7;
+  font-family: monospace; letter-spacing: 1px;
+}
+.sr-code-badge-float button {
+  background: rgba(255,255,255,.1); border: none; color: #ccc;
+  border-radius: 6px; padding: .3rem .45rem; font-size: .95rem;
+  cursor: pointer; display: grid; place-items: center; transition: background .2s;
+}
+.sr-code-badge-float button:hover { background: rgba(255,255,255,.2); }
 
 /* ── Controls Bar ── */
 .sr-controls {

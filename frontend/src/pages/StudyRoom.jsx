@@ -9,7 +9,10 @@ import {
   IoCallOutline, IoCopyOutline, IoCheckmarkOutline,
   IoSendOutline, IoChevronForward, IoDesktopOutline,
   IoHandLeftOutline, IoExpandOutline, IoContractOutline,
-  IoEaselOutline,
+  IoEaselOutline, IoLinkOutline, IoShareSocialOutline,
+  IoCodeSlashOutline, IoDocumentTextOutline, IoTrashOutline,
+  IoAddOutline, IoArrowBackOutline, IoOpenOutline,
+  IoTimeOutline, IoCloudUploadOutline,
 } from 'react-icons/io5';
 import { FloatingParticles, GradientMesh } from '../components/SVGBackgrounds/SVGBackgrounds';
 import { useAuth } from '../context/AuthContext';
@@ -29,9 +32,10 @@ export default function StudyRoom() {
   const navigate = useNavigate();
 
   // ── State ──
-  const [view, setView] = useState('lobby'); // lobby | room
+  const [view, setView] = useState('lobby'); // lobby | room | resources
   const [roomId, setRoomId] = useState('');
   const [joinInput, setJoinInput] = useState('');
+  const [resourceJoinInput, setResourceJoinInput] = useState('');
   const [copied, setCopied] = useState(false);
 
   const [camOn, setCamOn] = useState(true);
@@ -46,6 +50,17 @@ export default function StudyRoom() {
   const [chatInput, setChatInput] = useState('');
   const [showChat, setShowChat] = useState(false);
   const [showCodeModal, setShowCodeModal] = useState(false);
+  const [showCodeBadge, setShowCodeBadge] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const codeTimerRef = useRef(null);
+
+  // ── Shared Resources State ──
+  const [resources, setResources] = useState([]);
+  const [resourceForm, setResourceForm] = useState({ type: 'link', title: '', content: '', language: 'javascript' });
+  const [showResourceForm, setShowResourceForm] = useState(false);
+  const [copiedResourceId, setCopiedResourceId] = useState(null);
+  const [resourceRoomId, setResourceRoomId] = useState('');
+  const resourceSocketRef = useRef(null);
 
   // ── Refs ──
   const socketRef = useRef(null);
@@ -246,6 +261,26 @@ export default function StudyRoom() {
     const code = generateRoomCode();
     joinRoom(code);
     setShowCodeModal(true);
+    setShowCodeBadge(false);
+    clearTimeout(codeTimerRef.current);
+    codeTimerRef.current = setTimeout(() => {
+      setShowCodeModal(false);
+      setShowCodeBadge(true);
+    }, 6000);
+  };
+
+  const dismissModal = () => {
+    setShowCodeModal(false);
+    setShowCodeBadge(true);
+    clearTimeout(codeTimerRef.current);
+  };
+
+  const meetingLink = `${window.location.origin}/study-room?code=${roomId}`;
+
+  const copyLink = () => {
+    navigator.clipboard.writeText(meetingLink);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
   };
 
   // ── Controls ──
@@ -327,6 +362,81 @@ export default function StudyRoom() {
 
   const totalParticipants = peers.length + 1;
 
+  // ── Shared Resources Handlers ──
+  const joinResourceRoom = (id) => {
+    const code = (id || '').trim().toLowerCase();
+    if (!code) return;
+
+    setResourceRoomId(code);
+    setView('resources');
+    setResources([]);
+
+    const socket = io(API_BASE_URL, { transports: ['websocket', 'polling'] });
+    resourceSocketRef.current = socket;
+
+    socket.on('connect', () => {
+      socket.emit('room:resources:join', { roomId: code, userName });
+    });
+
+    socket.on('room:resources:list', ({ resources: list }) => {
+      setResources(list || []);
+    });
+
+    socket.on('room:resources:new', ({ resource }) => {
+      setResources((prev) => [...prev, resource]);
+    });
+
+    socket.on('room:resources:deleted', ({ id: resId }) => {
+      setResources((prev) => prev.filter((r) => r.id !== resId));
+    });
+  };
+
+  const createResourceRoom = () => {
+    const code = generateRoomCode();
+    joinResourceRoom(code);
+  };
+
+  const leaveResourceRoom = () => {
+    if (resourceSocketRef.current) {
+      resourceSocketRef.current.emit('room:resources:leave');
+      resourceSocketRef.current.disconnect();
+      resourceSocketRef.current = null;
+    }
+    setView('lobby');
+    setResourceRoomId('');
+    setResources([]);
+    setShowResourceForm(false);
+  };
+
+  const shareResource = () => {
+    if (!resourceForm.content.trim()) return;
+    resourceSocketRef.current?.emit('room:resources:share', {
+      type: resourceForm.type,
+      title: resourceForm.title,
+      content: resourceForm.content,
+      language: resourceForm.type === 'code' ? resourceForm.language : '',
+    });
+    setResourceForm({ type: 'link', title: '', content: '', language: 'javascript' });
+    setShowResourceForm(false);
+  };
+
+  const deleteResource = (id) => {
+    resourceSocketRef.current?.emit('room:resources:delete', { id });
+  };
+
+  const copyResourceContent = (id, content) => {
+    navigator.clipboard.writeText(content);
+    setCopiedResourceId(id);
+    setTimeout(() => setCopiedResourceId(null), 2000);
+  };
+
+  const formatTime = (ts) => {
+    const d = new Date(ts);
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  };
+
+  const LANGUAGES = ['javascript', 'python', 'java', 'c++', 'html', 'css', 'typescript', 'go', 'rust', 'sql', 'bash', 'json', 'other'];
+
   // ── LOBBY VIEW ──
   if (view === 'lobby') {
     return (
@@ -350,43 +460,261 @@ export default function StudyRoom() {
         <div className="sr-hub-grid">
           {/* Video Study Room */}
           <motion.div className="sr-hub-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <div className="sr-hub-card-icon video"><IoVideocamOutline /></div>
-            <h3>Study Room</h3>
-            <p>Start or join a video study room — collaborate face-to-face with your group like Google Meet.</p>
-            <div className="sr-hub-actions">
-              <button className="btn-primary sr-lobby-btn" onClick={createRoom}>
-                <IoVideocamOutline /> New Meeting
-              </button>
-              <div className="sr-join-row">
-                <input
-                  className="sr-join-input"
-                  value={joinInput}
-                  onChange={(e) => setJoinInput(e.target.value)}
-                  placeholder="Enter code to join"
-                  onKeyDown={(e) => { if (e.key === 'Enter') joinRoom(joinInput); }}
-                />
-                <button
-                  className="btn-primary sr-lobby-btn sr-join-btn"
-                  onClick={() => joinRoom(joinInput)}
-                  disabled={!joinInput.trim()}
-                >
-                  <IoChevronForward />
+            <div className="sr-hub-card-inner">
+              <div className="sr-hub-card-icon video"><IoVideocamOutline /></div>
+              <h3>Study Room</h3>
+              <p>Start or join a video study room — collaborate face-to-face with your group like Google Meet.</p>
+              <div className="sr-hub-actions">
+                <button className="btn-primary sr-lobby-btn" onClick={createRoom}>
+                  <IoVideocamOutline /> New Meeting
                 </button>
+                <div className="sr-join-row">
+                  <input
+                    className="sr-join-input"
+                    value={joinInput}
+                    onChange={(e) => setJoinInput(e.target.value)}
+                    placeholder="Enter code to join"
+                    onKeyDown={(e) => { if (e.key === 'Enter') joinRoom(joinInput); }}
+                  />
+                  <button
+                    className="btn-primary sr-lobby-btn sr-join-btn"
+                    onClick={() => joinRoom(joinInput)}
+                    disabled={!joinInput.trim()}
+                  >
+                    <IoChevronForward />
+                  </button>
+                </div>
               </div>
             </div>
           </motion.div>
 
           {/* Collaborative Whiteboard */}
           <motion.div className="sr-hub-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-            <div className="sr-hub-card-icon board"><IoEaselOutline /></div>
-            <h3>Collaborative Whiteboard</h3>
-            <p>Draw, sketch, and explain ideas together on a shared real-time canvas with your study group.</p>
-            <div className="sr-hub-actions">
-              <button className="btn-primary sr-lobby-btn" onClick={() => navigate('/whiteboard')}>
-                <IoEaselOutline /> Open Whiteboard
-              </button>
+            <div className="sr-hub-card-inner">
+              <div className="sr-hub-card-icon board"><IoEaselOutline /></div>
+              <h3>Collaborative Whiteboard</h3>
+              <p>Draw, sketch, and explain ideas together on a shared real-time canvas with your study group.</p>
+              <div className="sr-hub-actions">
+                <button className="btn-primary sr-lobby-btn" onClick={() => navigate('/whiteboard')}>
+                  <IoEaselOutline /> Open Whiteboard
+                </button>
+              </div>
             </div>
           </motion.div>
+
+          {/* Shared Resources */}
+          <motion.div className="sr-hub-card sr-hub-card-resources" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+            <div className="sr-hub-card-inner">
+              <div className="sr-hub-card-icon resources"><IoShareSocialOutline /></div>
+              <h3>Shared Resources</h3>
+              <p>Share links, code snippets, and notes with your group in real-time using a shared room code.</p>
+              <div className="sr-hub-actions">
+                <button className="btn-primary sr-lobby-btn" onClick={createResourceRoom}>
+                  <IoCloudUploadOutline /> New Resource Room
+                </button>
+                <div className="sr-join-row">
+                  <input
+                    className="sr-join-input"
+                    value={resourceJoinInput}
+                    onChange={(e) => setResourceJoinInput(e.target.value)}
+                    placeholder="Enter code to join"
+                    onKeyDown={(e) => { if (e.key === 'Enter') joinResourceRoom(resourceJoinInput); }}
+                  />
+                  <button
+                    className="btn-primary sr-lobby-btn sr-join-btn"
+                    onClick={() => joinResourceRoom(resourceJoinInput)}
+                    disabled={!resourceJoinInput.trim()}
+                  >
+                    <IoChevronForward />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── SHARED RESOURCES VIEW ──
+  if (view === 'resources') {
+    return (
+      <div className="sres-container">
+        {/* Top bar */}
+        <div className="sres-topbar">
+          <button className="sres-back-btn" onClick={leaveResourceRoom}>
+            <IoArrowBackOutline /> Back
+          </button>
+          <div className="sres-topbar-center">
+            <h2>Shared Resources</h2>
+            <button className="sres-code-badge" onClick={() => { navigator.clipboard.writeText(resourceRoomId); setCopied(true); setTimeout(() => setCopied(false), 2000); }}>
+              <span>{resourceRoomId}</span>
+              {copied ? <IoCheckmarkOutline /> : <IoCopyOutline />}
+            </button>
+          </div>
+          <button className="btn-primary sres-add-btn" onClick={() => setShowResourceForm(!showResourceForm)}>
+            <IoAddOutline /> Share
+          </button>
+        </div>
+
+        {/* Share form */}
+        {showResourceForm && (
+          <motion.div
+            className="sres-form-card"
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <div className="sres-form-header">
+              <h3>Share a Resource</h3>
+              <button className="sres-form-close" onClick={() => setShowResourceForm(false)}>&times;</button>
+            </div>
+
+            <div className="sres-type-tabs">
+              {[{ key: 'link', icon: <IoLinkOutline />, label: 'Link' },
+                { key: 'code', icon: <IoCodeSlashOutline />, label: 'Code' },
+                { key: 'note', icon: <IoDocumentTextOutline />, label: 'Note' },
+              ].map((t) => (
+                <button
+                  key={t.key}
+                  className={`sres-type-tab ${resourceForm.type === t.key ? 'active' : ''}`}
+                  onClick={() => setResourceForm((f) => ({ ...f, type: t.key }))}
+                >
+                  {t.icon} {t.label}
+                </button>
+              ))}
+            </div>
+
+            <input
+              className="sres-input"
+              placeholder="Title (optional)"
+              value={resourceForm.title}
+              onChange={(e) => setResourceForm((f) => ({ ...f, title: e.target.value }))}
+            />
+
+            {resourceForm.type === 'link' && (
+              <input
+                className="sres-input"
+                placeholder="Paste URL here..."
+                value={resourceForm.content}
+                onChange={(e) => setResourceForm((f) => ({ ...f, content: e.target.value }))}
+              />
+            )}
+
+            {resourceForm.type === 'code' && (
+              <>
+                <select
+                  className="sres-input sres-select"
+                  value={resourceForm.language}
+                  onChange={(e) => setResourceForm((f) => ({ ...f, language: e.target.value }))}
+                >
+                  {LANGUAGES.map((l) => <option key={l} value={l}>{l}</option>)}
+                </select>
+                <textarea
+                  className="sres-textarea sres-code-area"
+                  placeholder="Paste your code here..."
+                  rows={8}
+                  value={resourceForm.content}
+                  onChange={(e) => setResourceForm((f) => ({ ...f, content: e.target.value }))}
+                />
+              </>
+            )}
+
+            {resourceForm.type === 'note' && (
+              <textarea
+                className="sres-textarea"
+                placeholder="Write your note..."
+                rows={5}
+                value={resourceForm.content}
+                onChange={(e) => setResourceForm((f) => ({ ...f, content: e.target.value }))}
+              />
+            )}
+
+            <button
+              className="btn-primary sres-share-btn"
+              onClick={shareResource}
+              disabled={!resourceForm.content.trim()}
+            >
+              <IoSendOutline /> Share with Room
+            </button>
+          </motion.div>
+        )}
+
+        {/* Resources list */}
+        <div className="sres-list">
+          {resources.length === 0 && (
+            <div className="sres-empty">
+              <IoShareSocialOutline />
+              <p>No resources shared yet</p>
+              <span>Click &ldquo;Share&rdquo; to add a link, code snippet, or note for your group.</span>
+            </div>
+          )}
+
+          {[...resources].reverse().map((res) => (
+            <motion.div
+              key={res.id}
+              className={`sres-card sres-card-${res.type}`}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+            >
+              <div className="sres-card-header">
+                <div className="sres-card-type">
+                  {res.type === 'link' && <IoLinkOutline />}
+                  {res.type === 'code' && <IoCodeSlashOutline />}
+                  {res.type === 'note' && <IoDocumentTextOutline />}
+                  <span className="sres-type-label">{res.type}</span>
+                  {res.language && res.type === 'code' && (
+                    <span className="sres-lang-badge">{res.language}</span>
+                  )}
+                </div>
+                <div className="sres-card-actions">
+                  <button
+                    className="sres-action-btn"
+                    onClick={() => copyResourceContent(res.id, res.content)}
+                    title="Copy content"
+                  >
+                    {copiedResourceId === res.id ? <IoCheckmarkOutline /> : <IoCopyOutline />}
+                  </button>
+                  {res.type === 'link' && (
+                    <a
+                      className="sres-action-btn"
+                      href={res.content}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Open link"
+                    >
+                      <IoOpenOutline />
+                    </a>
+                  )}
+                  {res.socketId === resourceSocketRef.current?.id && (
+                    <button
+                      className="sres-action-btn sres-delete-btn"
+                      onClick={() => deleteResource(res.id)}
+                      title="Delete"
+                    >
+                      <IoTrashOutline />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <h4 className="sres-card-title">{res.title}</h4>
+
+              {res.type === 'code' ? (
+                <pre className="sres-code-block"><code>{res.content}</code></pre>
+              ) : res.type === 'link' ? (
+                <a className="sres-link" href={res.content} target="_blank" rel="noopener noreferrer">
+                  {res.content}
+                </a>
+              ) : (
+                <p className="sres-note-content">{res.content}</p>
+              )}
+
+              <div className="sres-card-footer">
+                <span className="sres-shared-by">{res.sharedBy}</span>
+                <span className="sres-timestamp"><IoTimeOutline /> {formatTime(res.timestamp)}</span>
+              </div>
+            </motion.div>
+          ))}
         </div>
       </div>
     );
@@ -411,21 +739,45 @@ export default function StudyRoom() {
 
       {/* Meeting code modal */}
       {showCodeModal && (
-        <div className="sr-code-modal-overlay" onClick={() => setShowCodeModal(false)}>
+        <div className="sr-code-modal-overlay" onClick={dismissModal}>
           <motion.div className="sr-code-modal" initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} onClick={(e) => e.stopPropagation()}>
             <h3>Your meeting is ready</h3>
-            <p>Share this code with others to join:</p>
+            <p>Share the code or link with others to join:</p>
             <div className="sr-code-modal-code">
               <span>{roomId}</span>
               <button onClick={copyRoomCode} title="Copy code">
                 {copied ? <IoCheckmarkOutline /> : <IoCopyOutline />}
               </button>
             </div>
-            <button className="btn-primary sr-lobby-btn" onClick={() => setShowCodeModal(false)}>
+            <div className="sr-code-modal-link">
+              <span>{meetingLink}</span>
+              <button onClick={copyLink} title="Copy link">
+                {copiedLink ? <IoCheckmarkOutline /> : <IoLinkOutline />}
+              </button>
+            </div>
+            <button className="btn-primary sr-lobby-btn" onClick={dismissModal}>
               Got it
             </button>
           </motion.div>
         </div>
+      )}
+
+      {/* Persistent code badge (bottom-right) */}
+      {showCodeBadge && !showCodeModal && (
+        <motion.div
+          className="sr-code-badge-float"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <span className="sr-badge-label">Meeting Code</span>
+          <span className="sr-badge-code">{roomId}</span>
+          <button onClick={copyRoomCode} title="Copy code">
+            {copied ? <IoCheckmarkOutline /> : <IoCopyOutline />}
+          </button>
+          <button onClick={copyLink} title="Copy link">
+            {copiedLink ? <IoCheckmarkOutline /> : <IoLinkOutline />}
+          </button>
+        </motion.div>
       )}
 
       {/* Video grid */}

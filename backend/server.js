@@ -29,6 +29,7 @@ const io = new SocketIOServer(httpServer, {
 
 const roomSnapshots = new Map();
 const videoRooms = new Map(); // roomId → Set of { socketId, userName, peerId }
+const sharedResources = new Map(); // roomId → [{ id, type, title, content, sharedBy, timestamp }]
 
 const sanitizeRoomId = (value) => String(value || '')
   .trim()
@@ -134,6 +135,74 @@ io.on('connection', (socket) => {
     });
   });
 
+  // ── Shared Resources ──
+
+  socket.on('room:resources:join', (payload = {}) => {
+    const roomId = sanitizeRoomId(payload.roomId);
+    if (!roomId) return;
+
+    socket.join(`resources:${roomId}`);
+    socket.data.resourceRoom = roomId;
+    socket.data.resourceUserName = String(payload.userName || 'Anonymous').slice(0, 40);
+
+    // Send existing resources to the joiner
+    const existing = sharedResources.get(roomId) || [];
+    socket.emit('room:resources:list', { resources: existing });
+  });
+
+  socket.on('room:resources:share', (payload = {}) => {
+    const roomId = socket.data.resourceRoom;
+    if (!roomId) return;
+
+    const type = ['link', 'code', 'note', 'file'].includes(payload.type) ? payload.type : 'note';
+    const title = String(payload.title || '').trim().slice(0, 200);
+    const content = String(payload.content || '').trim().slice(0, 50000);
+    const language = String(payload.language || '').trim().slice(0, 30);
+    if (!content) return;
+
+    const resource = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      type,
+      title: title || (type === 'link' ? content.slice(0, 80) : `${type} snippet`),
+      content,
+      language,
+      sharedBy: socket.data.resourceUserName || 'Anonymous',
+      socketId: socket.id,
+      timestamp: Date.now(),
+    };
+
+    if (!sharedResources.has(roomId)) sharedResources.set(roomId, []);
+    const list = sharedResources.get(roomId);
+    list.push(resource);
+    // Cap at 200 resources per room
+    if (list.length > 200) list.splice(0, list.length - 200);
+
+    io.in(`resources:${roomId}`).emit('room:resources:new', { resource });
+  });
+
+  socket.on('room:resources:delete', (payload = {}) => {
+    const roomId = socket.data.resourceRoom;
+    if (!roomId) return;
+    const resourceId = String(payload.id || '');
+    if (!resourceId) return;
+
+    const list = sharedResources.get(roomId);
+    if (!list) return;
+    const idx = list.findIndex((r) => r.id === resourceId && r.socketId === socket.id);
+    if (idx === -1) return;
+    list.splice(idx, 1);
+
+    io.in(`resources:${roomId}`).emit('room:resources:deleted', { id: resourceId });
+  });
+
+  socket.on('room:resources:leave', () => {
+    const roomId = socket.data.resourceRoom;
+    if (roomId) {
+      socket.leave(`resources:${roomId}`);
+      socket.data.resourceRoom = null;
+    }
+  });
+
   socket.on('room:leave', () => {
     handleVideoDisconnect(socket);
   });
@@ -153,6 +222,13 @@ function handleVideoDisconnect(socket) {
   }
   socket.to(`video:${roomId}`).emit('room:peer-left', { socketId: socket.id });
   socket.data.videoRoom = null;
+
+  // Also clean up resource room if same
+  const resRoom = socket.data.resourceRoom;
+  if (resRoom) {
+    socket.leave(`resources:${resRoom}`);
+    socket.data.resourceRoom = null;
+  }
 }
 
 httpServer.listen(port, () => {
