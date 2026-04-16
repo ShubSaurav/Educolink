@@ -299,6 +299,76 @@ router.get('/search/web', async (req, res) => {
   });
 });
 
+router.post('/ai/ask/stream', requireAuth, requirePremium, async (req, res) => {
+  const prompt = String(req.body?.prompt || '').trim();
+  const mode = String(req.body?.mode || 'chat').trim();
+  const subject = String(req.body?.subject || 'General').trim();
+  const level = String(req.body?.level || 'college').trim();
+  const outputLanguage = String(req.body?.outputLanguage || 'english').trim().toLowerCase();
+  
+  if (!prompt) return res.status(400).json({ message: 'Prompt is required.' });
+
+  const apiKey = String(process.env.GROK_API_KEY || process.env.GROQ_API_KEY || '').trim();
+  if (!apiKey) return res.status(500).json({ message: 'GROK_API_KEY is not configured in backend environment.' });
+  const modelName = String(process.env.GROK_MODEL || 'llama-3.3-70b-versatile').trim();
+
+  const systemInstruction = mode === 'plan' 
+    ? `You are EducoAssist, an academic planner specialized in ${subject}. Target level: ${level}. Write in ${outputLanguage}. Use simple words, short sentences. Markdown headings on own lines.`
+    : `You are EducoAssist, an expert ${subject} tutor for ${level} learners. Write in ${outputLanguage}. Use simple words. Markdown headings on own lines.`;
+
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+
+  try {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: modelName,
+        messages: [
+          { role: 'system', content: systemInstruction },
+          { role: 'user', content: prompt }
+        ],
+        stream: true
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error?.message || 'Grok API error');
+    }
+
+    const decoder = new TextDecoder("utf-8");
+    for await (const chunk of response.body) {
+      const decoded = decoder.decode(chunk);
+      const lines = decoded.split('\n');
+      for (const line of lines) {
+        if (line.startsWith('data: ') && line !== 'data: [DONE]') {
+          try {
+            const data = JSON.parse(line.slice(6));
+            const text = data.choices[0]?.delta?.content || '';
+            if (text) {
+              res.write(`data: ${JSON.stringify({ chunk: text })}\n\n`);
+            }
+          } catch (e) {
+            // ignore JSON parse errors on incomplete chunks
+          }
+        }
+      }
+    }
+
+    res.write('data: [DONE]\n\n');
+    res.end();
+  } catch (err) {
+    res.write(`data: ${JSON.stringify({ error: err?.message || 'Grok error' })}\n\n`);
+    res.end();
+  }
+});
+
 router.post('/ai/ask', requireAuth, requirePremium, async (req, res) => {
   const prompt = String(req.body?.prompt || '').trim();
   const mode = String(req.body?.mode || 'chat').trim();
@@ -309,276 +379,107 @@ router.post('/ai/ask', requireAuth, requirePremium, async (req, res) => {
   const includeExamples = req.body?.includeExamples !== false;
   const shortResponse = req.body?.shortResponse === true;
   const isPlanMode = mode === 'plan';
-  const tokenLimit = shortResponse ? (isPlanMode ? 500 : 320) : (isPlanMode ? 1500 : 1100);
 
-  if (!prompt) {
-    return res.status(400).json({ message: 'Prompt is required.' });
-  }
+  if (!prompt) return res.status(400).json({ message: 'Prompt is required.' });
 
-  const apiKey = String(process.env.GROK_API_KEY || '').trim();
-  const configuredModel = String(process.env.GROK_MODEL || '').trim();
+  const apiKey = String(process.env.GROK_API_KEY || process.env.GROQ_API_KEY || '').trim();
+  if (!apiKey) return res.status(500).json({ message: 'GROK_API_KEY is not configured in backend environment.' });
+  const modelName = String(process.env.GROK_MODEL || 'llama-3.3-70b-versatile').trim();
 
-  if (!apiKey) {
-    return res.status(500).json({
-      message: 'GROK_API_KEY is not configured in backend environment.',
-    });
-  }
+  const languageInstruction = outputLanguage === 'hindi' ? 'Write the response in Hindi.' : outputLanguage === 'hinglish' ? 'Write in Hinglish using simple student-friendly wording.' : 'Write in clear English.';
+  const answerPattern = responseStyle === 'structured' ? 'Use short headings and bullet points.' : 'Use a concise paragraph format.';
+  const clarityInstruction = 'Use simple, student-friendly words. Keep sentences short and clear. Avoid jargon. Put each section heading on its own line using bold markdown, for example **Concept Snapshot**. Do not place the heading and explanation on the same line.';
 
-  const provider = apiKey.startsWith('gsk_') ? 'groq' : 'xai';
-  const endpoint = provider === 'groq'
-    ? 'https://api.groq.com/openai/v1/chat/completions'
-    : 'https://api.x.ai/v1/chat/completions';
-
-  const languageInstruction = outputLanguage === 'hindi'
-    ? 'Write the response in Hindi.'
-    : outputLanguage === 'hinglish'
-      ? 'Write in Hinglish using simple student-friendly wording.'
-      : 'Write in clear English.';
-
-  const answerPattern = responseStyle === 'structured'
-    ? 'Use short headings and bullet points.'
-    : 'Use a concise paragraph format.';
-
-  const clarityInstruction = [
-    'Use simple, student-friendly words.',
-    'Keep sentences short and clear.',
-    'Avoid jargon. If a technical term is necessary, explain it in one easy line.',
-    'Make the answer feel like a helpful teacher explaining step by step.',
-    'Put each section heading on its own line using bold markdown, for example **Concept Snapshot**.',
-    'Do not place the heading and explanation on the same line.',
-  ].join(' ');
-
-  const plannerInstruction = [
-    `You are EducoAssist, an academic planner specialized in ${subject}.`,
-    `Target level: ${level}.`,
-    languageInstruction,
-    clarityInstruction,
-    answerPattern,
-    shortResponse ? 'Keep the response concise. Max 150 words.' : 'Provide complete and practical guidance with clear sequencing.',
-    'Use realistic tasks, easy transitions, and direct study instructions.',
-    'Return sections in this exact order:',
-    '1) Goal Snapshot',
-    '2) Weekly Plan Table (Day-wise)',
-    '3) Daily Time Split',
-    includeExamples ? '4) Worked Example Task for Day 1' : '4) Key Task Notes',
-    '5) Revision and Self-Test Checklist',
-    'Keep the schedule practical and realistic.',
-  ].join(' ');
-
-  const tutorInstruction = [
-    `You are EducoAssist, an expert ${subject} tutor for ${level} learners.`,
-    languageInstruction,
-    clarityInstruction,
-    answerPattern,
-    shortResponse ? 'Keep the response concise. Max 120 words.' : 'Provide detailed but easy-to-follow explanation with good flow.',
-    'Start with the main idea, then explain it in a calm step-by-step way.',
-    'Return sections in this exact order:',
-    '1) Concept Snapshot',
-    '2) Step-by-Step Explanation',
-    includeExamples ? '3) Worked Example' : '3) Key Illustration',
-    '4) Common Mistakes',
-    '5) Practice Question with Final Answer',
-    'Keep explanations direct and exam-oriented.',
-  ].join(' ');
-
-  const systemPrompt = mode === 'plan' ? plannerInstruction : tutorInstruction;
-
-  const modelCandidates = provider === 'groq'
-    ? Array.from(new Set([
-      configuredModel || 'llama-3.1-8b-instant',
-      'llama-3.1-8b-instant',
-      'llama-3.3-70b-versatile',
-      'mixtral-8x7b-32768',
-    ].filter(Boolean)))
-    : Array.from(new Set([
-      configuredModel || 'grok-3-mini-beta',
-      'grok-3-mini-beta',
-      'grok-3-beta',
-    ].filter(Boolean)));
-
-  let lastErrorMessage = 'Grok API request failed.';
+  const systemInstruction = mode === 'plan' 
+    ? `You are EducoAssist, an academic planner specialized in ${subject}. Target level: ${level}. ${languageInstruction} ${clarityInstruction} ${answerPattern} Return sections in exact order: 1) Goal Snapshot, 2) Weekly Plan Table, 3) Daily Time Split, 4) ${includeExamples ? 'Worked Example Task' : 'Key Task Notes'}, 5) Revision Checklist.`
+    : `You are EducoAssist, an expert ${subject} tutor for ${level} learners. ${languageInstruction} ${clarityInstruction} ${answerPattern} Return sections in exact order: 1) Concept Snapshot, 2) Step-by-Step Explanation, 3) ${includeExamples ? 'Worked Example' : 'Key Illustration'}, 4) Common Mistakes, 5) Practice Question.`;
 
   try {
-    for (const model of modelCandidates) {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model,
-          temperature: 0.4,
-          max_tokens: tokenLimit,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: prompt },
-          ],
-        }),
-      });
-
-      const rawText = await response.text();
-      let data = {};
-      try {
-        data = rawText ? JSON.parse(rawText) : {};
-      } catch {
-        data = {};
-      }
-
-      if (response.ok) {
-        const rawAnswer = data?.choices?.[0]?.message?.content || 'No response generated.';
-        const formattedAnswer = formatAssistAnswer(rawAnswer);
-        const answer = shortResponse ? clampAnswer(formattedAnswer, isPlanMode ? 150 : 120) : formattedAnswer;
-        return res.json({ answer, model, provider });
-      }
-
-      const upstreamMessage = data?.error || data?.message || rawText || 'Grok API request failed.';
-      lastErrorMessage = String(upstreamMessage);
-
-      // Retry with fallback model only when model id is rejected.
-      if (!/model not found/i.test(lastErrorMessage)) {
-        break;
-      }
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: modelName,
+        messages: [
+          { role: 'system', content: systemInstruction },
+          { role: 'user', content: prompt }
+        ]
+      })
+    });
+    
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error?.message || 'Grok API error');
     }
 
-    return res.status(502).json({ message: lastErrorMessage });
-  } catch {
-    return res.status(502).json({ message: 'Unable to reach Grok API.' });
+    const data = await response.json();
+    const rawAnswer = data.choices?.[0]?.message?.content || 'No response generated.';
+    const formattedAnswer = formatAssistAnswer(rawAnswer);
+    return res.json({ answer: clampAnswer(formattedAnswer, isPlanMode ? 400 : 300), model: modelName, provider: 'groq' });
+  } catch (err) {
+    return res.status(502).json({ message: err?.message || 'Unable to reach Grok API.' });
   }
 });
 
 router.post('/ai/syllabus-analyze', requireAuth, requirePremium, syllabusUpload.single('file'), async (req, res) => {
-  if (!req.file) {
-    return res.status(400).json({ message: 'Please upload a syllabus file using field name "file".' });
-  }
-
+  if (!req.file) return res.status(400).json({ message: 'File is required' });
   const subject = String(req.body?.subject || 'General').trim();
   const level = String(req.body?.level || 'college').trim();
-  const outputLanguage = String(req.body?.outputLanguage || 'english').trim().toLowerCase();
-
-  const apiKey = String(process.env.GROK_API_KEY || '').trim();
-  const configuredModel = String(process.env.GROK_MODEL || '').trim();
-
-  if (!apiKey) {
-    return res.status(500).json({ message: 'GROK_API_KEY is not configured in backend environment.' });
-  }
+  
+  const apiKey = String(process.env.GROK_API_KEY || process.env.GROQ_API_KEY || '').trim();
+  if (!apiKey) return res.status(500).json({ message: 'GROK_API_KEY missing' });
+  const modelName = String(process.env.GROK_MODEL || 'llama-3.3-70b-versatile').trim();
 
   let extractedText = '';
   try {
     const mimetype = String(req.file.mimetype || '').toLowerCase();
     const originalName = String(req.file.originalname || '').toLowerCase();
-    const isPdf = mimetype.includes('pdf') || originalName.endsWith('.pdf');
-
-    if (isPdf) {
+    if (mimetype.includes('pdf') || originalName.endsWith('.pdf')) {
       const parser = new PDFParse({ data: req.file.buffer });
       const parsed = await parser.getText();
       extractedText = String(parsed?.text || '').trim();
-      await parser.destroy();
     } else {
       extractedText = req.file.buffer.toString('utf-8').trim();
     }
   } catch {
-    return res.status(400).json({ message: 'Could not read syllabus file. Please upload a clean PDF or text file.' });
+    return res.status(400).json({ message: 'Could not read syllabus file.' });
   }
 
-  if (!extractedText) {
-    return res.status(400).json({ message: 'No readable text found in syllabus file.' });
-  }
+  if (!extractedText) return res.status(400).json({ message: 'No readable text.' });
 
-  const provider = apiKey.startsWith('gsk_') ? 'groq' : 'xai';
-  const endpoint = provider === 'groq'
-    ? 'https://api.groq.com/openai/v1/chat/completions'
-    : 'https://api.x.ai/v1/chat/completions';
-
-  const languageInstruction = outputLanguage === 'hindi'
-    ? 'Write the response in Hindi.'
-    : outputLanguage === 'hinglish'
-      ? 'Write in Hinglish using simple student-friendly wording.'
-      : 'Write in clear English.';
-
-  const systemPrompt = [
-    `You are EducoAssist Syllabus Analyzer for ${subject} (${level}).`,
-    languageInstruction,
-    'Use simple student-friendly language and short sentences.',
-    'Put each section heading on its own line using bold markdown, for example **Syllabus Snapshot**.',
-    'Keep the roadmap practical, easy to scan, and easy to follow.',
-    'Analyze syllabus text and return sections in this exact order:',
-    '1) Syllabus Snapshot',
-    '2) Priority Buckets (High/Medium/Low with reasons)',
-    '3) 4-Week Roadmap (Week-wise focus)',
-    '4) Daily Study Flowchart (Mon-Sun tasks)',
-    '5) Revision + Test Strategy',
-    'Use concise bullets and practical timelines.',
-  ].join(' ');
-
+  const systemInstruction = `You are EducoAssist Syllabus Analyzer for ${subject} (${level}). Return exactly: 1) Syllabus Snapshot 2) Priority Buckets 3) 4-Week Roadmap 4) Daily Flowchart 5) Revision Test Strategy`;
   const userPrompt = `Analyze this syllabus and generate roadmap + priorities:\n\n${extractedText.slice(0, 12000)}`;
 
-  const modelCandidates = provider === 'groq'
-    ? Array.from(new Set([
-      configuredModel || 'llama-3.1-8b-instant',
-      'llama-3.1-8b-instant',
-      'llama-3.3-70b-versatile',
-      'mixtral-8x7b-32768',
-    ].filter(Boolean)))
-    : Array.from(new Set([
-      configuredModel || 'grok-3-mini-beta',
-      'grok-3-mini-beta',
-      'grok-3-beta',
-    ].filter(Boolean)));
-
-  let lastErrorMessage = 'Syllabus analysis failed.';
-
   try {
-    for (const model of modelCandidates) {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model,
-          temperature: 0.35,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userPrompt },
-          ],
-        }),
-      });
-
-      const rawText = await response.text();
-      let data = {};
-      try {
-        data = rawText ? JSON.parse(rawText) : {};
-      } catch {
-        data = {};
-      }
-
-      if (response.ok) {
-        const rawAnswer = data?.choices?.[0]?.message?.content || 'No response generated.';
-        const answer = formatAssistAnswer(rawAnswer);
-        return res.json({
-          answer,
-          model,
-          provider,
-          extractedChars: extractedText.length,
-          fileName: req.file.originalname,
-        });
-      }
-
-      const upstreamMessage = data?.error || data?.message || rawText || 'Syllabus analysis failed.';
-      lastErrorMessage = String(upstreamMessage);
-
-      if (!/model not found/i.test(lastErrorMessage)) {
-        break;
-      }
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: modelName,
+        messages: [
+          { role: 'system', content: systemInstruction },
+          { role: 'user', content: userPrompt }
+        ]
+      })
+    });
+    
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error?.message || 'Grok API error');
     }
 
-    return res.status(502).json({ message: lastErrorMessage });
+    const data = await response.json();
+    const rawAnswer = data.choices?.[0]?.message?.content || 'No response generated.';
+    const answer = formatAssistAnswer(rawAnswer);
+    return res.json({ answer, model: modelName, provider: 'groq', extractedChars: extractedText.length, fileName: req.file.originalname });
   } catch (error) {
-    return res.status(502).json({
-      message: error?.message || 'Syllabus analysis failed.',
-    });
+    return res.status(502).json({ message: error?.message || 'Syllabus analysis failed.' });
   }
 });
 

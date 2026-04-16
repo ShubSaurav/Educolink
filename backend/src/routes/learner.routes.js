@@ -170,6 +170,8 @@ router.post('/learner/focus-state', requireAuth, requireRole('learner'), async (
 
   await upsertUser(updatedUser);
 
+  await upsertUser(updatedUser);
+
   return res.json({
     preferences: nextPreferences,
   });

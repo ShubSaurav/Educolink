@@ -14,7 +14,8 @@ import {
   IllustrationBook3D, IllustrationTrophy, IllustrationLaptop
 } from '../components/SVGBackgrounds/SVGBackgrounds';
 import { useAuth } from '../context/AuthContext';
-import { clearMessages, getLearnerDashboard, submitLearnerTaskSubmission, syncLearnerFocusState, uploadFile, getMessages, sendMessage } from '../services/api';
+import { clearMessages, getLearnerDashboard, submitLearnerTaskSubmission, syncLearnerFocusState, uploadFile, getMessages, sendMessage, API_BASE_URL } from '../services/api';
+import { io } from 'socket.io-client';
 
 const quotes = [
   { text: "Success is the sum of small efforts, repeated day in and day out.", author: "Robert Collier" },
@@ -113,6 +114,7 @@ export default function Home() {
   const [confirmSetupPin, setConfirmSetupPin] = useState('');
   const [unlockPin, setUnlockPin] = useState('');
   const [pinMessage, setPinMessage] = useState('');
+  const [needsGesture, setNeedsGesture] = useState(false);
   const [learnerDashboard, setLearnerDashboard] = useState(null);
   const [learnerDashboardError, setLearnerDashboardError] = useState('');
   const [learnerDashboardLoading, setLearnerDashboardLoading] = useState(false);
@@ -134,7 +136,8 @@ export default function Home() {
   const chatBoxRef = useRef(null);
   const msgEndRef = useRef(null);
   const [codeCopied, setCodeCopied] = useState(false);
-  const sosUnlockInProgressRef = useRef(false);
+  const isAutoExitingRef = useRef(false);
+  const focusDurationRef = useRef(45);
 
   const loadLearnerDashboard = useCallback(async ({ silent = false } = {}) => {
     if (!token || userRoleRef.current === 'wellwisher') {
@@ -156,6 +159,7 @@ export default function Home() {
       }
 
       const managedFocus = data?.learner?.preferences?.managedFocus;
+      // Overwrite the local FOCUS_PIN_KEY if the wellwisher assigned a pin remotely
       if (managedFocus?.pin) {
         localStorage.setItem(FOCUS_PIN_KEY, String(managedFocus.pin));
       }
@@ -231,6 +235,21 @@ export default function Home() {
 
     return () => window.clearInterval(intervalId);
   }, [loadLearnerDashboard, token]);
+
+  // Global socket presence for Learner
+  useEffect(() => {
+    if (!token || user?.role === 'wellwisher') return;
+
+    const socket = io(API_BASE_URL, { transports: ['websocket', 'polling'] });
+    
+    socket.on('connect', () => {
+      socket.emit('user:identify', token);
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  }, [token, user]);
 
   const formatTime = useCallback((seconds) => {
     const m = Math.floor(seconds / 60).toString().padStart(2, '0');
@@ -382,18 +401,30 @@ export default function Home() {
 
     try {
       await document.documentElement.requestFullscreen();
+      setNeedsGesture(false);
     } catch {
-      setPinMessage('Fullscreen request was blocked. Click toggle again.');
+      setNeedsGesture(true);
     }
   };
 
   const enableFocusMode = async (overrideMinutes) => {
     setPinMessage('');
     setDndActive(true);
+    isAutoExitingRef.current = false;
     const durationMinutes = Number(overrideMinutes) || focusDuration;
-    const nextEndAt = Date.now() + durationMinutes * 60 * 1000;
-    setFocusEndAt(nextEndAt);
-    setFocusTimeLeft(durationMinutes * 60);
+    focusDurationRef.current = durationMinutes;
+    
+    // Only start the timer if we are already in fullscreen.
+    // If not, we wait for the fullscreenchange listener to start it.
+    if (document.fullscreenElement) {
+      const nextEndAt = Date.now() + durationMinutes * 60 * 1000;
+      setFocusEndAt(nextEndAt);
+      setFocusTimeLeft(durationMinutes * 60);
+    } else {
+      setFocusEndAt(null);
+      setFocusTimeLeft(0);
+    }
+    
     await enterFullscreen();
   };
 
@@ -478,10 +509,12 @@ export default function Home() {
   };
 
   const exitManagedFocus = useCallback(async (message = '') => {
+    isAutoExitingRef.current = true;
     setDndActive(false);
     setFocusEndAt(null);
     setFocusTimeLeft(0);
     setShowPinUnlockModal(false);
+    setNeedsGesture(false);
     setUnlockPin('');
     if (message) {
       setPinMessage(message);
@@ -490,7 +523,11 @@ export default function Home() {
     if (document.fullscreenElement) {
       await document.exitFullscreen().catch(() => {});
     }
-  }, []);
+
+    if (token) {
+      syncLearnerFocusState(token, { status: 'idle', pin: '', message: 'Focus session completed automatically.' }).catch(() => {});
+    }
+  }, [token]);
 
   useEffect(() => {
     const onSosSubmitted = async () => {
@@ -498,7 +535,7 @@ export default function Home() {
         return;
       }
 
-      sosUnlockInProgressRef.current = true;
+      isAutoExitingRef.current = true;
       await exitManagedFocus('SOS sent to your wellwisher. Focus mode exited.');
     };
 
@@ -508,12 +545,29 @@ export default function Home() {
 
   useEffect(() => {
     const onFullscreenChange = () => {
-      if (sosUnlockInProgressRef.current) {
-        sosUnlockInProgressRef.current = false;
+      if (document.fullscreenElement) {
+        // We just successfully entered fullscreen.
+        if (dndActive) {
+          // If the timer hasn't started yet, start it now.
+          setFocusEndAt((prev) => {
+            if (!prev) {
+              setFocusTimeLeft(focusDurationRef.current * 60);
+              return Date.now() + focusDurationRef.current * 60 * 1000;
+            }
+            return prev;
+          });
+        }
+        return; // Don't process exit logic
+      }
+
+      // We just EXITED fullscreen.
+      // If we are auto-exiting via code, ignore the modal popup perfectly.
+      if (isAutoExitingRef.current) {
+        isAutoExitingRef.current = false;
         return;
       }
 
-      if (dndActive && !document.fullscreenElement) {
+      if (dndActive) {
         setShowPinUnlockModal(true);
         setPinMessage('Focus lock active. Enter PIN to exit.');
       }
@@ -539,12 +593,13 @@ export default function Home() {
   }, [dndActive, focusEndAt]);
 
   useEffect(() => {
-    if (!dndActive || focusTimeLeft > 0) {
+    // Only auto-complete if dndActive is true, the timer has ACTUALLY been started (focusEndAt exists), and the remaining time is 0.
+    if (!dndActive || !focusEndAt || focusTimeLeft > 0) {
       return;
     }
 
     exitManagedFocus('Focus session completed.');
-  }, [dndActive, exitManagedFocus, focusTimeLeft]);
+  }, [dndActive, focusEndAt, focusTimeLeft, exitManagedFocus]);
 
   useEffect(() => {
     const managedFocus = learnerDashboard?.learner?.preferences?.managedFocus;
@@ -554,9 +609,6 @@ export default function Home() {
 
     if (managedFocus.status === 'active' && !dndActive) {
       enableFocusMode(managedFocus.durationMinutes);
-      if (managedFocus.message) {
-        setPinMessage(managedFocus.message);
-      }
       return;
     }
 
@@ -704,11 +756,25 @@ export default function Home() {
   };
 
   const assignedTasks = learnerDashboard?.tasks || [];
-  const managedFocus = learnerDashboard?.learner?.preferences?.managedFocus || null;
   const currentTask = assignedTasks.find((t) => t.id === activeTaskId) || null;
 
   return (
     <div className="home-page">
+    
+      {/* Gesture Bypass Overlay */}
+      {needsGesture && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 9999999, background: 'rgba(15, 23, 42, 0.95)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
+          <IoTimerOutline style={{ fontSize: '5rem', color: '#f59e0b', margin: '0 auto 1rem' }} />
+          <h2 style={{ marginBottom: '1rem', color: '#fff', textAlign: 'center' }}>Wellwisher Focus Mode Activated</h2>
+          <p style={{ marginBottom: '2rem', color: '#cbd5e1', textAlign: 'center', maxWidth: '600px', lineHeight: '1.6' }}>
+            Your wellwisher has started a deep focus session for <strong>{focusDuration} minutes</strong>. 
+            <br/><br/>
+            You must enter Fullscreen mode to begin. During this time, the platform will be locked into focus mode to eliminate all distractions.
+          </p>
+          <button className="btn-primary" onClick={enterFullscreen} style={{ background: '#f59e0b', fontSize: '1.2rem', padding: '1rem 3rem' }}>Click to Enter Fullscreen</button>
+        </div>
+      )}
+
       {(showPinSetupModal || showPinUnlockModal) && <div className="focus-lock-overlay" />}
 
       {showGoalHistory && <div className="goal-history-overlay" onClick={() => setShowGoalHistory(false)} />}

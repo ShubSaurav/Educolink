@@ -2,15 +2,15 @@ import express from 'express';
 import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import authRoutes from './routes/auth.routes.js';
-import billingRoutes from './routes/billing.routes.js';
-import userRoutes from './routes/user.routes.js';
-import contentRoutes from './routes/content.routes.js';
-import filesRoutes from './routes/files.routes.js';
-import learnerRoutes from './routes/learner.routes.js';
-import wellwisherRoutes from './routes/wellwisher.routes.js';
-import messagesRoutes from './routes/messages.routes.js';
-import callsRoutes from './routes/calls.routes.js';
+let authRoutes;
+let billingRoutes;
+let userRoutes;
+let contentRoutes;
+let filesRoutes;
+let learnerRoutes;
+let wellwisherRoutes;
+let messagesRoutes;
+let callsRoutes;
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -66,15 +66,40 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-app.use('/api/auth', authRoutes);
-app.use('/api', billingRoutes);
-app.use('/api/user', userRoutes);
-app.use('/api', learnerRoutes);
-app.use('/api', wellwisherRoutes);
-app.use('/api', messagesRoutes);
-app.use('/api', callsRoutes);
-app.use('/api', contentRoutes);
-app.use('/api', filesRoutes);
+try {
+  // Dynamic imports with logging to aid startup diagnostics
+  console.log('Importing route modules...');
+  authRoutes = (await import('./routes/auth.routes.js')).default;
+  console.log('Imported auth.routes');
+  billingRoutes = (await import('./routes/billing.routes.js')).default;
+  console.log('Imported billing.routes');
+  userRoutes = (await import('./routes/user.routes.js')).default;
+  console.log('Imported user.routes');
+  learnerRoutes = (await import('./routes/learner.routes.js')).default;
+  console.log('Imported learner.routes');
+  wellwisherRoutes = (await import('./routes/wellwisher.routes.js')).default;
+  console.log('Imported wellwisher.routes');
+  messagesRoutes = (await import('./routes/messages.routes.js')).default;
+  console.log('Imported messages.routes');
+  callsRoutes = (await import('./routes/calls.routes.js')).default;
+  console.log('Imported calls.routes');
+  contentRoutes = (await import('./routes/content.routes.js')).default;
+  console.log('Imported content.routes');
+  filesRoutes = (await import('./routes/files.routes.js')).default;
+  console.log('Imported files.routes');
+} catch (e) {
+  console.error('Error importing routes:', e && e.stack ? e.stack : e);
+}
+
+if (authRoutes) app.use('/api/auth', authRoutes);
+if (billingRoutes) app.use('/api', billingRoutes);
+if (userRoutes) app.use('/api/user', userRoutes);
+if (learnerRoutes) app.use('/api', learnerRoutes);
+if (wellwisherRoutes) app.use('/api', wellwisherRoutes);
+if (messagesRoutes) app.use('/api', messagesRoutes);
+if (callsRoutes) app.use('/api', callsRoutes);
+if (contentRoutes) app.use('/api', contentRoutes);
+if (filesRoutes) app.use('/api', filesRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

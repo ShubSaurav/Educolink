@@ -187,6 +187,12 @@ export default function PremiumAccess({ lockedPath = '' }) {
         },
       });
 
+      checkout.on('payment.failed', function (response) {
+        console.error('Razorpay payment failed:', response.error);
+        setMessage(response.error.description || 'Payment was cancelled or failed.');
+        setActionLoading('');
+      });
+
       checkout.open();
     } catch (error) {
       setMessage(error.message || 'Unable to start checkout right now.');

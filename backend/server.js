@@ -1,8 +1,27 @@
 import dotenv from 'dotenv';
 import http from 'http';
+import { randomUUID } from 'crypto';
 import { Server as SocketIOServer } from 'socket.io';
+import { verifyToken } from './src/lib/token.js';
+import { findUserById, upsertSessionLog, findSessionLogById } from './src/lib/db.js';
 
 dotenv.config();
+
+// Improve visibility for startup errors: log unhandled rejections and exceptions
+process.on('unhandledRejection', (reason, promise) => {
+  try {
+    console.error('UNHANDLED_REJECTION:', reason && reason.stack ? reason.stack : reason);
+  } catch (e) {
+    console.error('UNHANDLED_REJECTION (fail to stringify):', reason);
+  }
+});
+process.on('uncaughtException', (err) => {
+  try {
+    console.error('UNCAUGHT_EXCEPTION:', err && err.stack ? err.stack : err);
+  } catch (e) {
+    console.error('UNCAUGHT_EXCEPTION (fail to stringify):', err);
+  }
+});
 
 const { default: app } = await import('./src/app.js');
 
@@ -31,6 +50,10 @@ const roomSnapshots = new Map();
 const videoRooms = new Map(); // roomId → Set of { socketId, userName, peerId }
 const sharedResources = new Map(); // roomId → [{ id, type, title, content, sharedBy, timestamp }]
 
+const onlineLearners = new Map(); // learnerId -> Set of socket IDs
+const wellwisherConnections = new Map(); // wellwisherId -> Set of socket IDs
+const activeSessionLogs = new Map(); // learnerId -> sessionLogId
+
 const sanitizeRoomId = (value) => String(value || '')
   .trim()
   .toLowerCase()
@@ -49,6 +72,57 @@ const pruneSnapshots = () => {
 };
 
 io.on('connection', (socket) => {
+  socket.on('user:identify', async (token) => {
+    try {
+      if (!token) return;
+      const decoded = verifyToken(token);
+      const user = await findUserById(decoded.sub);
+      if (!user) return;
+
+      socket.data.userId = user.id;
+      socket.data.role = user.role || 'learner';
+      socket.data.userName = user.name || user.email || 'Learner';
+
+      if (socket.data.role === 'learner') {
+        const wellwisherId = user.linkedWellwisherId;
+        socket.data.linkedWellwisherId = wellwisherId;
+
+        if (!onlineLearners.has(user.id)) onlineLearners.set(user.id, new Set());
+        const sockets = onlineLearners.get(user.id);
+        const isFirstConnection = !activeSessionLogs.has(user.id);
+        sockets.add(socket.id);
+
+        if (isFirstConnection) {
+          if (wellwisherId) {
+            io.to(`wellwisher:${wellwisherId}`).emit('learner:presence', { learnerId: user.id, status: 'online', name: socket.data.userName });
+            io.to(`wellwisher:${wellwisherId}`).emit('learner:notification', { message: `🟢 ${socket.data.userName} is online.`, type: 'login' });
+          }
+          
+          // Create new Active Session Log
+          const log = {
+            id: `slog_${randomUUID()}`,
+            learnerId: user.id,
+            wellwisherId: wellwisherId || null,
+            startedAt: new Date().toISOString(),
+            endedAt: null,
+            actualDurationMinutes: null
+          };
+          await upsertSessionLog(log);
+          activeSessionLogs.set(user.id, log.id);
+        }
+      } else if (socket.data.role === 'wellwisher') {
+        socket.join(`wellwisher:${user.id}`);
+        if (!wellwisherConnections.has(user.id)) wellwisherConnections.set(user.id, new Set());
+        wellwisherConnections.get(user.id).add(socket.id);
+
+        const onlineIds = [...onlineLearners.keys()].filter(id => onlineLearners.get(id).size > 0);
+        socket.emit('wellwisher:sync', { onlineLearnerIds: onlineIds });
+      }
+    } catch (e) {
+      // Invalid token
+    }
+  });
+
   socket.on('whiteboard:join', (payload = {}) => {
     const roomId = sanitizeRoomId(payload.roomId);
     const previousRoom = socket.data.roomId;
@@ -209,6 +283,44 @@ io.on('connection', (socket) => {
 
   socket.on('disconnect', () => {
     handleVideoDisconnect(socket);
+
+    if (socket.data.role === 'learner') {
+      const learnerId = socket.data.userId;
+      const wellwisherId = socket.data.linkedWellwisherId;
+      if (learnerId && onlineLearners.has(learnerId)) {
+        const sockets = onlineLearners.get(learnerId);
+        sockets.delete(socket.id);
+        
+        if (sockets.size === 0 && wellwisherId) {
+          // 4-second grace period for refreshes
+          setTimeout(async () => {
+            if (sockets.size === 0) {
+              if (wellwisherId) {
+                io.to(`wellwisher:${wellwisherId}`).emit('learner:presence', { learnerId, status: 'offline', name: socket.data.userName });
+                io.to(`wellwisher:${wellwisherId}`).emit('learner:notification', { message: `🚪 ${socket.data.userName} has closed the tab.`, type: 'logout' });
+              }
+              
+              // End Active Session Log
+              const logId = activeSessionLogs.get(learnerId);
+              if (logId) {
+                const log = await findSessionLogById(logId);
+                if (log && !log.endedAt) {
+                  const endedAt = new Date();
+                  const startedAt = new Date(log.startedAt);
+                  const diffMinutes = Math.round((endedAt - startedAt) / 60000);
+                  await upsertSessionLog({ ...log, endedAt: endedAt.toISOString(), actualDurationMinutes: diffMinutes });
+                }
+                activeSessionLogs.delete(learnerId);
+              }
+            }
+          }, 4000);
+        }
+      }
+    } else if (socket.data.role === 'wellwisher') {
+       if (socket.data.userId && wellwisherConnections.has(socket.data.userId)) {
+          wellwisherConnections.get(socket.data.userId).delete(socket.id);
+       }
+    }
   });
 });
 

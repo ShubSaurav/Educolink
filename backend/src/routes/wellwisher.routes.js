@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { Router } from 'express';
-import { findUserByEmail, findUserById, listSosRequests, listTaskSubmissions, listTasks, listUsers, upsertTask, upsertUser } from '../lib/db.js';
+import { findUserByEmail, findUserById, listSosRequests, listTaskSubmissions, listTasks, listUsers, upsertTask, upsertUser, listSessionLogs } from '../lib/db.js';
 import { toPublicUser } from '../lib/publicUser.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 
@@ -44,6 +44,7 @@ router.get('/wellwisher/dashboard', requireAuth, requireRole('wellwisher'), asyn
   const tasks = await listTasks();
   const submissions = await listTaskSubmissions();
   const sosRequests = await listSosRequests();
+  const allSessionLogs = await listSessionLogs();
 
   return res.json({
     wellwisher: {
@@ -56,6 +57,7 @@ router.get('/wellwisher/dashboard', requireAuth, requireRole('wellwisher'), asyn
       tasks: tasks.filter((task) => task.learnerId === learner.id),
       submissions: submissions.filter((entry) => entry.learnerId === learner.id),
       sosRequests: sosRequests.filter((entry) => entry.learnerId === learner.id),
+      sessionLogs: allSessionLogs.filter((entry) => entry.learnerId === learner.id)
     })),
   });
 });
@@ -111,6 +113,53 @@ router.post('/wellwisher/link-learner', requireAuth, requireRole('wellwisher'), 
   return res.status(201).json({ learner: sanitizeLearner(updatedLearner) });
 });
 
+router.post('/wellwisher/unlink-learner', requireAuth, requireRole('wellwisher'), async (req, res) => {
+  const wellwisher = req.auth.user;
+  const { learnerId } = req.body || {};
+
+  if (!learnerId) {
+    return res.status(400).json({ message: 'Must provide learnerId to unlink.' });
+  }
+
+  const learner = await findUserById(learnerId);
+  if (!learner) {
+    return res.status(404).json({ message: 'Learner account not found.' });
+  }
+
+  const linkedLearnerIds = ensureWellwisherLinks(wellwisher).filter(id => id !== learnerId);
+  const updatedWellwisher = { ...wellwisher, linkedLearnerIds };
+  
+  const updatedLearner = {
+    ...learner,
+    linkedWellwisherId: null,
+  };
+
+  await upsertUser(updatedWellwisher);
+  await upsertUser(updatedLearner);
+
+  return res.status(200).json({ message: 'Learner removed successfully.' });
+});
+
+router.post('/wellwisher/master-pin', requireAuth, requireRole('wellwisher'), async (req, res) => {
+  const wellwisher = req.auth.user;
+  const { masterPin } = req.body || {};
+
+  if (!masterPin || String(masterPin).length < 4) {
+    return res.status(400).json({ message: 'Master PIN must be at least 4 digits.' });
+  }
+
+  const updatedWellwisher = {
+    ...wellwisher,
+    preferences: {
+      ...(wellwisher.preferences || {}),
+      masterFocusPin: String(masterPin).trim()
+    }
+  };
+
+  await upsertUser(updatedWellwisher);
+  return res.json({ message: 'Master PIN updated.' });
+});
+
 router.post('/wellwisher/tasks', requireAuth, requireRole('wellwisher'), async (req, res) => {
   const wellwisher = req.auth.user;
   const { learnerId, title, details, dueAt, proofRequired, durationMinutes } = req.body || {};
@@ -162,6 +211,11 @@ router.post('/wellwisher/focus-control', requireAuth, requireRole('wellwisher'),
     ? String(status || 'idle')
     : 'idle';
 
+  const masterPin = wellwisher.preferences?.masterFocusPin;
+  if (normalizedStatus === 'active' && !masterPin) {
+    return res.status(400).json({ message: 'You must configure a Master PIN in settings before starting Focus Mode.' });
+  }
+
   const updatedLearner = {
     ...learner,
     preferences: {
@@ -170,7 +224,7 @@ router.post('/wellwisher/focus-control', requireAuth, requireRole('wellwisher'),
         ...((learner.preferences || {}).managedFocus || {}),
         status: normalizedStatus,
         durationMinutes: Number(durationMinutes) || Number((learner.preferences || {}).managedFocus?.durationMinutes) || 45,
-        pin: String(pin || '').trim() || (learner.preferences || {}).managedFocus?.pin || null,
+        pin: normalizedStatus === 'active' ? masterPin : ((learner.preferences || {}).managedFocus?.pin || null),
         message: String(message || '').trim(),
         updatedAt: new Date().toISOString(),
         updatedBy: wellwisher.id,

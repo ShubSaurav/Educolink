@@ -197,6 +197,29 @@ export async function linkLearnerAccount(token, payload) {
   });
 }
 
+export async function unlinkLearnerAccount(token, learnerId) {
+  return authorizedJson('/api/wellwisher/unlink-learner', token, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ learnerId }),
+  });
+}
+
+export const updateWellwisherMasterPin = async (token, masterPin) => {
+  const response = await fetch(`${API_BASE_URL}/api/wellwisher/master-pin`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ masterPin }),
+  });
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.message || 'Failed to update Master PIN.');
+  }
+  return response.json();
+};
+
+
+
 export async function assignLearnerTask(token, payload) {
   return authorizedJson('/api/wellwisher/tasks', token, {
     method: 'POST',

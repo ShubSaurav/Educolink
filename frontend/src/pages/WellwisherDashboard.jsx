@@ -1,9 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { IoAlertCircleOutline, IoChatbubblesOutline, IoCheckmarkCircleOutline, IoLinkOutline, IoLockClosedOutline, IoPeopleOutline, IoSendOutline, IoTimerOutline, IoCallOutline, IoLogoWhatsapp } from 'react-icons/io5';
+import {
+  IoAlertCircleOutline, IoChatbubblesOutline, IoCheckmarkCircleOutline,
+  IoLinkOutline, IoPeopleOutline, IoSendOutline, IoTimerOutline, IoTimeOutline,
+  IoLogoWhatsapp, IoTrashOutline, IoAddCircleOutline, IoSettingsOutline,
+  IoPlayOutline, IoPauseOutline, IoStopOutline, IoRefreshOutline
+} from 'react-icons/io5';
 import { useAuth } from '../context/AuthContext';
-import { assignLearnerTask, clearMessages, getMessages, getWellwisherDashboard, linkLearnerAccount, reviewLearnerTask, sendMessage, updateLearnerFocusControl, initiateCall, updateWellwisherWhatsApp } from '../services/api';
+import {
+  assignLearnerTask, clearMessages, getMessages, getWellwisherDashboard,
+  linkLearnerAccount, unlinkLearnerAccount, reviewLearnerTask, sendMessage, updateLearnerFocusControl,
+  updateWellwisherWhatsApp, updateWellwisherMasterPin, API_BASE_URL
+} from '../services/api';
+import { io } from 'socket.io-client';
+import '../styles/wellwisher.css';
 
 const emptyTaskForm = {
   learnerId: '',
@@ -14,44 +25,82 @@ const emptyTaskForm = {
   proofRequired: true,
 };
 
-const emptyFocusForm = {
-  learnerId: '',
-  status: 'active',
-  durationMinutes: 45,
-  pin: '',
-  message: '',
-};
-
 export default function WellwisherDashboard() {
   const { user, token, isAuthenticated } = useAuth();
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  
+  // Forms & Inputs
   const [learnerEmail, setLearnerEmail] = useState('');
   const [linkMode, setLinkMode] = useState('email'); // 'email' | 'code'
   const [learnerInviteCode, setLearnerInviteCode] = useState('');
   const [taskForm, setTaskForm] = useState(emptyTaskForm);
-  const [focusForm, setFocusForm] = useState(emptyFocusForm);
-  const [actionMessage, setActionMessage] = useState('');
-  const [actionError, setActionError] = useState('');
 
-  // Per-learner messages
-  const [activeChatLearnerId, setActiveChatLearnerId] = useState(null);
-  const [chatMessages, setChatMessages] = useState([]);
-  const [chatInput, setChatInput] = useState('');
-  const [chatLoading, setChatLoading] = useState(false);
-  const [chatError, setChatError] = useState('');
-  const chatEndRef = useRef(null);
-
-  // Call state
-  const [callPhoneNumbers, setCallPhoneNumbers] = useState({}); // { learnerId: phoneNumber }
-  const [callLoading, setCallLoading] = useState({}); // { learnerId: boolean }
-  const [callMessage, setCallMessage] = useState('');
-
-  // WhatsApp number
+  // WhatsApp
   const [whatsappNumber, setWhatsappNumber] = useState('');
   const [whatsappSaving, setWhatsappSaving] = useState(false);
   const [whatsappMsg, setWhatsappMsg] = useState('');
+
+  // Master PIN
+  const [masterPin, setMasterPin] = useState('');
+  const [masterPinSaving, setMasterPinSaving] = useState(false);
+  const [masterPinMsg, setMasterPinMsg] = useState('');
+
+  // Per-learner focus durations
+  const [focusDurations, setFocusDurations] = useState({});
+
+  // Per-learner messages
+  const [chatMessages, setChatMessages] = useState({}); // { learnerId: [] }
+  const [chatInputs, setChatInputs] = useState({}); // { learnerId: '' }
+  const [chatLoading, setChatLoading] = useState(false);
+  const [chatError, setChatError] = useState('');
+  const chatEndRef = useRef({});
+
+  // Real-time tracking
+  const [onlineLearnerIds, setOnlineLearnerIds] = useState([]);
+  const [toasts, setToasts] = useState([]);
+  const socketRef = useRef(null);
+
+  const addToast = (message) => {
+    const id = Date.now();
+    setToasts((prev) => [...prev, { id, message }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 5000);
+  };
+
+  useEffect(() => {
+    if (!token || user?.role !== 'wellwisher') return;
+
+    const socket = io(API_BASE_URL, { transports: ['websocket', 'polling'] });
+    socketRef.current = socket;
+
+    socket.on('connect', () => {
+      socket.emit('user:identify', token);
+    });
+
+    socket.on('wellwisher:sync', ({ onlineLearnerIds: activeIds }) => {
+      setOnlineLearnerIds(activeIds || []);
+    });
+
+    socket.on('learner:presence', ({ learnerId, status }) => {
+      if (status === 'online') {
+        setOnlineLearnerIds((prev) => Array.from(new Set([...prev, learnerId])));
+      } else {
+        setOnlineLearnerIds((prev) => prev.filter((id) => id !== learnerId));
+      }
+    });
+
+    socket.on('learner:notification', ({ message }) => {
+      addToast(message);
+    });
+
+    return () => {
+      socket.emit('room:leave');
+      socket.disconnect();
+    };
+  }, [token, user]);
 
   const loadDashboard = async ({ silent = false } = {}) => {
     if (!token) {
@@ -69,9 +118,16 @@ export default function WellwisherDashboard() {
       setError('');
       const firstLearnerId = data?.learners?.[0]?.id || '';
       setTaskForm((prev) => ({ ...prev, learnerId: prev.learnerId || firstLearnerId }));
-      setFocusForm((prev) => ({ ...prev, learnerId: prev.learnerId || firstLearnerId }));
       if (data?.wellwisher?.whatsappNumber) {
-        setWhatsappNumber((prev) => prev || data.wellwisher.whatsappNumber);
+        setWhatsappNumber(data.wellwisher.whatsappNumber);
+      }
+      if (data?.wellwisher?.preferences?.masterFocusPin) {
+        setMasterPin(data.wellwisher.preferences.masterFocusPin);
+      }
+      
+      // Pre-load messages for all linked learners
+      for (const learner of data?.learners || []) {
+        loadChatMessages(learner.id);
       }
     } catch (err) {
       setError(err.message);
@@ -85,106 +141,98 @@ export default function WellwisherDashboard() {
   }, [token]);
 
   useEffect(() => {
-    if (!token) {
-      return undefined;
-    }
-
+    if (!token) return undefined;
     const intervalId = window.setInterval(() => {
       loadDashboard({ silent: true });
     }, 15000);
-
     return () => window.clearInterval(intervalId);
   }, [token]);
 
   const learnerOptions = dashboard?.learners || [];
-  const openSosCount = useMemo(
-    () => learnerOptions.reduce((sum, learner) => sum + learner.sosRequests.filter((entry) => entry.status === 'open').length, 0),
-    [learnerOptions],
-  );
-  const sosNotifications = useMemo(() => {
-    return learnerOptions
-      .flatMap((learner) =>
-        learner.sosRequests.map((entry) => ({
-          ...entry,
-          learnerName: learner.name,
-          learnerEmail: learner.email,
-        })),
-      )
-      .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
-  }, [learnerOptions]);
+  
+  // Helpers
+  const showNotification = (msg, isError = false) => {
+    addToast(isError ? `Error: ${msg}` : msg);
+  };
 
   const handleLinkLearner = async (event) => {
     event.preventDefault();
-    setActionMessage('');
-    setActionError('');
-
     try {
-      const payload = linkMode === 'code'
-        ? { learnerCode: learnerInviteCode.trim().toUpperCase() }
-        : { learnerEmail };
+      const payload = linkMode === 'code' ? { learnerCode: learnerInviteCode.trim().toUpperCase() } : { learnerEmail };
       await linkLearnerAccount(token, payload);
       setLearnerEmail('');
       setLearnerInviteCode('');
-      setActionMessage('Learner linked successfully.');
+      showNotification('Learner connected successfully!');
       await loadDashboard({ silent: true });
     } catch (err) {
-      setActionError(err.message);
+      showNotification(err.message, true);
     }
   };
 
-  const handleAssignTask = async (event) => {
-    event.preventDefault();
-    setActionMessage('');
-    setActionError('');
-
+  const handleUnlinkLearner = async (learnerId) => {
+    if (!window.confirm('Are you sure you want to remove this learner?')) return;
     try {
-      await assignLearnerTask(token, taskForm);
+      await unlinkLearnerAccount(token, learnerId);
+      showNotification('Learner removed.');
+      await loadDashboard({ silent: true });
+    } catch (err) {
+      showNotification(err.message, true);
+    }
+  };
+
+  const handleAssignTask = async (learnerId, event) => {
+    event.preventDefault();
+    try {
+      const currentTaskForm = { ...taskForm, learnerId };
+      await assignLearnerTask(token, currentTaskForm);
       setTaskForm((prev) => ({ ...emptyTaskForm, learnerId: prev.learnerId }));
-      setActionMessage('Task assigned successfully.');
+      showNotification('Task assigned successfully.');
       await loadDashboard({ silent: true });
     } catch (err) {
-      setActionError(err.message);
+      showNotification(err.message, true);
     }
   };
 
-  const handleFocusUpdate = async (event) => {
-    event.preventDefault();
-    setActionMessage('');
-    setActionError('');
-
+  const handleFocusUpdate = async (learnerId, status) => {
     try {
-      await updateLearnerFocusControl(token, focusForm);
-      setActionMessage('Focus settings updated.');
+      if (status === 'active' && !masterPin) {
+        showNotification('Please configure your Master Focus PIN in the Settings first.', true);
+        return;
+      }
+      const durationMinutes = focusDurations[learnerId] || 45;
+      await updateLearnerFocusControl(token, { learnerId, status, durationMinutes, message: `Focus mode marked as ${status}` });
+      showNotification(`Focus set to ${status}.`);
       await loadDashboard({ silent: true });
     } catch (err) {
-      setActionError(err.message);
-    }
-  };
-
-  const handleTaskReview = async (taskId, status) => {
-    setActionMessage('');
-    setActionError('');
-
-    try {
-      await reviewLearnerTask(token, taskId, status);
-      setActionMessage(`Task marked as ${status}.`);
-      await loadDashboard({ silent: true });
-    } catch (err) {
-      setActionError(err.message);
+      showNotification(err.message, true);
     }
   };
 
   const handleSaveWhatsApp = async (event) => {
     event.preventDefault();
-    setWhatsappMsg('');
     setWhatsappSaving(true);
     try {
       await updateWellwisherWhatsApp(token, whatsappNumber);
-      setWhatsappMsg('WhatsApp number saved! You will receive alerts when your learner closes the tab.');
+      setWhatsappMsg('WhatsApp alerts saved!');
     } catch (err) {
       setWhatsappMsg(err.message || 'Failed to save number.');
     } finally {
       setWhatsappSaving(false);
+      setTimeout(() => setWhatsappMsg(''), 4000);
+    }
+  };
+
+  const handleSaveMasterPin = async (event) => {
+    event.preventDefault();
+    setMasterPinSaving(true);
+    try {
+      await updateWellwisherMasterPin(token, masterPin);
+      setMasterPinMsg('Master PIN saved!');
+    } catch (err) {
+      setMasterPinMsg(err.message || 'Failed to save PIN.');
+    } finally {
+      setMasterPinSaving(false);
+      setTimeout(() => setMasterPinMsg(''), 4000);
     }
   };
 
@@ -192,28 +240,20 @@ export default function WellwisherDashboard() {
     if (!token || !learnerId) return;
     try {
       const data = await getMessages(token, learnerId);
-      setChatMessages(data?.messages || []);
-      setChatError('');
+      setChatMessages((prev) => ({ ...prev, [learnerId]: data?.messages || [] }));
     } catch (err) {
-      setChatError(err.message || 'Could not load messages.');
+      console.error(err);
     }
   };
 
-  const openChat = (learnerId) => {
-    setActiveChatLearnerId(learnerId);
-    setChatInput('');
-    setChatError('');
-    loadChatMessages(learnerId);
-  };
-
-  const handleSendChat = async () => {
-    const trimmed = chatInput.trim();
-    if (!trimmed || !activeChatLearnerId) return;
+  const handleSendChat = async (learnerId) => {
+    const text = (chatInputs[learnerId] || '').trim();
+    if (!text || !learnerId) return;
     setChatLoading(true);
     try {
-      await sendMessage(token, { receiverId: activeChatLearnerId, text: trimmed });
-      setChatInput('');
-      await loadChatMessages(activeChatLearnerId);
+      await sendMessage(token, { receiverId: learnerId, text });
+      setChatInputs((prev) => ({ ...prev, [learnerId]: '' }));
+      await loadChatMessages(learnerId);
     } catch (err) {
       setChatError(err.message || 'Send failed.');
     } finally {
@@ -221,377 +261,308 @@ export default function WellwisherDashboard() {
     }
   };
 
-  const handleClearChat = async (learnerId) => {
-    if (!learnerId) return;
-    const ok = window.confirm('Clear all messages in this chat?');
-    if (!ok) return;
-
-    setChatLoading(true);
-    try {
-      await clearMessages(token, learnerId);
-      setChatMessages([]);
-      setChatError('');
-    } catch (err) {
-      setChatError(err.message || 'Could not clear chat.');
-    } finally {
-      setChatLoading(false);
-    }
-  };
-
-  const handleInitiateCall = async (learnerId) => {
-    const phoneNumber = callPhoneNumbers[learnerId]?.trim();
-    if (!phoneNumber || !learnerId) {
-      setCallMessage('Please enter a phone number.');
-      return;
-    }
-
-    setCallLoading((prev) => ({ ...prev, [learnerId]: true }));
-    setCallMessage('');
-
-    try {
-      const result = await initiateCall(token, {
-        learnerId,
-        learnerPhoneNumber: phoneNumber,
-      });
-
-      setCallMessage(`Call initiated! Execution ID: ${result.executionSid}`);
-      // Clear phone number after successful call
-      setCallPhoneNumbers((prev) => ({ ...prev, [learnerId]: '' }));
-
-      // Clear message after 5 seconds
-      setTimeout(() => setCallMessage(''), 5000);
-    } catch (err) {
-      setCallMessage(`Call failed: ${err.message}`);
-    } finally {
-      setCallLoading((prev) => ({ ...prev, [learnerId]: false }));
-    }
-  };
-
-  // Poll chat messages when a chat is open
+  // Chat Auto-fetch
   useEffect(() => {
-    if (!activeChatLearnerId || !token) return undefined;
-    const id = window.setInterval(() => loadChatMessages(activeChatLearnerId), 8000);
+    if (!token) return undefined;
+    const loadAllMessages = () => {
+      learnerOptions.forEach(learner => loadChatMessages(learner.id));
+    };
+    const id = window.setInterval(loadAllMessages, 8000);
     return () => window.clearInterval(id);
-  }, [activeChatLearnerId, token]);
+  }, [token, learnerOptions]);
 
-  // Scroll to bottom on new chat messages
+  // Scroll individual chats
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    Object.keys(chatMessages).forEach(id => {
+      const el = chatEndRef.current[id];
+      if (el && el.parentElement) {
+        el.parentElement.scrollTop = el.parentElement.scrollHeight;
+      }
+    });
   }, [chatMessages]);
 
   if (!isAuthenticated) {
     return (
-      <div className="module-page">
-        <div className="module-hero" style={{ background: 'linear-gradient(135deg, #124170, #2b6cb0, #7dd3fc)' }}>
-          <div className="module-hero-content">
-            <h1>Wellwisher Dashboard</h1>
-            <p>Sign in with a wellwisher account to monitor learners, assign tasks, and control focus sessions.</p>
-            <Link to="/wellwisher/login" className="login-button" style={{ width: 'fit-content', marginTop: '1rem' }}>Open wellwisher login</Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (user?.role !== 'wellwisher') {
-    return (
-      <div className="module-page">
-        <div className="module-hero" style={{ background: 'linear-gradient(135deg, #6b1f39, #b54768, #f59eb5)' }}>
-          <div className="module-hero-content">
-            <h1>Wellwisher Access Only</h1>
-            <p>This dashboard is reserved for wellwisher accounts. Use the learner home dashboard for study modules.</p>
-          </div>
+      <div className="module-page" style={{ background: '#f8fafc', color: '#0f172a', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ textAlign: 'center' }}>
+          <h1>Session Expired</h1>
+          <Link to="/wellwisher/login" className="ww-btn ww-btn-primary" style={{ width: 'fit-content', margin: '1rem auto' }}>Sign In</Link>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="module-page oversight-page">
-      <motion.div
-        className="module-hero"
-        style={{ background: 'linear-gradient(135deg, #0f4c5c, #178f83, #8ad7c0)' }}
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
-        <div className="module-hero-content">
-          <h1>Wellwisher Command Center</h1>
-          <p>Track learner progress, push focus sessions, review SOS requests, and approve task proof from one dashboard.</p>
-        </div>
-      </motion.div>
+    <div className="ww-dashboard-container">
+      <div className="ww-max-width">
 
-      <div className="feature-grid oversight-grid">
-        <div className="feature-card oversight-stat-card">
-          <div className="feature-card-header">
-            <div className="feature-card-icon" style={{ background: 'rgba(15,76,92,0.12)', color: '#0f4c5c' }}><IoPeopleOutline /></div>
-            <div>
-              <div className="feature-card-title">Linked Learners</div>
-              <div className="feature-card-subtitle">{dashboard?.learners?.length || 0} active connections</div>
-            </div>
-          </div>
-        </div>
-
-        <div className="feature-card oversight-stat-card">
-          <div className="feature-card-header">
-            <div className="feature-card-icon" style={{ background: 'rgba(179,77,64,0.12)', color: '#b34d40' }}><IoAlertCircleOutline /></div>
-            <div>
-              <div className="feature-card-title">Open SOS Alerts</div>
-              <div className="feature-card-subtitle">{openSosCount} requests need attention</div>
-            </div>
-          </div>
-        </div>
-
-        <div className="feature-card oversight-stat-card">
-          <div className="feature-card-header">
-            <div className="feature-card-icon" style={{ background: 'rgba(18,109,83,0.12)', color: '#126d53' }}><IoCheckmarkCircleOutline /></div>
-            <div>
-              <div className="feature-card-title">Task Oversight</div>
-              <div className="feature-card-subtitle">Approve or review learner proof directly here</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="feature-card oversight-sos-notification-module">
-        <div className="feature-card-header">
-          <div className="feature-card-icon" style={{ background: 'rgba(179,77,64,0.12)', color: '#b34d40' }}><IoAlertCircleOutline /></div>
-          <div>
-            <div className="feature-card-title">SOS Notifications</div>
-            <div className="feature-card-subtitle">Instant learner SOS reasons and timestamps</div>
-          </div>
-        </div>
-
-        {!sosNotifications.length && <div className="oversight-empty">No SOS notifications yet.</div>}
-        {sosNotifications.slice(0, 8).map((entry) => (
-          <div key={entry.id} className="oversight-item-card alert">
-            <strong>{entry.learnerName} • {new Date(entry.createdAt).toLocaleString()}</strong>
-            <p>{entry.reason}</p>
-            <span>Status: {entry.status}</span>
-          </div>
-        ))}
-      </div>
-
-      {(actionMessage || actionError || error) && (
-        <div className={`oversight-banner ${actionError || error ? 'error' : 'success'}`}>
-          {actionError || error || actionMessage}
-        </div>
-      )}
-
-      <div className="feature-grid oversight-grid-forms">
-        <form className="feature-card oversight-form" onSubmit={handleLinkLearner}>
-          <div className="feature-card-header">
-            <div className="feature-card-icon" style={{ background: 'rgba(35,88,164,0.12)', color: '#2358a4' }}><IoLinkOutline /></div>
-            <div>
-              <div className="feature-card-title">Link Learner</div>
-              <div className="feature-card-subtitle">Connect via email or learner&apos;s permanent code.</div>
-            </div>
-          </div>
-          <div className="link-mode-tabs">
-            <button type="button" className={`link-tab ${linkMode === 'email' ? 'active' : ''}`} onClick={() => setLinkMode('email')}>By Email</button>
-            <button type="button" className={`link-tab ${linkMode === 'code' ? 'active' : ''}`} onClick={() => setLinkMode('code')}>By Invite Code</button>
-          </div>
-          {linkMode === 'email' ? (
-            <input className="oversight-input" type="email" placeholder="learner@email.com" value={learnerEmail} onChange={(event) => setLearnerEmail(event.target.value)} required />
-          ) : (
-            <input
-              className="oversight-input invite-code-input"
-              type="text"
-              placeholder="8-char code (e.g. AB3K7MNP)"
-              maxLength={8}
-              value={learnerInviteCode}
-              onChange={(event) => setLearnerInviteCode(event.target.value.toUpperCase())}
-              required
-            />
-          )}
-          <button type="submit" className="login-button">Link learner</button>
-        </form>
-
-        <form className="feature-card oversight-form" onSubmit={handleSaveWhatsApp}>
-          <div className="feature-card-header">
-            <div className="feature-card-icon" style={{ background: 'rgba(37,211,102,0.12)', color: '#25d366' }}><IoLogoWhatsapp /></div>
-            <div>
-              <div className="feature-card-title">WhatsApp Alerts</div>
-              <div className="feature-card-subtitle">Get notified when your learner closes the study tab.</div>
-            </div>
-          </div>
-          <input
-            className="oversight-input"
-            type="tel"
-            placeholder="+91XXXXXXXXXX"
-            value={whatsappNumber}
-            onChange={(event) => setWhatsappNumber(event.target.value)}
-            required
-          />
-          <button type="submit" className="login-button" disabled={whatsappSaving} style={{ background: '#25d366' }}>
-            <IoLogoWhatsapp style={{ marginRight: '0.4rem', verticalAlign: 'middle' }} />
-            {whatsappSaving ? 'Saving...' : 'Save WhatsApp Number'}
-          </button>
-          {whatsappMsg && (
-            <div className="oversight-action-msg" style={{ marginTop: '0.5rem', fontSize: '0.8rem' }}>{whatsappMsg}</div>
-          )}
-        </form>
-
-        <form className="feature-card oversight-form" onSubmit={handleAssignTask}>
-          <div className="feature-card-header">
-            <div className="feature-card-icon" style={{ background: 'rgba(111,76,179,0.12)', color: '#6f4cb3' }}><IoCheckmarkCircleOutline /></div>
-            <div>
-              <div className="feature-card-title">Assign Task</div>
-              <div className="feature-card-subtitle">Create a timed task and require proof if needed.</div>
-            </div>
-          </div>
-          <select className="oversight-input" value={taskForm.learnerId} onChange={(event) => setTaskForm((prev) => ({ ...prev, learnerId: event.target.value }))} required>
-            <option value="">Select learner</option>
-            {learnerOptions.map((learner) => <option key={learner.id} value={learner.id}>{learner.name}</option>)}
-          </select>
-          <input className="oversight-input" type="text" placeholder="Task title" value={taskForm.title} onChange={(event) => setTaskForm((prev) => ({ ...prev, title: event.target.value }))} required />
-          <textarea className="oversight-input oversight-textarea" placeholder="Task details" value={taskForm.details} onChange={(event) => setTaskForm((prev) => ({ ...prev, details: event.target.value }))} rows={3} />
-          <input className="oversight-input" type="number" min="5" max="480" placeholder="Task timer (minutes, optional)" value={taskForm.durationMinutes} onChange={(event) => setTaskForm((prev) => ({ ...prev, durationMinutes: event.target.value }))} />
-          <input className="oversight-input" type="datetime-local" value={taskForm.dueAt} onChange={(event) => setTaskForm((prev) => ({ ...prev, dueAt: event.target.value }))} />
-          <label className="oversight-checkbox"><input type="checkbox" checked={taskForm.proofRequired} onChange={(event) => setTaskForm((prev) => ({ ...prev, proofRequired: event.target.checked }))} /> Require proof upload</label>
-          <button type="submit" className="login-button">Assign task</button>
-        </form>
-
-        <form className="feature-card oversight-form" onSubmit={handleFocusUpdate}>
-          <div className="feature-card-header">
-            <div className="feature-card-icon" style={{ background: 'rgba(180,82,40,0.12)', color: '#b45228' }}><IoTimerOutline /></div>
-            <div>
-              <div className="feature-card-title">Focus Control</div>
-              <div className="feature-card-subtitle">Push a PIN-protected focus state to a learner.</div>
-            </div>
-          </div>
-          <select className="oversight-input" value={focusForm.learnerId} onChange={(event) => setFocusForm((prev) => ({ ...prev, learnerId: event.target.value }))} required>
-            <option value="">Select learner</option>
-            {learnerOptions.map((learner) => <option key={learner.id} value={learner.id}>{learner.name}</option>)}
-          </select>
-          <select className="oversight-input" value={focusForm.status} onChange={(event) => setFocusForm((prev) => ({ ...prev, status: event.target.value }))}>
-            <option value="active">Start</option>
-            <option value="paused">Pause</option>
-            <option value="stopped">Stop</option>
-            <option value="idle">Reset</option>
-          </select>
-          <input className="oversight-input" type="number" min="5" max="480" value={focusForm.durationMinutes} onChange={(event) => setFocusForm((prev) => ({ ...prev, durationMinutes: Number(event.target.value) || 45 }))} />
-          <input className="oversight-input" type="text" placeholder="PIN (4-6 digits)" value={focusForm.pin} onChange={(event) => setFocusForm((prev) => ({ ...prev, pin: event.target.value.replace(/[^\d]/g, '').slice(0, 6) }))} />
-          <textarea className="oversight-input oversight-textarea" placeholder="Message for learner" value={focusForm.message} onChange={(event) => setFocusForm((prev) => ({ ...prev, message: event.target.value }))} rows={3} />
-          <button type="submit" className="login-button">Update focus</button>
-        </form>
-      </div>
-
-      <div className="oversight-learner-list">
-        {loading && <div className="feature-card">Loading wellwisher dashboard...</div>}
-        {!loading && !learnerOptions.length && <div className="feature-card">No learners linked yet. Link a learner account to begin.</div>}
-        {!loading && learnerOptions.map((learner) => (
-          <motion.div key={learner.id} className="feature-card oversight-learner-card" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-            <div className="feature-card-header">
-              <div className="feature-card-icon" style={{ background: 'rgba(15,76,92,0.12)', color: '#0f4c5c' }}><IoPeopleOutline /></div>
-              <div>
-                <div className="feature-card-title">{learner.name}</div>
-                <div className="feature-card-subtitle">{learner.email}</div>
+        {/* Not Linked State */}
+        {learnerOptions.length === 0 && !loading && (
+          <motion.div className="ww-clay-panel ww-empty-state" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
+            <IoLinkOutline />
+            <h3>No Learner Connected</h3>
+            <p style={{ color: 'var(--on-surface-variant)', marginBottom: '2rem' }}>Connect a learner using their registered Email or Invite Code to begin monitoring.</p>
+            <form onSubmit={handleLinkLearner} style={{ maxWidth: '400px', margin: '0 auto' }}>
+              <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
+                <button type="button" className={`ww-btn ${linkMode === 'email' ? 'ww-btn-primary' : 'ww-btn-outline'}`} onClick={() => setLinkMode('email')} style={{ flex: 1 }}>By Email</button>
+                <button type="button" className={`ww-btn ${linkMode === 'code' ? 'ww-btn-primary' : 'ww-btn-outline'}`} onClick={() => setLinkMode('code')} style={{ flex: 1 }}>By Code</button>
               </div>
-            </div>
+              <input 
+                className="ww-input" 
+                type={linkMode === 'email' ? "email" : "text"} 
+                maxLength={linkMode === 'code' ? 8 : undefined}
+                placeholder={linkMode === 'email' ? "learner@email.com" : "e.g. AB3K7MNP"}
+                value={linkMode === 'email' ? learnerEmail : learnerInviteCode}
+                onChange={(e) => linkMode === 'email' ? setLearnerEmail(e.target.value) : setLearnerInviteCode(e.target.value.toUpperCase())}
+                required 
+              />
+              <button type="submit" className="ww-btn ww-btn-primary" style={{ width: '100%' }}>Connect Learner</button>
+            </form>
+          </motion.div>
+        )}
 
-            <div className="oversight-chip-row">
-              <span className="oversight-chip">Focus: {learner.focus.status}</span>
-              <span className="oversight-chip">Focus minutes: {learner.analytics.totalFocusMinutes}</span>
-              <span className="oversight-chip">Tasks done: {learner.analytics.completedTaskCount}</span>
-              <span className="oversight-chip">SOS today: {learner.analytics.sosTodayCount}</span>
-            </div>
+        {/* Linear Layout Flow (mapped for each linked learner) */}
+        {!loading && learnerOptions.map((learner) => {
+          const isOnline = onlineLearnerIds.includes(learner.id);
+          const msgs = chatMessages[learner.id] || [];
+          const focusStatus = learner?.preferences?.managedFocus?.status || 'idle';
+          const focusMins = learner?.preferences?.managedFocus?.durationMinutes || 0;
+          const focusStarted = learner?.preferences?.managedFocus?.startedAt;
+          
+          let timeLeft = '';
+          if (focusStatus === 'active' && focusStarted) {
+            const end = new Date(focusStarted).getTime() + focusMins * 60000;
+            const diff = Math.max(0, Math.floor((end - Date.now()) / 60000));
+            timeLeft = diff > 0 ? `${diff}m left` : 'Expired';
+          }
 
-            <div className="oversight-columns">
-              <div>
-                <h3 className="oversight-section-title">Assigned tasks</h3>
-                {learner.tasks.length ? learner.tasks.map((task) => (
-                  <div key={task.id} className="oversight-item-card">
-                    <strong>{task.title}</strong>
-                    <p>{task.details || 'No extra details provided.'}</p>
-                    <span>Status: {task.status}</span>
-                    <div className="oversight-inline-actions">
-                      <button type="button" className="oversight-action-btn" onClick={() => handleTaskReview(task.id, 'approved')}>Approve</button>
-                      <button type="button" className="oversight-action-btn subtle" onClick={() => handleTaskReview(task.id, 'rejected')}>Reject</button>
+          
+          return (
+            <motion.div key={learner.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+              
+              {/* 1. Learner Details & Online/Offline */}
+              <div className="ww-clay-panel">
+                <div className="ww-learner-summary">
+                  <div className="ww-learner-identity">
+                    <div className="ww-learner-avatar">{learner.name.charAt(0).toUpperCase()}</div>
+                    <div>
+                      <div className="ww-learner-name">{learner.name}</div>
+                      <div className="ww-learner-email">{learner.email}</div>
                     </div>
                   </div>
-                )) : <div className="oversight-empty">No tasks assigned yet.</div>}
-              </div>
-
-              <div>
-                <h3 className="oversight-section-title">Task submissions</h3>
-                {learner.submissions.length ? learner.submissions.map((submission) => (
-                  <div key={submission.id} className="oversight-item-card">
-                    <strong>{submission.taskId}</strong>
-                    <p>{submission.notes || 'No learner notes added.'}</p>
-                    <span>AI verdict: {submission.aiReview?.verdict || 'pending'}</span>
-                    {submission.proofFiles?.length ? (
-                      <div className="oversight-proof-links">
-                        {submission.proofFiles.map((file) => (
-                          <a key={file.url} href={file.url} target="_blank" rel="noreferrer">{file.originalName || file.name || 'Proof file'}</a>
-                        ))}
-                      </div>
-                    ) : null}
-                  </div>
-                )) : <div className="oversight-empty">No submissions yet.</div>}
-              </div>
-
-              <div>
-                <h3 className="oversight-section-title">SOS feed</h3>
-                {learner.sosRequests.length ? learner.sosRequests.map((entry) => (
-                  <div key={entry.id} className="oversight-item-card alert">
-                    <strong>{new Date(entry.createdAt).toLocaleString()}</strong>
-                    <p>{entry.reason}</p>
-                    <span>Status: {entry.status}</span>
-                  </div>
-                )) : <div className="oversight-empty">No SOS requests.</div>}
-              </div>
-            </div>
-
-            {/* Wellwisher Messages — per learner */}
-            <div className="oversight-chat-section">
-              <div className="oversight-chat-header">
-                <IoChatbubblesOutline />
-                <h3 className="oversight-section-title" style={{ margin: 0 }}>Wellwisher Messages</h3>
-                <button
-                  type="button"
-                  className="oversight-action-btn subtle"
-                  onClick={() => activeChatLearnerId === learner.id ? setActiveChatLearnerId(null) : openChat(learner.id)}
-                >
-                  {activeChatLearnerId === learner.id ? 'Close chat' : 'Open chat'}
-                </button>
-              </div>
-
-              {activeChatLearnerId === learner.id && (
-                <div className="oversight-chat-body">
-                  <div className="chat-messages-box">
-                    {chatMessages.length === 0 && <p className="chat-empty">No messages yet.</p>}
-                    {chatMessages.map((m) => (
-                      <div key={m.id} className={`chat-bubble ${m.senderId === user?.id ? 'mine' : 'theirs'}`}>
-                        <span className="chat-text">{m.text}</span>
-                        <span className="chat-time">{new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                      </div>
-                    ))}
-                    <div ref={chatEndRef} />
-                  </div>
-                  {chatError && <div className="oversight-banner error">{chatError}</div>}
-                  <div className="chat-tools-row">
-                    <button type="button" className="chat-clear-btn" onClick={() => handleClearChat(learner.id)} disabled={chatLoading}>
-                      Clear chat
-                    </button>
-                  </div>
-                  <div className="chat-input-row">
-                    <input
-                      type="text"
-                      className="chat-input"
-                      placeholder="Message the learner..."
-                      value={chatInput}
-                      onChange={(e) => setChatInput(e.target.value)}
-                      onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSendChat(); } }}
-                    />
-                    <button type="button" className="chat-send-btn" onClick={handleSendChat} disabled={chatLoading || !chatInput.trim()}>
-                      <IoSendOutline />
-                    </button>
+                  <div className={`ww-status-badge ${isOnline ? 'ww-status-online' : 'ww-status-offline'}`}>
+                    <span className="ww-status-dot"></span> {isOnline ? 'Online' : 'Offline'}
                   </div>
                 </div>
-              )}
-            </div>
-          </motion.div>
-        ))}
+
+                <div className="ww-stats-row">
+                  <div className="ww-stat-pill">
+                    <div className="ww-stat-pill-title">Focus Status</div>
+                    <div className="ww-stat-pill-value" style={{ textTransform: 'capitalize' }}>{learner.focus.status}</div>
+                  </div>
+                  <div className="ww-stat-pill">
+                    <div className="ww-stat-pill-title">Focus Mins</div>
+                    <div className="ww-stat-pill-value">{learner.analytics.totalFocusMinutes}</div>
+                  </div>
+                  <div className="ww-stat-pill">
+                    <div className="ww-stat-pill-title">Tasks Done</div>
+                    <div className="ww-stat-pill-value">{learner.analytics.completedTaskCount}</div>
+                  </div>
+                  <div className="ww-stat-pill">
+                    <div className="ww-stat-pill-title">SOS Today</div>
+                    <div className="ww-stat-pill-value" style={{ color: learner.analytics.sosTodayCount > 0 ? '#ef4444' : 'inherit' }}>{learner.analytics.sosTodayCount}</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* 2. Message Center */}
+              <div className="ww-clay-panel">
+                 <div className="ww-section-header">
+                   <div className="ww-section-title"><div className="ww-section-icon"><IoChatbubblesOutline /></div> Message Center</div>
+                 </div>
+                 <div className="ww-chat-window">
+                    <div className="ww-chat-messages">
+                      {msgs.length === 0 && <div style={{ margin: 'auto', color: 'var(--on-surface-variant)', fontWeight: 600 }}>No messages yet. Send a hello!</div>}
+                      {msgs.map((m) => (
+                        <div key={m.id} className={`ww-chat-bubble ${m.senderId === user?.id ? 'mine' : 'theirs'}`}>
+                          {m.text}
+                          <span className="ww-chat-time">{new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                        </div>
+                      ))}
+                      <div ref={(el) => (chatEndRef.current[learner.id] = el)} />
+                    </div>
+                    <div className="ww-chat-input-area">
+                      <input 
+                        className="ww-input" 
+                        style={{ margin: 0 }} 
+                        placeholder="Type a message..." 
+                        value={chatInputs[learner.id] || ''} 
+                        onChange={(e) => setChatInputs((prev) => ({ ...prev, [learner.id]: e.target.value }))}
+                        onKeyDown={(e) => { if (e.key === 'Enter') handleSendChat(learner.id); }}
+                      />
+                      <button className="ww-btn ww-btn-primary" style={{ padding: '0 1.5rem' }} onClick={() => handleSendChat(learner.id)} disabled={chatLoading || !(chatInputs[learner.id]||'').trim()}>
+                        <IoSendOutline />
+                      </button>
+                    </div>
+                 </div>
+              </div>
+
+              {/* 3. Focus Mode Center */}
+              <div className="ww-clay-panel">
+                <div className="ww-section-header">
+                  <div className="ww-section-title"><div className="ww-section-icon" style={{ color: '#f59e0b' }}><IoTimerOutline /></div> Focus Mode Control</div>
+                  {focusStatus === 'active' && timeLeft && (
+                    <div style={{ background: '#fef3c7', color: '#b45309', padding: '0.25rem 0.75rem', borderRadius: '1rem', fontSize: '0.85rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                      <IoTimerOutline /> {timeLeft}
+                    </div>
+                  )}
+                </div>
+                
+                <div style={{ marginBottom: '1rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.5rem', color: 'var(--on-surface-variant)' }}>Set Duration (Minutes)</label>
+                  <input
+                    className="ww-input"
+                    type="number"
+                    min="1"
+                    max="480"
+                    placeholder="45"
+                    value={focusDurations[learner.id] || ''}
+                    onChange={(e) => setFocusDurations((prev) => ({ ...prev, [learner.id]: Number(e.target.value) }))}
+                    style={{ margin: 0, width: '150px' }}
+                  />
+                </div>
+
+                <div className="ww-focus-grid">
+                  <button className="ww-btn ww-btn-success" onClick={() => handleFocusUpdate(learner.id, 'active')}><IoPlayOutline /> Start Focus</button>
+                  <button className="ww-btn ww-btn-outline" onClick={() => handleFocusUpdate(learner.id, 'paused')}><IoPauseOutline /> Pause</button>
+                  <button className="ww-btn ww-btn-danger" onClick={() => handleFocusUpdate(learner.id, 'stopped')}><IoStopOutline /> Stop</button>
+                  <button className="ww-btn ww-btn-primary" onClick={() => handleFocusUpdate(learner.id, 'idle')}><IoRefreshOutline /> Reset/End</button>
+                </div>
+              </div>
+
+              {/* 3.b Active Session Logs */}
+              <div className="ww-clay-panel">
+                <div className="ww-section-header">
+                  <div className="ww-section-title"><div className="ww-section-icon" style={{ color: '#0ea5e9' }}><IoTimeOutline /></div> Active Session Logs</div>
+                </div>
+                {(!learner.sessionLogs || learner.sessionLogs.length === 0) ? (
+                  <div style={{ color: 'var(--on-surface-variant)', fontSize: '0.9rem', textAlign: 'center', padding: '1rem' }}>No active sessions recorded yet.</div>
+                ) : (
+                  <div style={{ overflowX: 'auto' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.9rem' }}>
+                      <thead>
+                        <tr style={{ borderBottom: '2px solid rgba(0,0,0,0.05)', color: 'var(--on-surface-variant)' }}>
+                          <th style={{ padding: '0.75rem 0.5rem' }}>In (Start Time)</th>
+                          <th style={{ padding: '0.75rem 0.5rem', textAlign: 'center' }}>Duration</th>
+                          <th style={{ padding: '0.75rem 0.5rem', textAlign: 'right' }}>Out (End Time)</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {[...learner.sessionLogs].sort((a,b) => new Date(b.startedAt) - new Date(a.startedAt)).map(log => (
+                          <tr key={log.id} style={{ borderBottom: '1px solid rgba(0,0,0,0.05)' }}>
+                            <td style={{ padding: '0.75rem 0.5rem', fontWeight: 500 }}>{new Date(log.startedAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</td>
+                            <td style={{ padding: '0.75rem 0.5rem', textAlign: 'center', color: '#0ea5e9', fontWeight: 600 }}>
+                              {log.actualDurationMinutes !== null ? `${log.actualDurationMinutes} min` : <span style={{ color: '#10b981' }}>In Progress (Online)</span>}
+                            </td>
+                            <td style={{ padding: '0.75rem 0.5rem', textAlign: 'right', color: 'var(--on-surface-variant)' }}>
+                              {log.endedAt ? new Date(log.endedAt).toLocaleTimeString([], { timeStyle: 'short' }) : '--:--'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              {/* 4. Task Assigned Center */}
+              <div className="ww-clay-panel">
+                <div className="ww-section-header">
+                  <div className="ww-section-title"><div className="ww-section-icon" style={{ color: '#8b5cf6' }}><IoCheckmarkCircleOutline /></div> Task Assigned Center</div>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }}>
+                  {/* Task Assigner Form */}
+                  <form onSubmit={(e) => handleAssignTask(learner.id, e)} style={{ background: 'var(--surface-container-lowest)', border: '1px solid rgba(0,0,0,0.05)', borderRadius: '16px', padding: '1.25rem' }}>
+                    <h4 style={{ margin: '0 0 1rem 0' }}>Deploy New Task</h4>
+                    <input className="ww-input" type="text" placeholder="Task Title" value={taskForm.title} onChange={(e) => setTaskForm((prev) => ({ ...prev, title: e.target.value }))} required />
+                    <textarea className="ww-textarea" placeholder="Detailed Instructions" value={taskForm.details} onChange={(e) => setTaskForm((prev) => ({ ...prev, details: e.target.value }))} rows={2} />
+                    <input className="ww-input" type="number" min="5" placeholder="Duration (mins)" value={taskForm.durationMinutes} onChange={(e) => setTaskForm((prev) => ({ ...prev, durationMinutes: e.target.value }))} />
+                    <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', fontSize: '0.9rem', color: 'var(--on-surface-variant)' }}>
+                      <input type="checkbox" checked={taskForm.proofRequired} onChange={(e) => setTaskForm((prev) => ({ ...prev, proofRequired: e.target.checked }))} />
+                      <label>Require Evidence Upload</label>
+                    </div>
+                    <button type="submit" className="ww-btn ww-btn-primary" style={{ width: '100%', background: 'linear-gradient(135deg, #8b5cf6, #c0b3ff)' }}>Assign Task</button>
+                  </form>
+                  
+                  {/* Tasks List */}
+                  <div className="ww-tasks-list">
+                    <h4 style={{ margin: '0 0 0.5rem 0' }}>Current Tasks</h4>
+                    {learner.tasks.length === 0 && <span style={{ color: 'var(--on-surface-variant)', fontSize: '0.9rem' }}>No tasks assigned.</span>}
+                    {learner.tasks.map(task => (
+                      <div key={task.id} className="ww-task-item">
+                        <div>
+                          <div className="ww-task-title">{task.title}</div>
+                          <div className="ww-task-subtitle" style={{ color: task.status === 'approved' ? '#10b981' : 'var(--on-surface-variant)' }}>Status: {task.status.toUpperCase()}</div>
+                        </div>
+                        {task.status !== 'approved' && (
+                          <div style={{ display: 'flex', gap: '0.5rem' }}>
+                             <button className="ww-btn ww-btn-success" style={{ padding: '0.5rem 1rem', fontSize: '0.8rem' }} onClick={() => reviewLearnerTask(token, task.id, 'approved').then(() => loadDashboard({silent:true}))}>Approve</button>
+                             <button className="ww-btn ww-btn-outline" style={{ padding: '0.5rem 1rem', fontSize: '0.8rem' }} onClick={() => reviewLearnerTask(token, task.id, 'rejected').then(() => loadDashboard({silent:true}))}>Reject</button>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* 5. Wellwisher Settings */}
+              <div className="ww-clay-panel" style={{ background: 'var(--surface-container-high)', border: 'none' }}>
+                <div className="ww-section-header" style={{ borderBottomColor: 'rgba(0,0,0,0.1)' }}>
+                  <div className="ww-section-title"><div className="ww-section-icon" style={{ background: 'white', color: '#334155' }}><IoSettingsOutline /></div> Wellwisher Settings</div>
+                </div>
+                
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1.5rem', alignItems: 'flex-start' }}>
+                  <form onSubmit={handleSaveWhatsApp}>
+                    <label style={{ fontWeight: 600, display: 'block', marginBottom: '0.5rem' }}>WhatsApp Tab-Close Alerts</label>
+                    <div style={{ display: 'flex', gap: '0.5rem' }}>
+                      <input className="ww-input" type="tel" placeholder="+91XXXXXXXXXX" value={whatsappNumber} onChange={(e) => setWhatsappNumber(e.target.value)} required style={{ margin: 0 }} />
+                      <button type="submit" className="ww-btn ww-btn-success" disabled={whatsappSaving}>{whatsappSaving ? '...' : 'Save'}</button>
+                    </div>
+                    {whatsappMsg && <span style={{ color: '#10b981', fontSize: '0.8rem', marginTop: '0.5rem', display: 'block' }}>{whatsappMsg}</span>}
+                  </form>
+                  
+                  <form onSubmit={handleSaveMasterPin} style={{ borderLeft: '1px solid rgba(0,0,0,0.1)', paddingLeft: '1.5rem' }}>
+                    <label style={{ fontWeight: 600, display: 'block', marginBottom: '0.5rem' }}>Master Focus PIN</label>
+                    <div style={{ display: 'flex', gap: '0.5rem' }}>
+                      <input className="ww-input" type="password" maxLength={6} placeholder="e.g. 4242" value={masterPin} onChange={(e) => setMasterPin(e.target.value.replace(/\D/g, ''))} required style={{ margin: 0 }} />
+                      <button type="submit" className="ww-btn ww-btn-success" disabled={masterPinSaving}>{masterPinSaving ? '...' : 'Save'}</button>
+                    </div>
+                    {masterPinMsg && <span style={{ color: '#10b981', fontSize: '0.8rem', marginTop: '0.5rem', display: 'block' }}>{masterPinMsg}</span>}
+                  </form>
+
+                  <div style={{ borderLeft: '1px solid rgba(0,0,0,0.1)', paddingLeft: '1.5rem' }}>
+                    <label style={{ fontWeight: 600, display: 'block', marginBottom: '0.5rem', color: '#ef4444' }}>Danger Zone</label>
+                    <p style={{ fontSize: '0.85rem', color: 'var(--on-surface-variant)', marginBottom: '1rem' }}>Disconnect from this learner.</p>
+                    <button className="ww-btn ww-btn-danger" onClick={() => handleUnlinkLearner(learner.id)}><IoTrashOutline /> Remove</button>
+                  </div>
+                </div>
+              </div>
+
+            </motion.div>
+          );
+        })}
+      </div>
+
+      {/* Floating Toasts */}
+      <div style={{ position: 'fixed', bottom: 20, right: 20, display: 'flex', flexDirection: 'column', gap: 10, zIndex: 9999 }}>
+        <AnimatePresence>
+          {toasts.map((toast) => (
+            <motion.div key={toast.id} initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 50 }} className="ww-toast">
+              {toast.message}
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
     </div>
   );

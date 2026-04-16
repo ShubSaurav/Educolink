@@ -15,7 +15,7 @@ async function ensureDbFile() {
     await fs.access(dbFilePath);
   } catch {
     await fs.mkdir(path.dirname(dbFilePath), { recursive: true });
-    await fs.writeFile(dbFilePath, JSON.stringify({ users: [], tasks: [], sosRequests: [], taskSubmissions: [], messages: [] }, null, 2), 'utf-8');
+    await fs.writeFile(dbFilePath, JSON.stringify({ users: [], tasks: [], sosRequests: [], taskSubmissions: [], messages: [], sessionLogs: [] }, null, 2), 'utf-8');
   }
 }
 
@@ -25,6 +25,7 @@ function ensureCollections(db) {
   if (!Array.isArray(db.sosRequests)) db.sosRequests = [];
   if (!Array.isArray(db.taskSubmissions)) db.taskSubmissions = [];
   if (!Array.isArray(db.messages)) db.messages = [];
+  if (!Array.isArray(db.sessionLogs)) db.sessionLogs = [];
 }
 
 export async function loadDb() {
@@ -220,4 +221,26 @@ export async function clearConversationMessages(userAId, userBId) {
 
   await saveDb();
   return { removedCount };
+}
+
+export async function listSessionLogs() {
+  const db = await loadDb();
+  return [...db.sessionLogs];
+}
+
+export async function findSessionLogById(id) {
+  const db = await loadDb();
+  return db.sessionLogs.find((l) => l.id === id) || null;
+}
+
+export async function upsertSessionLog(log) {
+  const db = await loadDb();
+  const idx = db.sessionLogs.findIndex((l) => l.id === log.id);
+  if (idx >= 0) {
+    db.sessionLogs[idx] = log;
+  } else {
+    db.sessionLogs.push(log);
+  }
+  await saveDb();
+  return log;
 }

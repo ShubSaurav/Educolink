@@ -352,6 +352,88 @@
         "focusMode": false
       },
       "updatedAt": "2026-04-03T20:29:54.756Z"
+    },
+    {
+      "id": "usr_0fa270a0-a0d4-40d7-92db-4da3047e11bb",
+      "name": "SHUBHAM SAURAV",
+      "email": "shubhamsaurav2265@gmail.com",
+      "role": "learner",
+      "learnerCode": "KJRUHCS6",
+      "linkedWellwisherId": "usr_0ff006ee-a14c-47e6-a588-efd3b5c2e670",
+      "passwordHash": "$2a$10$T0M.n2mkwtkiPQJSUpQqOe7BJfMKjGx2FWPZSX2Bp3F45tf3d6u8S",
+      "authProvider": "local",
+      "createdAt": "2026-04-16T04:03:13.225Z",
+      "preferences": {
+        "theme": "light",
+        "focusMode": false,
+        "managedFocus": {
+          "status": "stopped",
+          "durationMinutes": 1,
+          "pin": "0000",
+          "startedAt": "2026-04-16T19:48:45.332Z",
+          "updatedAt": "2026-04-16T19:49:01.579Z",
+          "updatedBy": "usr_0ff006ee-a14c-47e6-a588-efd3b5c2e670",
+          "message": "Focus mode marked as stopped"
+        },
+        "learnerAnalytics": {
+          "totalFocusMinutes": 0,
+          "completedTaskCount": 0,
+          "sosTodayCount": 0,
+          "lastActiveAt": "2026-04-16T20:33:23.000Z"
+        }
+      },
+      "updatedAt": "2026-04-16T20:33:23.023Z",
+      "subscription": {
+        "tier": "premium",
+        "status": "active",
+        "planKey": "premium-monthly",
+        "planLabel": "Premium Monthly",
+        "interval": "month",
+        "currency": "INR",
+        "amount": 50,
+        "provider": "razorpay",
+        "currentPeriodEnd": "2026-05-16T18:28:20.674Z",
+        "purchasedAt": "2026-04-16T18:28:20.674Z",
+        "razorpayOrderId": "order_SeGGWLiZUuQPT0",
+        "razorpayPaymentId": "pay_SeGN619zFkojnf",
+        "lastOrderId": "order_SeGGWLiZUuQPT0",
+        "lastVerifiedAt": "2026-04-16T18:28:20.675Z",
+        "lastSyncedAt": "2026-04-16T18:28:20.675Z"
+      }
+    },
+    {
+      "id": "usr_0ff006ee-a14c-47e6-a588-efd3b5c2e670",
+      "name": "saurav",
+      "email": "shubsaurav1711@gmail.com",
+      "role": "wellwisher",
+      "linkedLearnerIds": [
+        "usr_0fa270a0-a0d4-40d7-92db-4da3047e11bb"
+      ],
+      "passwordHash": "$2a$10$4QqxvudIoPakmpPi9a8AW.WvDXpkU.eSbauJgZ1g8hb/.AGoX9zDW",
+      "authProvider": "local",
+      "createdAt": "2026-04-16T04:03:54.588Z",
+      "preferences": {
+        "theme": "light",
+        "focusMode": false,
+        "masterFocusPin": "0000"
+      },
+      "updatedAt": "2026-04-16T19:19:19.943Z"
+    },
+    {
+      "id": "usr_7ba2ba8a-fa55-4ada-b963-7e0687d17d42",
+      "name": "Temp Learner",
+      "email": "temp_learner_live@example.com",
+      "role": "learner",
+      "learnerCode": "RRFEWU8P",
+      "linkedLearnerIds": [],
+      "linkedWellwisherId": null,
+      "authProvider": "google",
+      "createdAt": "2026-04-16T04:43:42.281Z",
+      "preferences": {
+        "theme": "light",
+        "focusMode": false
+      },
+      "updatedAt": "2026-04-16T04:43:42.281Z"
     }
   ],
   "tasks": [
@@ -587,6 +669,47 @@
       "receiverId": "usr_ec93f4e2-cd4f-47f3-b660-19f0f899def1",
       "text": "hiii comp the science project on time",
       "createdAt": "2026-04-03T21:02:40.291Z"
+    },
+    {
+      "id": "msg_72f090ac-5c6e-4785-8e48-c7109b2d6874",
+      "senderId": "usr_0ff006ee-a14c-47e6-a588-efd3b5c2e670",
+      "receiverId": "usr_0fa270a0-a0d4-40d7-92db-4da3047e11bb",
+      "text": "hiii",
+      "createdAt": "2026-04-16T18:59:03.877Z"
+    }
+  ],
+  "sessionLogs": [
+    {
+      "id": "slog_3465ad64-8c46-4c4a-9901-f475a6c6daa7",
+      "learnerId": "usr_0fa270a0-a0d4-40d7-92db-4da3047e11bb",
+      "wellwisherId": "usr_0ff006ee-a14c-47e6-a588-efd3b5c2e670",
+      "startedAt": "2026-04-16T20:11:46.174Z",
+      "endedAt": "2026-04-16T20:12:35.176Z",
+      "actualDurationMinutes": 1
+    },
+    {
+      "id": "slog_16867d87-687a-45c1-9a54-2f7b90ac0308",
+      "learnerId": "usr_0fa270a0-a0d4-40d7-92db-4da3047e11bb",
+      "wellwisherId": "usr_0ff006ee-a14c-47e6-a588-efd3b5c2e670",
+      "startedAt": "2026-04-16T20:15:44.552Z",
+      "endedAt": "2026-04-16T20:16:03.342Z",
+      "actualDurationMinutes": 0
+    },
+    {
+      "id": "slog_3b0ac514-6d0a-4148-9498-30f2a2fccc46",
+      "learnerId": "usr_0fa270a0-a0d4-40d7-92db-4da3047e11bb",
+      "wellwisherId": "usr_0ff006ee-a14c-47e6-a588-efd3b5c2e670",
+      "startedAt": "2026-04-16T20:16:16.012Z",
+      "endedAt": "2026-04-16T20:16:34.952Z",
+      "actualDurationMinutes": 0
+    },
+    {
+      "id": "slog_1dc41e45-433c-45dd-9f70-e0b9eedb3960",
+      "learnerId": "usr_0fa270a0-a0d4-40d7-92db-4da3047e11bb",
+      "wellwisherId": "usr_0ff006ee-a14c-47e6-a588-efd3b5c2e670",
+      "startedAt": "2026-04-16T20:33:23.048Z",
+      "endedAt": "2026-04-16T20:36:07.649Z",
+      "actualDurationMinutes": 3
     }
   ]
 }
