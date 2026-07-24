@@ -16,6 +16,8 @@
       "id": "usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7",
       "name": "shubham saurav",
       "email": "shubsaurav1710@gmail.com",
+      "role": "learner",
+      "linkedWellwisherId": "usr_fabeb17f-f1cf-4a0d-b5ff-d45050410830",
       "authProvider": "google",
       "createdAt": "2026-03-28T11:49:50.881Z",
       "preferences": {
@@ -34,25 +36,28 @@
           "totalFocusMinutes": 0,
           "completedTaskCount": 0,
           "sosTodayCount": 0,
-          "lastActiveAt": "2026-04-04T05:08:24.553Z"
+          "lastActiveAt": "2026-07-24T04:44:05.522Z"
         }
       },
-      "updatedAt": "2026-04-04T05:08:24.556Z",
-      "learnerCode": "WKGF2D29",
-      "linkedLearnerIds": []
+      "updatedAt": "2026-07-24T04:48:31.914Z",
+      "learnerCode": "WKGF2D29"
     },
     {
       "id": "usr_fabeb17f-f1cf-4a0d-b5ff-d45050410830",
       "name": "shubham saurav",
       "email": "shubhamsaurav2264@gmail.com",
+      "role": "wellwisher",
       "passwordHash": "$2a$10$4g/KDRt37QR3y6jZSoksgec45zEU2V5WizZ3fM7ZzfubigBhdcBJO",
-      "authProvider": "local",
+      "authProvider": "google",
       "createdAt": "2026-04-03T07:27:21.287Z",
       "preferences": {
         "theme": "light",
         "focusMode": false
       },
-      "updatedAt": "2026-04-03T07:27:21.287Z"
+      "updatedAt": "2026-07-24T04:48:31.914Z",
+      "linkedLearnerIds": [
+        "usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7"
+      ]
     },
     {
       "id": "usr_5542ff8b-ca0f-4c95-91ec-3b8d4f204315",
@@ -368,10 +373,10 @@
         "focusMode": false,
         "managedFocus": {
           "status": "stopped",
-          "durationMinutes": 1,
+          "durationMinutes": 45,
           "pin": "0000",
-          "startedAt": "2026-04-16T19:48:45.332Z",
-          "updatedAt": "2026-04-16T19:49:01.579Z",
+          "startedAt": "2026-04-17T07:35:29.368Z",
+          "updatedAt": "2026-04-17T07:38:55.416Z",
           "updatedBy": "usr_0ff006ee-a14c-47e6-a588-efd3b5c2e670",
           "message": "Focus mode marked as stopped"
         },
@@ -379,10 +384,10 @@
           "totalFocusMinutes": 0,
           "completedTaskCount": 0,
           "sosTodayCount": 0,
-          "lastActiveAt": "2026-04-16T20:33:23.000Z"
+          "lastActiveAt": "2026-04-21T08:10:10.753Z"
         }
       },
-      "updatedAt": "2026-04-16T20:33:23.023Z",
+      "updatedAt": "2026-04-21T08:10:10.771Z",
       "subscription": {
         "tier": "premium",
         "status": "active",
@@ -394,11 +399,11 @@
         "provider": "razorpay",
         "currentPeriodEnd": "2026-05-16T18:28:20.674Z",
         "purchasedAt": "2026-04-16T18:28:20.674Z",
-        "razorpayOrderId": "order_SeGGWLiZUuQPT0",
+        "razorpayOrderId": "order_SeTV3u5w90sTvj",
         "razorpayPaymentId": "pay_SeGN619zFkojnf",
-        "lastOrderId": "order_SeGGWLiZUuQPT0",
+        "lastOrderId": "order_SeTV3u5w90sTvj",
         "lastVerifiedAt": "2026-04-16T18:28:20.675Z",
-        "lastSyncedAt": "2026-04-16T18:28:20.675Z"
+        "lastSyncedAt": "2026-04-17T07:18:38.573Z"
       }
     },
     {
@@ -417,7 +422,7 @@
         "focusMode": false,
         "masterFocusPin": "0000"
       },
-      "updatedAt": "2026-04-16T19:19:19.943Z"
+      "updatedAt": "2026-04-17T06:37:08.865Z"
     },
     {
       "id": "usr_7ba2ba8a-fa55-4ada-b963-7e0687d17d42",
@@ -434,6 +439,54 @@
         "focusMode": false
       },
       "updatedAt": "2026-04-16T04:43:42.281Z"
+    },
+    {
+      "id": "usr_6770ce17-b3ce-4007-a295-4380549c9d69",
+      "name": "raj",
+      "email": "raj123@gmail.com",
+      "role": "learner",
+      "learnerCode": "B54DR88S",
+      "linkedWellwisherId": null,
+      "passwordHash": "$2a$10$mB39ms563BAC13XeEpAq5Odt0dP.x9JhrDmJvLyiaqNc2aYyXYGTq",
+      "authProvider": "local",
+      "createdAt": "2026-04-16T21:16:40.708Z",
+      "preferences": {
+        "theme": "light",
+        "focusMode": false,
+        "managedFocus": {
+          "status": "idle",
+          "durationMinutes": 45,
+          "pin": null,
+          "startedAt": null,
+          "updatedAt": null,
+          "updatedBy": null,
+          "message": ""
+        },
+        "learnerAnalytics": {
+          "totalFocusMinutes": 0,
+          "completedTaskCount": 0,
+          "sosTodayCount": 0,
+          "lastActiveAt": "2026-04-16T21:16:40.799Z"
+        }
+      },
+      "updatedAt": "2026-04-16T21:16:47.428Z",
+      "subscription": {
+        "tier": "free",
+        "status": "free",
+        "planKey": null,
+        "planLabel": null,
+        "interval": null,
+        "currency": null,
+        "amount": null,
+        "provider": "razorpay",
+        "currentPeriodEnd": null,
+        "purchasedAt": null,
+        "razorpayOrderId": "order_SeJFIwpqvk1i8u",
+        "razorpayPaymentId": null,
+        "lastOrderId": "order_SeJFIwpqvk1i8u",
+        "lastVerifiedAt": null,
+        "lastSyncedAt": "2026-04-16T21:16:47.428Z"
+      }
     }
   ],
   "tasks": [
@@ -710,6 +763,134 @@
       "startedAt": "2026-04-16T20:33:23.048Z",
       "endedAt": "2026-04-16T20:36:07.649Z",
       "actualDurationMinutes": 3
+    },
+    {
+      "id": "slog_63f9f332-9089-423c-9242-56d2d57d7143",
+      "learnerId": "usr_6770ce17-b3ce-4007-a295-4380549c9d69",
+      "wellwisherId": null,
+      "startedAt": "2026-04-16T21:16:40.820Z",
+      "endedAt": null,
+      "actualDurationMinutes": null
+    },
+    {
+      "id": "slog_a9b9fd5f-4d2f-40b1-bea8-7cb3573cbd52",
+      "learnerId": "usr_0fa270a0-a0d4-40d7-92db-4da3047e11bb",
+      "wellwisherId": "usr_0ff006ee-a14c-47e6-a588-efd3b5c2e670",
+      "startedAt": "2026-04-17T05:35:02.499Z",
+      "endedAt": "2026-04-17T06:22:00.583Z",
+      "actualDurationMinutes": 47
+    },
+    {
+      "id": "slog_febd159f-7630-4047-9b1a-7f840d9422d5",
+      "learnerId": "usr_0fa270a0-a0d4-40d7-92db-4da3047e11bb",
+      "wellwisherId": "usr_0ff006ee-a14c-47e6-a588-efd3b5c2e670",
+      "startedAt": "2026-04-17T06:22:17.792Z",
+      "endedAt": "2026-04-17T06:46:45.992Z",
+      "actualDurationMinutes": 24
+    },
+    {
+      "id": "slog_d63e2004-9401-4689-90c5-852b7686897f",
+      "learnerId": "usr_0fa270a0-a0d4-40d7-92db-4da3047e11bb",
+      "wellwisherId": "usr_0ff006ee-a14c-47e6-a588-efd3b5c2e670",
+      "startedAt": "2026-04-17T06:47:22.281Z",
+      "endedAt": "2026-04-17T07:11:22.240Z",
+      "actualDurationMinutes": 24
+    },
+    {
+      "id": "slog_893aef1a-cebb-4156-8434-34c9302bbe15",
+      "learnerId": "usr_0fa270a0-a0d4-40d7-92db-4da3047e11bb",
+      "wellwisherId": "usr_0ff006ee-a14c-47e6-a588-efd3b5c2e670",
+      "startedAt": "2026-04-17T07:17:56.438Z",
+      "endedAt": "2026-04-17T07:18:34.614Z",
+      "actualDurationMinutes": 1
+    },
+    {
+      "id": "slog_6aac6827-03d5-44f8-a2ad-669b7f1fe782",
+      "learnerId": "usr_0fa270a0-a0d4-40d7-92db-4da3047e11bb",
+      "wellwisherId": "usr_0ff006ee-a14c-47e6-a588-efd3b5c2e670",
+      "startedAt": "2026-04-17T07:18:47.992Z",
+      "endedAt": "2026-04-17T07:39:22.321Z",
+      "actualDurationMinutes": 21
+    },
+    {
+      "id": "slog_7b8d0fe5-21f8-4f06-b183-6e9d037a9fcb",
+      "learnerId": "usr_0fa270a0-a0d4-40d7-92db-4da3047e11bb",
+      "wellwisherId": "usr_0ff006ee-a14c-47e6-a588-efd3b5c2e670",
+      "startedAt": "2026-04-17T07:50:04.662Z",
+      "endedAt": "2026-04-17T07:59:28.359Z",
+      "actualDurationMinutes": 9
+    },
+    {
+      "id": "slog_5be1be22-4cc9-4c73-9106-512893d5caca",
+      "learnerId": "usr_0fa270a0-a0d4-40d7-92db-4da3047e11bb",
+      "wellwisherId": "usr_0ff006ee-a14c-47e6-a588-efd3b5c2e670",
+      "startedAt": "2026-04-17T08:45:28.141Z",
+      "endedAt": "2026-04-17T08:45:53.682Z",
+      "actualDurationMinutes": 0
+    },
+    {
+      "id": "slog_b613aa7e-3fab-4538-aa88-86b6f6e3cab0",
+      "learnerId": "usr_0fa270a0-a0d4-40d7-92db-4da3047e11bb",
+      "wellwisherId": "usr_0ff006ee-a14c-47e6-a588-efd3b5c2e670",
+      "startedAt": "2026-04-17T09:12:55.790Z",
+      "endedAt": "2026-04-17T09:13:51.564Z",
+      "actualDurationMinutes": 1
+    },
+    {
+      "id": "slog_283d47ea-9eed-488e-935a-8762da2f869c",
+      "learnerId": "usr_0fa270a0-a0d4-40d7-92db-4da3047e11bb",
+      "wellwisherId": "usr_0ff006ee-a14c-47e6-a588-efd3b5c2e670",
+      "startedAt": "2026-04-17T09:15:30.844Z",
+      "endedAt": "2026-04-17T09:15:40.601Z",
+      "actualDurationMinutes": 0
+    },
+    {
+      "id": "slog_4b803f43-0abe-4c98-ae84-d50e19e2968d",
+      "learnerId": "usr_0fa270a0-a0d4-40d7-92db-4da3047e11bb",
+      "wellwisherId": "usr_0ff006ee-a14c-47e6-a588-efd3b5c2e670",
+      "startedAt": "2026-04-17T09:15:42.144Z",
+      "endedAt": "2026-04-17T09:15:58.192Z",
+      "actualDurationMinutes": 0
+    },
+    {
+      "id": "slog_e1ed3f44-b2a4-4eb5-98aa-9e3d5025f3e9",
+      "learnerId": "usr_0fa270a0-a0d4-40d7-92db-4da3047e11bb",
+      "wellwisherId": "usr_0ff006ee-a14c-47e6-a588-efd3b5c2e670",
+      "startedAt": "2026-04-17T09:16:32.251Z",
+      "endedAt": "2026-04-17T09:26:34.860Z",
+      "actualDurationMinutes": 10
+    },
+    {
+      "id": "slog_f369fb41-f8a1-4f6d-ad34-47ad28587d8f",
+      "learnerId": "usr_0fa270a0-a0d4-40d7-92db-4da3047e11bb",
+      "wellwisherId": "usr_0ff006ee-a14c-47e6-a588-efd3b5c2e670",
+      "startedAt": "2026-04-21T08:10:10.855Z",
+      "endedAt": "2026-04-21T08:10:16.931Z",
+      "actualDurationMinutes": 0
+    },
+    {
+      "id": "slog_1ec4fdf0-af13-46e8-994f-b80fcb7c76b4",
+      "learnerId": "usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7",
+      "wellwisherId": null,
+      "startedAt": "2026-07-24T04:41:54.899Z",
+      "endedAt": null,
+      "actualDurationMinutes": null
+    },
+    {
+      "id": "slog_f1f2fec2-06d5-400b-8f62-270ac5e69cd0",
+      "learnerId": "usr_fabeb17f-f1cf-4a0d-b5ff-d45050410830",
+      "wellwisherId": null,
+      "startedAt": "2026-07-24T04:42:57.107Z",
+      "endedAt": null,
+      "actualDurationMinutes": null
+    },
+    {
+      "id": "slog_d2202f12-ea4d-47f0-9bfc-9d12716f7905",
+      "learnerId": "usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7",
+      "wellwisherId": null,
+      "startedAt": "2026-07-24T04:47:34.287Z",
+      "endedAt": null,
+      "actualDurationMinutes": null
     }
   ]
 }

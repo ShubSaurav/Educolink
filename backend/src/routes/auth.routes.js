@@ -133,6 +133,20 @@ router.post('/login', async (req, res) => {
     return res.status(401).json({ message: 'Invalid credentials' });
   }
 
+  // Set the role in the database if it is currently missing
+  if (!user.role && role) {
+    const targetRole = String(role).trim().toLowerCase();
+    if (['learner', 'wellwisher'].includes(targetRole)) {
+      user.role = targetRole;
+      if (targetRole === 'wellwisher') {
+        user.linkedLearnerIds = user.linkedLearnerIds || [];
+      } else if (targetRole === 'learner') {
+        user.linkedWellwisherId = user.linkedWellwisherId || null;
+      }
+      await upsertUser(user);
+    }
+  }
+
   if (role && (user.role || 'learner') !== String(role).trim().toLowerCase()) {
     return res.status(403).json({ message: 'This account does not match the selected dashboard' });
   }
@@ -204,11 +218,18 @@ router.post('/google', async (req, res) => {
       },
     };
   } else {
+    const updatedRole = user.role || normalizedRole;
     user = {
       ...user,
       name,
       authProvider: 'google',
+      role: updatedRole,
     };
+    if (updatedRole === 'wellwisher' && (!user.linkedLearnerIds || !Array.isArray(user.linkedLearnerIds))) {
+      user.linkedLearnerIds = [];
+    } else if (updatedRole === 'learner' && user.linkedWellwisherId === undefined) {
+      user.linkedWellwisherId = null;
+    }
   }
 
   if ((user.role || normalizedRole) !== normalizedRole) {
