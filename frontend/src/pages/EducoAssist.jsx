@@ -5,7 +5,8 @@ import {
   IoChatbubblesOutline, IoCalendarOutline, IoDocumentOutline,
   IoMicOutline, IoChevronForward, IoSparkles, IoBookOutline,
   IoSchoolOutline, IoLanguageOutline, IoSendOutline, IoDownloadOutline, IoChevronDown,
-  IoVideocamOutline, IoPeopleOutline, IoDocumentTextOutline
+  IoVideocamOutline, IoPeopleOutline, IoDocumentTextOutline,
+  IoChatbubbleEllipsesOutline, IoMapOutline, IoAnalyticsOutline
 } from 'react-icons/io5';
 import { FloatingParticles, GradientMesh, IllustrationMind } from '../components/SVGBackgrounds/SVGBackgrounds';
 import { askEducoAssist, analyzeSyllabus } from '../services/api';
@@ -535,20 +536,17 @@ export default function EducoAssist() {
 
       <motion.div className="feature-grid" variants={container} initial="hidden" animate="show">
         <motion.div
-          className={`feature-card holo-card feature-card-popout ${activeFeature === 0 ? 'is-active' : ''}`}
+          className={`feature-card holo-card feature-card-popout card-educobot ${activeFeature === 0 ? 'is-active' : ''}`}
           variants={item}
           role="button"
           tabIndex={0}
           onClick={() => setActiveFeature(activeFeature === 0 ? null : 0)}
-          whileHover={{ y: -8, scale: 1.01 }}
+          whileHover={{ y: -8, scale: 1.015 }}
           whileTap={{ scale: 0.985 }}
         >
-          <div className="module-card-illustration" style={{ opacity: 0.08, transform: 'rotate(-5deg)' }}>
-            {illustrations[0]}
-          </div>
           <div className="feature-card-header">
-            <div className="feature-card-icon" style={{ background: 'var(--accent-ai)', color: '#574db3' }}>
-              <IoChatbubblesOutline />
+            <div className="feature-card-icon card-icon-educobot">
+              <IoChatbubbleEllipsesOutline />
             </div>
             <div>
               <div className="feature-card-title">AI Chatbot (EducoBot)</div>
@@ -556,46 +554,32 @@ export default function EducoAssist() {
             </div>
           </div>
           <div className="feature-card-body">
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(87,77,179,0.1)', color: '#574db3' }}>
-                <IoSparkles />
-              </div>
-              Structured answers with examples
-            </div>
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(87,77,179,0.1)', color: '#574db3' }}>
-                <IoBookOutline />
-              </div>
-              Academic doubt solving
-            </div>
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(87,77,179,0.1)', color: '#574db3' }}>
-                <IoSchoolOutline />
-              </div>
-              Subject-wise expertise
+            <p className="feature-card-description">Instant conceptual answers, structured step-by-step doubt solving, and custom academic examples.</p>
+            <div className="feature-card-tags">
+              <span className="feature-mini-tag">Doubt Solver</span>
+              <span className="feature-mini-tag">Subject Expert</span>
             </div>
           </div>
           <div className="feature-card-action">
-            <button className="btn-primary" onClick={() => openMode('chat')}>Open EducoBot</button>
+            <button className="btn-primary" onClick={() => openMode('chat')}>
+              Open EducoBot <IoChevronForward style={{ marginLeft: '4px', fontSize: '0.85rem' }} />
+            </button>
             {activeFeature === 0 && <span className="feature-popout-tag">Pop-out view enabled</span>}
           </div>
         </motion.div>
 
         <motion.div
-          className={`feature-card holo-card feature-card-popout ${activeFeature === 1 ? 'is-active' : ''}`}
+          className={`feature-card holo-card feature-card-popout card-planner ${activeFeature === 1 ? 'is-active' : ''}`}
           variants={item}
           role="button"
           tabIndex={0}
           onClick={() => setActiveFeature(activeFeature === 1 ? null : 1)}
-          whileHover={{ y: -8, scale: 1.01 }}
+          whileHover={{ y: -8, scale: 1.015 }}
           whileTap={{ scale: 0.985 }}
         >
-          <div className="module-card-illustration" style={{ opacity: 0.08, transform: 'rotate(8deg)' }}>
-            {illustrations[1]}
-          </div>
           <div className="feature-card-header">
-            <div className="feature-card-icon" style={{ background: 'var(--accent-notes)', color: '#00685a' }}>
-              <IoCalendarOutline />
+            <div className="feature-card-icon card-icon-planner">
+              <IoMapOutline />
             </div>
             <div>
               <div className="feature-card-title">AI Study Planner</div>
@@ -603,92 +587,64 @@ export default function EducoAssist() {
             </div>
           </div>
           <div className="feature-card-body">
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(0,104,90,0.1)', color: '#00685a' }}>
-                <IoCalendarOutline />
-              </div>
-              Generates study schedules
-            </div>
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(0,104,90,0.1)', color: '#00685a' }}>
-                <IoBookOutline />
-              </div>
-              Suggests prerequisites & resources
-            </div>
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(0,104,90,0.1)', color: '#00685a' }}>
-                <IoSparkles />
-              </div>
-              Step-by-step learning roadmap
+            <p className="feature-card-description">Generates complete day-wise study schedules, textbook learning guidelines, and revision targets.</p>
+            <div className="feature-card-tags">
+              <span className="feature-mini-tag">Study Roadmaps</span>
+              <span className="feature-mini-tag">Time Schedules</span>
             </div>
           </div>
           <div className="feature-card-action">
-            <button className="btn-secondary" onClick={() => openMode('plan')}>Generate Plan</button>
+            <button className="btn-secondary" onClick={() => openMode('plan')}>
+              Generate Plan <IoChevronForward style={{ marginLeft: '4px', fontSize: '0.85rem' }} />
+            </button>
             {activeFeature === 1 && <span className="feature-popout-tag">Pop-out view enabled</span>}
           </div>
         </motion.div>
 
         <motion.div
-          className={`feature-card holo-card feature-card-popout ${activeFeature === 2 ? 'is-active' : ''}`}
+          className={`feature-card holo-card feature-card-popout card-syllabus ${activeFeature === 2 ? 'is-active' : ''}`}
           variants={item}
           role="button"
           tabIndex={0}
           onClick={() => setActiveFeature(activeFeature === 2 ? null : 2)}
-          whileHover={{ y: -8, scale: 1.01 }}
+          whileHover={{ y: -8, scale: 1.015 }}
           whileTap={{ scale: 0.985 }}
         >
-          <div className="module-card-illustration" style={{ opacity: 0.08, transform: 'rotate(-5deg)' }}>
-            {illustrations[2]}
-          </div>
           <div className="feature-card-header">
-            <div className="feature-card-icon" style={{ background: 'var(--accent-visual)', color: '#e65100' }}>
-              <IoDocumentOutline />
+            <div className="feature-card-icon card-icon-syllabus">
+              <IoAnalyticsOutline />
             </div>
             <div>
               <div className="feature-card-title">Syllabus Analyzer</div>
-              <div className="feature-card-subtitle">Upload & analyze your syllabus</div>
+              <div className="feature-card-subtitle">Upload & analyze syllabus</div>
             </div>
           </div>
           <div className="feature-card-body">
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(230,81,0,0.1)', color: '#e65100' }}>
-                <IoDocumentOutline />
-              </div>
-              Upload syllabus PDF
-            </div>
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(230,81,0,0.1)', color: '#e65100' }}>
-                <IoSparkles />
-              </div>
-              AI-generated study roadmap
-            </div>
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(230,81,0,0.1)', color: '#e65100' }}>
-                <IoCalendarOutline />
-              </div>
-              Priority-based suggestions
+            <p className="feature-card-description">Extract chapters from syllabus PDFs to prioritize high-yield topics and map out daily study flows.</p>
+            <div className="feature-card-tags">
+              <span className="feature-mini-tag">PDF Scanner</span>
+              <span className="feature-mini-tag">Topic Prioritizer</span>
             </div>
           </div>
           <div className="feature-card-action">
-            <button className="btn-secondary" onClick={() => openMode('syllabus')}>Upload Syllabus</button>
+            <button className="btn-secondary" onClick={() => openMode('syllabus')}>
+              Upload Syllabus <IoChevronForward style={{ marginLeft: '4px', fontSize: '0.85rem' }} />
+            </button>
             {activeFeature === 2 && <span className="feature-popout-tag">Pop-out view enabled</span>}
           </div>
         </motion.div>
 
         <motion.div
-          className={`feature-card holo-card feature-card-popout ${activeFeature === 3 ? 'is-active' : ''}`}
+          className={`feature-card holo-card feature-card-popout card-voice ${activeFeature === 3 ? 'is-active' : ''}`}
           variants={item}
           role="button"
           tabIndex={0}
           onClick={() => setActiveFeature(activeFeature === 3 ? null : 3)}
-          whileHover={{ y: -8, scale: 1.01 }}
+          whileHover={{ y: -8, scale: 1.015 }}
           whileTap={{ scale: 0.985 }}
         >
-          <div className="module-card-illustration" style={{ opacity: 0.08, transform: 'rotate(8deg)' }}>
-            {illustrations[3]}
-          </div>
           <div className="feature-card-header">
-            <div className="feature-card-icon" style={{ background: 'var(--accent-focus)', color: '#6a1b9a' }}>
+            <div className="feature-card-icon card-icon-voice">
               <IoMicOutline />
             </div>
             <div>
@@ -697,75 +653,48 @@ export default function EducoAssist() {
             </div>
           </div>
           <div className="feature-card-body">
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(106,27,154,0.1)', color: '#6a1b9a' }}>
-                <IoMicOutline />
-              </div>
-              Voice-based doubt solving
-            </div>
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(106,27,154,0.1)', color: '#6a1b9a' }}>
-                <IoLanguageOutline />
-              </div>
-              English, Hindi & Hinglish
-            </div>
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(106,27,154,0.1)', color: '#6a1b9a' }}>
-                <IoChatbubblesOutline />
-              </div>
-              Interactive conversation
+            <p className="feature-card-description">Perform verbal revision mock tests, clear doubts through audio, and learn in English or Hindi.</p>
+            <div className="feature-card-tags">
+              <span className="feature-mini-tag">Voice Doubt Solving</span>
+              <span className="feature-mini-tag">Bilingual AI</span>
             </div>
           </div>
           <div className="feature-card-action">
-            <button className="btn-primary" onClick={startVoiceChat}>Start Voice Chat</button>
+            <button className="btn-primary" onClick={startVoiceChat}>
+              Start Voice Chat <IoChevronForward style={{ marginLeft: '4px', fontSize: '0.85rem' }} />
+            </button>
             {activeFeature === 3 && <span className="feature-popout-tag">Pop-out view enabled</span>}
           </div>
         </motion.div>
 
         <motion.div
-          className={`feature-card holo-card feature-card-popout ${activeFeature === 4 ? 'is-active' : ''}`}
+          className={`feature-card holo-card feature-card-popout card-avatar ${activeFeature === 4 ? 'is-active' : ''}`}
           variants={item}
           role="button"
           tabIndex={0}
           onClick={() => setActiveFeature(activeFeature === 4 ? null : 4)}
-          whileHover={{ y: -8, scale: 1.01 }}
+          whileHover={{ y: -8, scale: 1.015 }}
           whileTap={{ scale: 0.985 }}
         >
-          <div className="module-card-illustration" style={{ opacity: 0.08, transform: 'rotate(-5deg)' }}>
-            <IoVideocamOutline style={{ fontSize: '100px' }} />
-          </div>
           <div className="feature-card-header">
-            <div className="feature-card-icon" style={{ background: 'var(--accent-notes)', color: '#00685a' }}>
+            <div className="feature-card-icon card-icon-avatar">
               <IoVideocamOutline />
             </div>
             <div>
               <div className="feature-card-title">Avatar Chat (FaceTime AI)</div>
-              <div className="feature-card-subtitle">Connect with a live visual AI Tutor</div>
+              <div className="feature-card-subtitle">Live Visual AI Tutoring Lounge</div>
             </div>
           </div>
           <div className="feature-card-body">
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(0,104,90,0.1)', color: '#00685a' }}>
-                <IoVideocamOutline />
-              </div>
-              Real-time video call feeling
-            </div>
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(0,104,90,0.1)', color: '#00685a' }}>
-                <IoDocumentTextOutline />
-              </div>
-              Interactive drawing whiteboard
-            </div>
-            <div className="feature-item">
-              <div className="feature-item-icon" style={{ background: 'rgba(0,104,90,0.1)', color: '#00685a' }}>
-                <IoPeopleOutline />
-              </div>
-              Personalized AI Teacher
+            <p className="feature-card-description">Interactive video tutoring with a talking, gesture-driven avatar and a real-time responsive digital whiteboard.</p>
+            <div className="feature-card-tags">
+              <span className="feature-mini-tag">Live Whiteboard</span>
+              <span className="feature-mini-tag">Visual Avatar</span>
             </div>
           </div>
           <div className="feature-card-action">
             <Link to="/educoassist/avatar" className="btn-primary" style={{ display: 'inline-block', textAlign: 'center', width: '100%', textDecoration: 'none' }}>
-              Launch Call Lounge
+              Launch Call Lounge <IoChevronForward style={{ marginLeft: '4px', fontSize: '0.85rem' }} />
             </Link>
             {activeFeature === 4 && <span className="feature-popout-tag">Pop-out view enabled</span>}
           </div>
