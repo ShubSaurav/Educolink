@@ -254,13 +254,16 @@ export default function EducoAssist() {
   const [voiceReply, setVoiceReply] = useState('');
   const [voiceStatus, setVoiceStatus] = useState('Ready to listen');
   const [voiceError, setVoiceError] = useState('');
+  const [workbenchOpen, setWorkbenchOpen] = useState(false);
 
   const getSpeechRecognition = () => window.SpeechRecognition || window.webkitSpeechRecognition || null;
 
   const openMode = (nextMode) => {
     setMode(nextMode);
     setError('');
-    setTimeout(() => panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    setAnswer('');
+    setPrompt('');
+    setWorkbenchOpen(true);
   };
 
   useEffect(() => {
@@ -678,122 +681,133 @@ export default function EducoAssist() {
         </motion.div>
       )}
 
-      <motion.section
-        ref={panelRef}
-        className="info-section"
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
-        <div className="tools-workbench-header">
-          <h3>{mode === 'plan' ? 'AI Study Planner' : 'EducoBot Chat'}</h3>
-          <div className="tools-chip-row">
-            <button className={`tools-chip ${mode === 'chat' ? 'active' : ''}`} onClick={() => setMode('chat')}>Chat</button>
-            <button className={`tools-chip ${mode === 'plan' ? 'active' : ''}`} onClick={() => setMode('plan')}>Plan</button>
-          </div>
-        </div>
-
-        <div className="tools-panel workbench-holo workbench-holo-active" style={{ marginTop: 'var(--space-4)' }}>
-          <label className="tools-label">Ask EducoAssist (Grok)</label>
-          <div className="educoassist-meta-row">
-            <span className="educoassist-pill">Structured Answers</span>
-            <span className="educoassist-pill">Worked Examples</span>
-            <span className="educoassist-pill">Subject Expert Mode</span>
-          </div>
-
-          <div className="educoassist-control-grid">
-            <div className="educoassist-control-field">
-              <label className="tools-label">Subject</label>
-              <select className="tools-input" value={subject} onChange={(e) => setSubject(e.target.value)}>
-                {SUBJECTS.map((entry) => (
-                  <option key={entry} value={entry}>{entry}</option>
-                ))}
-              </select>
+      {workbenchOpen && (
+        <motion.div
+          className="workbench-overlay"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={() => setWorkbenchOpen(false)}
+        >
+          <motion.div
+            className="workbench-modal holo-card"
+            initial={{ scale: 0.92, y: 20, opacity: 0 }}
+            animate={{ scale: 1, y: 0, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 220, damping: 20 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="workbench-modal-header">
+              <h3>{mode === 'plan' ? 'AI Study Planner' : 'EducoBot Chat'}</h3>
+              <button className="btn-secondary" onClick={() => setWorkbenchOpen(false)}>Close</button>
             </div>
+            
+            <div className="tools-panel workbench-holo workbench-holo-active" style={{ background: 'transparent', border: 'none', boxShadow: 'none', padding: 0 }}>
+              <label className="tools-label">Ask EducoAssist (Grok)</label>
+              <div className="educoassist-meta-row" style={{ marginBottom: '1.25rem' }}>
+                <span className="educoassist-pill">Structured Answers</span>
+                <span className="educoassist-pill">Worked Examples</span>
+                <span className="educoassist-pill">Subject Expert Mode</span>
+              </div>
 
-            <div className="educoassist-control-field">
-              <label className="tools-label">Level</label>
-              <select className="tools-input" value={level} onChange={(e) => setLevel(e.target.value)}>
-                {LEVELS.map((entry) => (
-                  <option key={entry.value} value={entry.value}>{entry.label}</option>
-                ))}
-              </select>
-            </div>
-
-            <div className="educoassist-control-field">
-              <label className="tools-label">Language</label>
-              <select className="tools-input" value={language} onChange={(e) => setLanguage(e.target.value)}>
-                {LANGUAGES.map((entry) => (
-                  <option key={entry.value} value={entry.value}>{entry.label}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="tools-action-row">
-            <button className="btn-secondary" type="button" onClick={fillPromptFromLibrary}>
-              Use Subject Example
-            </button>
-          </div>
-
-          <textarea
-            className="tools-textarea"
-            placeholder={(PROMPT_LIBRARY[subject] || PROMPT_LIBRARY.General)[mode]}
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-          />
-          <div className="tools-action-row">
-            <button className="btn-primary" onClick={runAssist} disabled={loading}>
-              <IoSendOutline /> {loading ? 'Thinking...' : 'Ask Grok'}
-            </button>
-          </div>
-          {error && <div className="upload-message error">{error}</div>}
-          {!!answer && (
-            <div className="educoassist-response response-holo">
-              <div className="educoassist-response-header">
-                <div>
-                  <span>{subject} expert response</span>
-                  <span>{mode === 'plan' ? 'Study Plan' : 'Doubt Solved'}</span>
+              <div className="educoassist-control-grid">
+                <div className="educoassist-control-field">
+                  <label className="tools-label">Subject</label>
+                  <select className="tools-input" value={subject} onChange={(e) => setSubject(e.target.value)}>
+                    {SUBJECTS.map((entry) => (
+                      <option key={entry} value={entry}>{entry}</option>
+                    ))}
+                  </select>
                 </div>
-                {mode === 'plan' && (
-                  <div className="download-menu-container" ref={downloadRef}>
-                    <button className="btn-secondary" onClick={() => setShowDownloadMenu(!showDownloadMenu)} style={{ padding: '0.55rem 1rem', display: 'flex', alignItems: 'center', gap: '0.35rem', whiteSpace: 'nowrap' }}>
-                      <IoDownloadOutline style={{ fontSize: '1rem' }} /> Download <IoChevronDown style={{ fontSize: '0.8rem' }} />
-                    </button>
-                    {showDownloadMenu && (
-                      <div className="download-menu-dropdown">
-                        <button className="download-menu-item" onClick={handleDownloadMindmap}>
-                          <span className="download-menu-icon">🗺️</span>
-                          <div>
-                            <div className="download-menu-title">SVG Mindmap</div>
-                            <div className="download-menu-desc">Visual mindmap (scalable)</div>
-                          </div>
+
+                <div className="educoassist-control-field">
+                  <label className="tools-label">Level</label>
+                  <select className="tools-input" value={level} onChange={(e) => setLevel(e.target.value)}>
+                    {LEVELS.map((entry) => (
+                      <option key={entry.value} value={entry.value}>{entry.label}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="educoassist-control-field">
+                  <label className="tools-label">Language</label>
+                  <select className="tools-input" value={language} onChange={(e) => setLanguage(e.target.value)}>
+                    {LANGUAGES.map((entry) => (
+                      <option key={entry.value} value={entry.value}>{entry.label}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="tools-action-row" style={{ margin: '1rem 0' }}>
+                <button className="btn-secondary" type="button" onClick={fillPromptFromLibrary}>
+                  Use Subject Example
+                </button>
+              </div>
+
+              <textarea
+                className="tools-textarea"
+                placeholder={(PROMPT_LIBRARY[subject] || PROMPT_LIBRARY.General)[mode]}
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                style={{ minHeight: '100px' }}
+              />
+              <div className="tools-action-row" style={{ marginTop: '1rem' }}>
+                <button className="btn-primary" onClick={runAssist} disabled={loading}>
+                  <IoSendOutline /> {loading ? 'Thinking...' : 'Ask Grok'}
+                </button>
+              </div>
+              
+              {error && <div className="upload-message error">{error}</div>}
+              
+              {!!answer && (
+                <div className="educoassist-response response-holo" style={{ marginTop: '1.5rem' }}>
+                  <div className="educoassist-response-header">
+                    <div>
+                      <span>{subject} expert response</span>
+                      <span>{mode === 'plan' ? 'Study Plan' : 'Doubt Solved'}</span>
+                    </div>
+                    {mode === 'plan' && (
+                      <div className="download-menu-container" ref={downloadRef}>
+                        <button className="btn-secondary" onClick={() => setShowDownloadMenu(!showDownloadMenu)} style={{ padding: '0.55rem 1rem', display: 'flex', alignItems: 'center', gap: '0.35rem', whiteSpace: 'nowrap' }}>
+                          <IoDownloadOutline style={{ fontSize: '1rem' }} /> Download <IoChevronDown style={{ fontSize: '0.8rem' }} />
                         </button>
-                        <button className="download-menu-item" onClick={handleDownloadPDF}>
-                          <span className="download-menu-icon">📄</span>
-                          <div>
-                            <div className="download-menu-title">HTML Document</div>
-                            <div className="download-menu-desc">Print-friendly document</div>
+                        {showDownloadMenu && (
+                          <div className="download-menu-dropdown">
+                            <button className="download-menu-item" onClick={handleDownloadMindmap}>
+                              <span className="download-menu-icon">🗺️</span>
+                              <div>
+                                <div className="download-menu-title">SVG Mindmap</div>
+                                <div className="download-menu-desc">Visual mindmap (scalable)</div>
+                              </div>
+                            </button>
+                            <button className="download-menu-item" onClick={handleDownloadPDF}>
+                              <span className="download-menu-icon">📄</span>
+                              <div>
+                                <div className="download-menu-title">HTML Document</div>
+                                <div className="download-menu-desc">Print-friendly document</div>
+                              </div>
+                            </button>
+                            <button className="download-menu-item" onClick={handleDownloadText}>
+                              <span className="download-menu-icon">📝</span>
+                              <div>
+                                <div className="download-menu-title">Text File</div>
+                                <div className="download-menu-desc">Plain text format</div>
+                              </div>
+                            </button>
                           </div>
-                        </button>
-                        <button className="download-menu-item" onClick={handleDownloadText}>
-                          <span className="download-menu-icon">📝</span>
-                          <div>
-                            <div className="download-menu-title">Text File</div>
-                            <div className="download-menu-desc">Plain text format</div>
-                          </div>
-                        </button>
+                        )}
                       </div>
                     )}
                   </div>
-                )}
-              </div>
-              <div className="tools-list-item" style={{ whiteSpace: 'pre-wrap' }}>
-                {answer}
-              </div>
+                  <div className="tools-list-item" style={{ whiteSpace: 'pre-wrap', maxHeight: '250px', overflowY: 'auto' }}>
+                    {answer}
+                  </div>
+                </div>
+              )}
             </div>
-          )}
-        </div>
-      </motion.section>
+          </motion.div>
+        </motion.div>
+      )}
     </div>
   );
 }
