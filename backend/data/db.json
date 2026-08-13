@@ -36,10 +36,10 @@
           "totalFocusMinutes": 0,
           "completedTaskCount": 0,
           "sosTodayCount": 0,
-          "lastActiveAt": "2026-08-13T11:33:16.145Z"
+          "lastActiveAt": "2026-08-13T11:46:59.489Z"
         }
       },
-      "updatedAt": "2026-08-13T11:33:16.158Z",
+      "updatedAt": "2026-08-13T11:46:59.513Z",
       "learnerCode": "WKGF2D29",
       "linkedLearnerIds": [],
       "subscription": {
@@ -1044,6 +1044,14 @@
       "wellwisherId": "usr_fabeb17f-f1cf-4a0d-b5ff-d45050410830",
       "startedAt": "2026-08-13T11:33:16.183Z",
       "endedAt": "2026-08-13T11:33:23.015Z",
+      "actualDurationMinutes": 0
+    },
+    {
+      "id": "slog_0fd452c0-e743-4b55-92d2-1afbbbeec0ac",
+      "learnerId": "usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7",
+      "wellwisherId": "usr_fabeb17f-f1cf-4a0d-b5ff-d45050410830",
+      "startedAt": "2026-08-13T11:46:59.536Z",
+      "endedAt": "2026-08-13T11:47:10.493Z",
       "actualDurationMinutes": 0
     }
   ]
