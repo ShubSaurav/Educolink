@@ -223,4 +223,36 @@ router.post('/billing/sync', requireAuth, async (req, res) => {
   }
 });
 
+router.post('/billing/dev-upgrade', requireAuth, async (req, res) => {
+  try {
+    const user = req.auth.user;
+    const planKey = String(req.body?.planKey || 'premium-monthly').trim();
+    const plan = findBillingPlanByKey(planKey);
+
+    if (!plan) {
+      return res.status(400).json({ message: 'Selected plan is not available.' });
+    }
+
+    const updatedUser = await upsertUser(withSubscriptionUpdate(user, {
+      tier: 'premium',
+      status: 'active',
+      planKey: plan.key,
+      planLabel: plan.label,
+      interval: plan.interval,
+      currency: plan.currency,
+      amount: plan.amount,
+      provider: 'dev_bypass',
+      currentPeriodEnd: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+      purchasedAt: new Date().toISOString(),
+    }));
+
+    return res.json({
+      user: toPublicUser(updatedUser),
+      subscription: getSubscriptionSnapshot(updatedUser),
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message || 'Dev upgrade failed' });
+  }
+});
+
 export default router;

@@ -15,6 +15,7 @@ import {
   getBillingPlans,
   syncBillingSubscription,
   verifyBillingPayment,
+  devUpgradeBilling,
 } from '../services/api';
 
 const premiumHighlights = [
@@ -114,6 +115,29 @@ export default function PremiumAccess({ lockedPath = '' }) {
       setMessage('Access status refreshed.');
     } catch (error) {
       setMessage(error.message || 'Unable to refresh subscription right now.');
+    } finally {
+      setActionLoading('');
+    }
+  };
+
+  const handleDevUpgrade = async () => {
+    if (!token) {
+      setMessage('Please log in first.');
+      return;
+    }
+    setActionLoading('dev-upgrade');
+    setMessage('');
+    try {
+      const data = await devUpgradeBilling(token, 'premium-monthly');
+      if (data?.user) {
+        updateUser(data.user);
+        setMessage('Bypass successful! Premium access has been activated for this account.');
+      } else {
+        await refreshUser();
+        setMessage('Dev upgrade succeeded. Please refresh.');
+      }
+    } catch (err) {
+      setMessage(err.message || 'Dev upgrade failed.');
     } finally {
       setActionLoading('');
     }
@@ -264,10 +288,19 @@ export default function PremiumAccess({ lockedPath = '' }) {
             ))}
           </div>
 
-          {user?.isPremium && (
+          {user?.isPremium ? (
             <div className="feature-card-action">
               <button type="button" className="btn-primary" onClick={refreshAccessState} disabled={actionLoading === 'sync'}>
                 {actionLoading === 'sync' ? 'Refreshing...' : 'Refresh Access'}
+              </button>
+            </div>
+          ) : (
+            <div className="feature-card-action" style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div style={{ fontSize: '0.78rem', color: '#ffb300', background: 'rgba(255,179,0,0.06)', padding: '0.6rem', borderRadius: '8px', border: '1px solid rgba(255,179,0,0.15)', textAlign: 'center' }}>
+                ⚠️ <strong>Dev Bypass:</strong> If Razorpay checkout fails or shows "Authentication failed" in development, activate premium instantly below:
+              </div>
+              <button type="button" className="btn-primary" style={{ background: '#e65100', borderColor: '#e65100', color: '#fff' }} onClick={handleDevUpgrade} disabled={Boolean(actionLoading)}>
+                {actionLoading === 'dev-upgrade' ? 'Activating...' : 'Activate Free Dev Premium'}
               </button>
             </div>
           )}

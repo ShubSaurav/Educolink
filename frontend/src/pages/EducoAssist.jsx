@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom';
 import {
   IoChatbubblesOutline, IoCalendarOutline, IoDocumentOutline,
   IoMicOutline, IoChevronForward, IoSparkles, IoBookOutline,
-  IoSchoolOutline, IoLanguageOutline, IoSendOutline, IoDownloadOutline, IoChevronDown
+  IoSchoolOutline, IoLanguageOutline, IoSendOutline, IoDownloadOutline, IoChevronDown,
+  IoVideocamOutline, IoPeopleOutline, IoDocumentTextOutline
 } from 'react-icons/io5';
 import { FloatingParticles, GradientMesh, IllustrationMind } from '../components/SVGBackgrounds/SVGBackgrounds';
 import { askEducoAssist, analyzeSyllabus } from '../services/api';
@@ -718,6 +719,55 @@ export default function EducoAssist() {
           <div className="feature-card-action">
             <button className="btn-primary" onClick={startVoiceChat}>Start Voice Chat</button>
             {activeFeature === 3 && <span className="feature-popout-tag">Pop-out view enabled</span>}
+          </div>
+        </motion.div>
+
+        <motion.div
+          className={`feature-card holo-card feature-card-popout ${activeFeature === 4 ? 'is-active' : ''}`}
+          variants={item}
+          role="button"
+          tabIndex={0}
+          onClick={() => setActiveFeature(activeFeature === 4 ? null : 4)}
+          whileHover={{ y: -8, scale: 1.01 }}
+          whileTap={{ scale: 0.985 }}
+        >
+          <div className="module-card-illustration" style={{ opacity: 0.08, transform: 'rotate(-5deg)' }}>
+            <IoVideocamOutline style={{ fontSize: '100px' }} />
+          </div>
+          <div className="feature-card-header">
+            <div className="feature-card-icon" style={{ background: 'var(--accent-notes)', color: '#00685a' }}>
+              <IoVideocamOutline />
+            </div>
+            <div>
+              <div className="feature-card-title">Avatar Chat (FaceTime AI)</div>
+              <div className="feature-card-subtitle">Connect with a live visual AI Tutor</div>
+            </div>
+          </div>
+          <div className="feature-card-body">
+            <div className="feature-item">
+              <div className="feature-item-icon" style={{ background: 'rgba(0,104,90,0.1)', color: '#00685a' }}>
+                <IoVideocamOutline />
+              </div>
+              Real-time video call feeling
+            </div>
+            <div className="feature-item">
+              <div className="feature-item-icon" style={{ background: 'rgba(0,104,90,0.1)', color: '#00685a' }}>
+                <IoDocumentTextOutline />
+              </div>
+              Interactive drawing whiteboard
+            </div>
+            <div className="feature-item">
+              <div className="feature-item-icon" style={{ background: 'rgba(0,104,90,0.1)', color: '#00685a' }}>
+                <IoPeopleOutline />
+              </div>
+              Personalized AI Teacher
+            </div>
+          </div>
+          <div className="feature-card-action">
+            <Link to="/educoassist/avatar" className="btn-primary" style={{ display: 'inline-block', textAlign: 'center', width: '100%', textDecoration: 'none' }}>
+              Launch Call Lounge
+            </Link>
+            {activeFeature === 4 && <span className="feature-popout-tag">Pop-out view enabled</span>}
           </div>
         </motion.div>
       </motion.div>

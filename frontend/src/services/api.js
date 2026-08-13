@@ -350,6 +350,16 @@ export async function syncBillingSubscription(token) {
   });
 }
 
+export async function devUpgradeBilling(token, planKey) {
+  return authorizedJson('/api/billing/dev-upgrade', token, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ planKey }),
+  });
+}
+
 export async function updateWellwisherWhatsApp(token, whatsappNumber) {
   return authorizedJson('/api/wellwisher/whatsapp-number', token, {
     method: 'PUT',
