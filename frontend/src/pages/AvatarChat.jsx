@@ -203,18 +203,35 @@ export default function AvatarChat() {
 
     window.speechSynthesis.cancel(); // cancel any active speech
 
-    // Clean text by stripping code, tags, and formatting that disrupt speech synthesis
+    // Force stop speech recognition and clear events to prevent voice feedback loops!
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.onend = null; 
+        recognitionRef.current.onerror = null;
+        recognitionRef.current.stop();
+      } catch (e) {}
+      recognitionRef.current = null;
+    }
+    setIsListening(false);
+
+    // Clean text by stripping formatting that disrupts speech synthesis
     const cleanText = textToSpeak
-      .replace(/```[\s\S]*?```/g, '')             // Remove code blocks
-      .replace(/`[^`]+`/g, '')                     // Remove inline code
-      .replace(/\[EXPRESSION:\s*[^\]]+\]/gi, '')   // Remove expression tags
-      .replace(/\[GESTURE:\s*[^\]]+\]/gi, '')      // Remove gesture tags
-      .replace(/\[WHITEBOARD:\s*[^\]]+\]/gi, '')   // Remove whiteboard tags
-      .replace(/\[.*?\]/g, '')                     // Remove any other brackets
-      .replace(/[`*#_~]/g, '')                     // Remove markdown characters
+      .replace(/```[\s\S]*?```/g, '')             
+      .replace(/`[^`]+`/g, '')                     
+      .replace(/\[EXPRESSION:\s*[^\]]+\]/gi, '')   
+      .replace(/\[GESTURE:\s*[^\]]+\]/gi, '')      
+      .replace(/\[WHITEBOARD:\s*[^\]]+\]/gi, '')   
+      .replace(/\[.*?\]/g, '')                     
+      .replace(/[`*#_~]/g, '')                     
       .trim();
 
-    if (!cleanText) return;
+    if (!cleanText) {
+      // If nothing to speak, trigger auto-restart after a brief delay
+      setTimeout(() => {
+        setListenTick(t => t + 1);
+      }, 300);
+      return;
+    }
 
     // Split text into sentences for natural pauses
     const sentences = cleanText.split(/(?<=[.?!])\s+/);
@@ -224,6 +241,10 @@ export default function AvatarChat() {
         setIsSpeaking(false);
         setExpression('smile');
         setGesture('none');
+        // Restart speech recognition now that the tutor is done!
+        setTimeout(() => {
+          setListenTick(t => t + 1);
+        }, 500);
         return;
       }
 
@@ -252,7 +273,7 @@ export default function AvatarChat() {
               utterance.voice = voices[0];
             }
           }
-          utterance.rate = 0.86; // Slower rate for clear pronunciation in Indian voices
+          utterance.rate = 0.84; // Indian voices sound clearer slightly slower
         } else {
           const enVoice = voices.find(v => v.name.includes('Google US English') || v.lang.startsWith('en-US') || v.lang.startsWith('en') || v.name.includes('Samantha') || v.name.includes('Daniel'));
           if (enVoice) utterance.voice = enVoice;
@@ -262,7 +283,6 @@ export default function AvatarChat() {
 
       utterance.onstart = () => {
         setIsSpeaking(true);
-        // Sync expressions and gestures with semantic keywords
         const lowerText = text.toLowerCase();
         if (lowerText.includes('?') || lowerText.includes('why') || lowerText.includes('how') || lowerText.includes('think')) {
           setExpression('think');
@@ -275,7 +295,6 @@ export default function AvatarChat() {
           setGesture('wave');
         } else {
           setExpression('smile');
-          // Randomly point at the board to simulate teaching
           if (Math.random() > 0.6) {
             setGesture('point');
           } else {
@@ -285,7 +304,6 @@ export default function AvatarChat() {
       };
 
       utterance.onend = () => {
-        // Natural pause between sentences (e.g. 300ms)
         setTimeout(() => {
           speakSentence(idx + 1);
         }, 300);
@@ -365,72 +383,98 @@ export default function AvatarChat() {
 
   // Parse response tags and update whiteboard, expressions, and gestures
   const parseResponseAndAnimate = (fullText) => {
-    let cleanText = fullText;
+    let cleanSpeechText = fullText;
     let newExpression = 'smile';
     let newGesture = 'none';
     const newWhiteboardItems = [];
 
-    // 1. Parse Expression
+    // 1. Parse Expression & Gestures first
     const expMatch = fullText.match(/\[EXPRESSION:\s*(\w+)\]/i);
     if (expMatch) {
       newExpression = expMatch[1].toLowerCase();
-      cleanText = cleanText.replace(expMatch[0], '');
+      cleanSpeechText = cleanSpeechText.replace(expMatch[0], '');
     }
-
-    // 2. Parse Gesture
     const gesMatch = fullText.match(/\[GESTURE:\s*(\w+)\]/i);
     if (gesMatch) {
       newGesture = gesMatch[1].toLowerCase();
-      cleanText = cleanText.replace(gesMatch[0], '');
+      cleanSpeechText = cleanSpeechText.replace(gesMatch[0], '');
     }
 
-    // 3. Parse Whiteboard items
+    // Parse legacy [WHITEBOARD: ...] commands if any exist
     const wbRegex = /\[WHITEBOARD:\s*([^\]]+)\]/gi;
     let match;
-    while ((match = wbRegex.exec(fullText)) !== null) {
+    while ((match = wbRegex.exec(cleanSpeechText)) !== null) {
       const command = match[1].trim();
-      
       if (command.toLowerCase().startsWith('write code') || command.toLowerCase().includes('function') || command.toLowerCase().includes('class ')) {
         const codeValue = command.replace(/write code block|write code/i, '').trim();
         newWhiteboardItems.push({ type: 'code', value: codeValue || '// Sample code structure' });
       } else if (command.toLowerCase().startsWith('write formula') || command.toLowerCase().includes('e=') || command.toLowerCase().includes('^') || command.toLowerCase().includes('=')) {
-        const formulaValue = command.replace(/write formula/i, '').trim();
-        newWhiteboardItems.push({ type: 'formula', value: formulaValue });
-      } else if (command.toLowerCase().startsWith('draw array')) {
-        const arrayStr = command.replace(/draw array/i, '').trim();
-        try {
-          const parsed = JSON.parse(arrayStr);
-          if (Array.isArray(parsed)) {
-            newWhiteboardItems.push({ type: 'array', value: parsed });
-          }
-        } catch {
-          newWhiteboardItems.push({ type: 'text', value: `Array: ${arrayStr}` });
-        }
+        newWhiteboardItems.push({ type: 'formula', value: command.replace(/write formula/i, '').trim() });
       } else {
         newWhiteboardItems.push({ type: 'text', value: command });
       }
-      
-      cleanText = cleanText.replace(match[0], '');
+      cleanSpeechText = cleanSpeechText.replace(match[0], '');
     }
 
-    // Clean up residual tag brackets
-    cleanText = cleanText.replace(/\[.*?\]/g, '').trim();
+    // 2. Parse Standard Markdown Code Blocks (e.g. ```javascript ... ```)
+    const codeBlockRegex = /```(\w*)\n([\s\S]*?)\n```/g;
+    let codeMatch;
+    while ((codeMatch = codeBlockRegex.exec(cleanSpeechText)) !== null) {
+      const codeContent = codeMatch[2].trim();
+      newWhiteboardItems.push({ type: 'code', value: codeContent });
+      cleanSpeechText = cleanSpeechText.replace(codeMatch[0], '');
+    }
 
-    // Update States
+    // 3. Parse Math Equations (e.g. $$ E = mc^2 $$)
+    const formulaRegex = /\$\$([\s\S]*?)\$\$/g;
+    let formulaMatch;
+    while ((formulaMatch = formulaRegex.exec(cleanSpeechText)) !== null) {
+      newWhiteboardItems.push({ type: 'formula', value: formulaMatch[1].trim() });
+      cleanSpeechText = cleanSpeechText.replace(formulaMatch[0], '');
+    }
+
+    // 4. Parse Headings & Lists line-by-line
+    const lines = cleanSpeechText.split('\n');
+    const remainingLines = [];
+
+    for (let line of lines) {
+      const trimmed = line.trim();
+      if (trimmed.startsWith('#')) {
+        // Heading item
+        const headingValue = trimmed.replace(/^#+\s*/, '');
+        newWhiteboardItems.push({ type: 'heading', value: headingValue });
+      } else if (trimmed.startsWith('-') || trimmed.startsWith('*') || /^\d+\.\s/.test(trimmed)) {
+        // Bullet list item
+        newWhiteboardItems.push({ type: 'text', value: trimmed });
+      } else {
+        remainingLines.push(line);
+      }
+    }
+    
+    cleanSpeechText = remainingLines.join('\n');
+
+    // Clean up all markdown tags, brackets, and residual characters for speech synthesis
+    cleanSpeechText = cleanSpeechText
+      .replace(/[`*#_~]/g, '')
+      .replace(/\[.*?\]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if (!cleanSpeechText && newWhiteboardItems.length > 0) {
+      cleanSpeechText = "Let me write the notes on the board for you.";
+    }
+
+    // Update states
     setExpression(newExpression);
     setGesture(newGesture);
-    setSpeakText(cleanText);
+    setSpeakText(cleanSpeechText);
 
     if (newWhiteboardItems.length > 0) {
-      setWbQueue(prev => [
-        ...prev,
-        { type: 'heading', value: 'Explanation Notes' },
-        ...newWhiteboardItems
-      ]);
+      setWbQueue(prev => [...prev, ...newWhiteboardItems]);
     }
 
-    // Speak
-    triggerTTS(fullText);
+    // Speak cleanly
+    triggerTTS(cleanSpeechText);
   };
 
   const handleQuestionSubmit = async (queryText) => {

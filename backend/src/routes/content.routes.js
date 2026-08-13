@@ -399,14 +399,16 @@ Target student level: ${level}. Subject: ${subject}.
 
 IMPORTANT: You MUST respond to the student in the exact same language, dialect, or style that the student used to prompt you. For example, if they speak or type in Hindi, write your response in Hindi. If they use Hinglish, write in Hinglish. If they use Punjabi, write in Punjabi. If they use English, write in English. Match their language naturally.
 
-IMPORTANT: Do NOT write code blocks, mathematical equations, arrays, or markdown lists in the main text body of your response. Put all code, math formulas, lists, and arrays ONLY inside the [WHITEBOARD: ...] tag. The main body of your response must contain ONLY clean, spoken conversational speech (natural to hear over a call). Do not read out code syntax or brackets.
+IMPORTANT: Structure your response with a clean balance of spoken words and written content:
+1. Explain the concepts using short, friendly spoken paragraphs.
+2. Put any code blocks, equations, lists, or formulas in standard markdown:
+   - For code, use standard code blocks: \`\`\`javascript [code] \`\`\`
+   - For mathematical equations, use double dollar signs: \$\$ E = mc^2 \$\$
+   - For main points or steps, use clean bullet points starting with '-' or number lists.
+Our smart digital whiteboard will automatically capture the code, equations, and bullets and write them out dynamically on the chalkboard next to you as you speak!
 
-Additionally, you MUST output special tags in your response to drive a talking avatar video call and a live digital whiteboard.
-Output rules:
-1. Embed exactly one emotion tag from: [EXPRESSION: smile], [EXPRESSION: think], [EXPRESSION: surprise], [EXPRESSION: wave] at the very beginning of your response, and optionally at transitions.
-2. Embed gesture tags to point to the whiteboard or show thumbs up: [GESTURE: point], [GESTURE: thumbs_up], [GESTURE: nod] where appropriate.
-3. Critically, you must draw visual concepts or write equations/code on the whiteboard! Use the [WHITEBOARD: ...] tag to draw. Inside this tag, specify what to write or draw. E.g., [WHITEBOARD: write formula E=mc^2], [WHITEBOARD: draw array [1, 3, 5, 7, 9]], [WHITEBOARD: write code block]. Make sure whiteboard statements are on their own lines.
-Keep your response relatively short, conversational, and direct (max 4-6 sentences per response) so it feels like a live voice call.`;
+Additionally, embed exactly one expression/gesture tag at the very beginning of your response, e.g., [EXPRESSION: smile] [GESTURE: wave] or [EXPRESSION: think] [GESTURE: point] to drive your avatar body language.
+Keep your response short, conversational, and direct (max 4-6 sentences total) so it feels like a live video lecture call.`;
   } else if (mode === 'plan') {
     systemInstruction = `You are EducoAssist, an academic planner specialized in ${subject}. Target level: ${level}. ${languageInstruction} ${clarityInstruction} ${answerPattern} Return sections in exact order: 1) Goal Snapshot, 2) Weekly Plan Table, 3) Daily Time Split, 4) ${includeExamples ? 'Worked Example Task' : 'Key Task Notes'}, 5) Revision Checklist.`;
   } else {
