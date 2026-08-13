@@ -545,8 +545,8 @@ export default function EducoAssist() {
           role="button"
           tabIndex={0}
           onClick={() => openMode('chat')}
-          whileHover={{ y: -8, scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
+          whileHover={{ y: -4, scale: 1.015 }}
+          whileTap={{ scale: 0.985 }}
         >
           <div className="card-illustration-blob">
             <svg viewBox="-50 -50 100 100" xmlns="http://www.w3.org/2000/svg">
@@ -559,11 +559,15 @@ export default function EducoAssist() {
               <path fill="url(#blob-grad-bot)" d="M38.8,-49.2C50.1,-41.8,59,-30.2,63.1,-16.9C67.3,-3.5,66.7,11.6,60.8,24.1C55,36.7,43.9,46.7,31.2,52.8C18.6,58.8,4.3,60.8,-9.5,58C-23.3,55.1,-36.5,47.4,-46.4,36.2C-56.3,25,-62.8,10.2,-63.3,-4.9C-63.8,-20.1,-58.3,-35.6,-47.9,-42.8C-37.5,-50,-22.3,-48.9,-7.7,-50.2C7,-51.5,27.5,-56.6,38.8,-49.2Z" />
             </svg>
           </div>
-          <div className="feature-card-icon card-icon-educobot">
-            <IoChatbubbleEllipsesOutline />
+          <div className="feature-card-left">
+            <div className="feature-card-icon card-icon-educobot">
+              <IoChatbubbleEllipsesOutline />
+            </div>
+            <div className="feature-card-text">
+              <div className="feature-card-title">EducoBot</div>
+              <div className="feature-card-subtitle">Academic Chat</div>
+            </div>
           </div>
-          <div className="feature-card-title">EducoBot</div>
-          <div className="feature-card-subtitle">Academic Chat</div>
           <div className="feature-card-action">
             <div className="btn-primary" style={{ pointerEvents: 'none' }}>
               Chat <IoChevronForward style={{ marginLeft: '2px' }} />
@@ -577,8 +581,8 @@ export default function EducoAssist() {
           role="button"
           tabIndex={0}
           onClick={() => openMode('plan')}
-          whileHover={{ y: -8, scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
+          whileHover={{ y: -4, scale: 1.015 }}
+          whileTap={{ scale: 0.985 }}
         >
           <div className="card-illustration-blob">
             <svg viewBox="-50 -50 100 100" xmlns="http://www.w3.org/2000/svg">
@@ -591,11 +595,15 @@ export default function EducoAssist() {
               <path fill="url(#blob-grad-plan)" d="M41.5,-53.7C52.7,-46.2,60,-32.1,62.8,-17.4C65.5,-2.7,63.8,12.7,57.7,26.4C51.6,40.1,41.2,52.1,28,57.9C14.8,63.7,-1.2,63.2,-16.5,58.9C-31.8,54.6,-46.3,46.4,-55,34.2C-63.8,22,-66.7,5.8,-64.8,-9.8C-63,-25.3,-56.3,-40.3,-45,-47.7C-33.8,-55.1,-18,-54.9,-1.9,-52.6C14.2,-50.3,30.3,-61.2,41.5,-53.7Z" />
             </svg>
           </div>
-          <div className="feature-card-icon card-icon-planner">
-            <IoMapOutline />
+          <div className="feature-card-left">
+            <div className="feature-card-icon card-icon-planner">
+              <IoMapOutline />
+            </div>
+            <div className="feature-card-text">
+              <div className="feature-card-title">Study Planner</div>
+              <div className="feature-card-subtitle">Revision Roadmaps</div>
+            </div>
           </div>
-          <div className="feature-card-title">Study Planner</div>
-          <div className="feature-card-subtitle">Revision Roadmaps</div>
           <div className="feature-card-action">
             <div className="btn-secondary" style={{ pointerEvents: 'none' }}>
               Plan <IoChevronForward style={{ marginLeft: '2px' }} />
@@ -609,8 +617,8 @@ export default function EducoAssist() {
           role="button"
           tabIndex={0}
           onClick={startVoiceChat}
-          whileHover={{ y: -8, scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
+          whileHover={{ y: -4, scale: 1.015 }}
+          whileTap={{ scale: 0.985 }}
         >
           <div className="card-illustration-blob">
             <svg viewBox="-50 -50 100 100" xmlns="http://www.w3.org/2000/svg">
@@ -623,11 +631,15 @@ export default function EducoAssist() {
               <path fill="url(#blob-grad-voice)" d="M42.2,-55C54.1,-46.7,62.9,-32.9,65.8,-18.2C68.8,-3.4,65.9,12.3,59,26C52.2,39.7,41.4,51.4,28.2,57.6C15,63.7,-0.6,64.3,-15.8,60.8C-31,57.4,-45.8,49.9,-54.9,37.8C-64,25.7,-67.4,9.1,-66,-7C-64.7,-23,-58.5,-38.4,-47.3,-46.8C-36,-55.3,-19.7,-56.8,-3.5,-52.6C12.7,-48.4,30.3,-63.3,42.2,-55Z" />
             </svg>
           </div>
-          <div className="feature-card-icon card-icon-voice">
-            <IoMicOutline />
+          <div className="feature-card-left">
+            <div className="feature-card-icon card-icon-voice">
+              <IoMicOutline />
+            </div>
+            <div className="feature-card-text">
+              <div className="feature-card-title">Voice Chat</div>
+              <div className="feature-card-subtitle">Verbal Doubts</div>
+            </div>
           </div>
-          <div className="feature-card-title">Voice Chat</div>
-          <div className="feature-card-subtitle">Verbal Doubts</div>
           <div className="feature-card-action">
             <div className="btn-primary" style={{ pointerEvents: 'none' }}>
               Speak <IoChevronForward style={{ marginLeft: '2px' }} />
@@ -641,8 +653,8 @@ export default function EducoAssist() {
           role="button"
           tabIndex={0}
           onClick={() => navigate('/educoassist/avatar')}
-          whileHover={{ y: -8, scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
+          whileHover={{ y: -4, scale: 1.015 }}
+          whileTap={{ scale: 0.985 }}
         >
           <div className="card-illustration-blob">
             <svg viewBox="-50 -50 100 100" xmlns="http://www.w3.org/2000/svg">
@@ -655,11 +667,15 @@ export default function EducoAssist() {
               <path fill="url(#blob-grad-avatar)" d="M44.7,-57.8C57,-49.2,65.7,-34.5,68.9,-18.7C72,-2.8,69.7,14.3,62.2,28.1C54.7,41.8,42,52.3,27.7,58.3C13.4,64.3,-2.6,65.9,-18.2,62.2C-33.8,58.5,-49,49.5,-58,36.5C-67,23.5,-69.8,6.5,-67.2,-9.5C-64.7,-25.5,-56.7,-40.5,-44.6,-49.2C-32.5,-57.8,-16.2,-60.1,0.2,-60.4C16.6,-60.7,32.4,-66.4,44.7,-57.8Z" />
             </svg>
           </div>
-          <div className="feature-card-icon card-icon-avatar">
-            <IoVideocamOutline />
+          <div className="feature-card-left">
+            <div className="feature-card-icon card-icon-avatar">
+              <IoVideocamOutline />
+            </div>
+            <div className="feature-card-text">
+              <div className="feature-card-title">Avatar Call</div>
+              <div className="feature-card-subtitle">Visual Lounge</div>
+            </div>
           </div>
-          <div className="feature-card-title">Avatar Call</div>
-          <div className="feature-card-subtitle">Visual Lounge</div>
           <div className="feature-card-action">
             <div className="btn-primary" style={{ pointerEvents: 'none' }}>
               Launch <IoChevronForward style={{ marginLeft: '2px' }} />
