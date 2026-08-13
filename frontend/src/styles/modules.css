@@ -6074,29 +6074,20 @@
 }
 
 .feature-card.holo-card {
-  padding: 1.5rem;
+  padding: 1.25rem !important;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.96) !important;
   backdrop-filter: blur(12px);
   border: 1px solid rgba(87, 77, 179, 0.12) !important;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
-  min-height: 260px;
+  min-height: 200px !important;
   height: 100%;
   display: flex;
   flex-direction: column;
+  align-items: center !important;
+  text-align: center !important;
+  justify-content: space-between !important;
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-}
-
-@media (max-width: 1400px) {
-  .feature-card.holo-card {
-    padding: 1.15rem !important;
-  }
-  .feature-card-header {
-    gap: 0.75rem !important;
-  }
-  .feature-card-title {
-    font-size: 0.95rem !important;
-  }
 }
 
 .feature-card.holo-card::before {
@@ -6125,14 +6116,6 @@
   box-shadow: 0 12px 30px rgba(6, 182, 212, 0.12), 0 0 15px rgba(6, 182, 212, 0.08) !important;
 }
 
-/* Feature Header Alignment */
-.feature-card-header {
-  display: flex;
-  align-items: center !important;
-  gap: 1rem;
-  margin-bottom: 0.75rem;
-}
-
 /* Custom Icon Containers */
 .feature-card-icon {
   width: 48px !important;
@@ -6145,6 +6128,7 @@
   transition: all 0.3s ease;
   box-shadow: none !important;
   flex-shrink: 0;
+  margin-bottom: 0.5rem !important;
 }
 .card-icon-educobot { background: rgba(99, 102, 241, 0.08) !important; color: #6366f1 !important; }
 .card-icon-planner { background: rgba(16, 185, 129, 0.08) !important; color: #10b981 !important; }
@@ -6163,61 +6147,37 @@
 
 /* Typography Overrides */
 .feature-card-title {
-  font-size: 1.05rem !important;
+  font-size: 0.95rem !important;
   font-weight: 700 !important;
   color: #1e293b !important;
   margin-bottom: 0.15rem !important;
 }
 
 .feature-card-subtitle {
-  font-size: 0.78rem !important;
+  font-size: 0.76rem !important;
   font-weight: 550 !important;
   color: #64748b !important;
+  margin-bottom: 0.75rem !important;
 }
 
-/* Descriptions */
-.feature-card-description {
-  font-size: 0.85rem !important;
-  font-weight: 500 !important;
-  line-height: 1.5;
-  color: #475569 !important;
-  margin: 0.5rem 0 1rem 0 !important;
-  flex: 1;
+/* Action alignment */
+.feature-card-action {
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  margin-top: auto !important;
+  gap: 0.35rem !important;
 }
-
-/* Tags Container & Tags */
-.feature-card-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-bottom: 1.15rem;
-  margin-top: auto;
-}
-
-.feature-mini-tag {
-  font-size: 0.65rem !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  padding: 0.2rem 0.5rem !important;
-  border-radius: 6px !important;
-  box-shadow: none !important;
-  display: inline-block;
-}
-.card-educobot .feature-mini-tag { background: rgba(99, 102, 241, 0.06); color: #4f46e5; }
-.card-planner .feature-mini-tag { background: rgba(16, 185, 129, 0.06); color: #059669; }
-.card-syllabus .feature-mini-tag { background: rgba(245, 158, 11, 0.06); color: #d97706; }
-.card-voice .feature-mini-tag { background: rgba(236, 72, 153, 0.06); color: #db2777; }
-.card-avatar .feature-mini-tag { background: rgba(6, 182, 212, 0.06); color: #0891b2; }
 
 /* Buttons Custom Theme overrides */
 .feature-card .btn-primary, 
 .feature-card .btn-secondary {
   width: 100% !important;
-  padding: 0.65rem 1rem !important;
-  font-size: 0.84rem !important;
+  padding: 0.55rem 0.85rem !important;
+  font-size: 0.8rem !important;
   font-weight: 700 !important;
-  border-radius: 10px !important;
+  border-radius: 8px !important;
   display: flex !important;
   align-items: center;
   justify-content: center;
@@ -6242,3 +6202,4 @@
 
 .card-avatar .btn-primary { background: #06b6d4 !important; color: #fff !important; }
 .card-avatar .btn-primary:hover { background: #0891b2 !important; box-shadow: 0 4px 12px rgba(6, 182, 212, 0.25) !important; }
+

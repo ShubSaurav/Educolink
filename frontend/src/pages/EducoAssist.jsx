@@ -541,30 +541,19 @@ export default function EducoAssist() {
           role="button"
           tabIndex={0}
           onClick={() => setActiveFeature(activeFeature === 0 ? null : 0)}
-          whileHover={{ y: -8, scale: 1.015 }}
+          whileHover={{ y: -6, scale: 1.02 }}
           whileTap={{ scale: 0.985 }}
         >
-          <div className="feature-card-header">
-            <div className="feature-card-icon card-icon-educobot">
-              <IoChatbubbleEllipsesOutline />
-            </div>
-            <div>
-              <div className="feature-card-title">AI Chatbot (EducoBot)</div>
-              <div className="feature-card-subtitle">Trained for academic support</div>
-            </div>
+          <div className="feature-card-icon card-icon-educobot">
+            <IoChatbubbleEllipsesOutline />
           </div>
-          <div className="feature-card-body">
-            <p className="feature-card-description">Instant conceptual answers, structured step-by-step doubt solving, and custom academic examples.</p>
-            <div className="feature-card-tags">
-              <span className="feature-mini-tag">Doubt Solver</span>
-              <span className="feature-mini-tag">Subject Expert</span>
-            </div>
-          </div>
+          <div className="feature-card-title">EducoBot</div>
+          <div className="feature-card-subtitle">Academic Chat</div>
           <div className="feature-card-action">
             <button className="btn-primary" onClick={() => openMode('chat')}>
-              Open EducoBot <IoChevronForward style={{ marginLeft: '4px', fontSize: '0.85rem' }} />
+              Chat <IoChevronForward style={{ marginLeft: '2px' }} />
             </button>
-            {activeFeature === 0 && <span className="feature-popout-tag">Pop-out view enabled</span>}
+            {activeFeature === 0 && <span className="feature-popout-tag">Active</span>}
           </div>
         </motion.div>
 
@@ -574,30 +563,19 @@ export default function EducoAssist() {
           role="button"
           tabIndex={0}
           onClick={() => setActiveFeature(activeFeature === 1 ? null : 1)}
-          whileHover={{ y: -8, scale: 1.015 }}
+          whileHover={{ y: -6, scale: 1.02 }}
           whileTap={{ scale: 0.985 }}
         >
-          <div className="feature-card-header">
-            <div className="feature-card-icon card-icon-planner">
-              <IoMapOutline />
-            </div>
-            <div>
-              <div className="feature-card-title">AI Study Planner</div>
-              <div className="feature-card-subtitle">Personalized study roadmaps</div>
-            </div>
+          <div className="feature-card-icon card-icon-planner">
+            <IoMapOutline />
           </div>
-          <div className="feature-card-body">
-            <p className="feature-card-description">Generates complete day-wise study schedules, textbook learning guidelines, and revision targets.</p>
-            <div className="feature-card-tags">
-              <span className="feature-mini-tag">Study Roadmaps</span>
-              <span className="feature-mini-tag">Time Schedules</span>
-            </div>
-          </div>
+          <div className="feature-card-title">Study Planner</div>
+          <div className="feature-card-subtitle">Revision Roadmaps</div>
           <div className="feature-card-action">
             <button className="btn-secondary" onClick={() => openMode('plan')}>
-              Generate Plan <IoChevronForward style={{ marginLeft: '4px', fontSize: '0.85rem' }} />
+              Plan <IoChevronForward style={{ marginLeft: '2px' }} />
             </button>
-            {activeFeature === 1 && <span className="feature-popout-tag">Pop-out view enabled</span>}
+            {activeFeature === 1 && <span className="feature-popout-tag">Active</span>}
           </div>
         </motion.div>
 
@@ -607,30 +585,19 @@ export default function EducoAssist() {
           role="button"
           tabIndex={0}
           onClick={() => setActiveFeature(activeFeature === 2 ? null : 2)}
-          whileHover={{ y: -8, scale: 1.015 }}
+          whileHover={{ y: -6, scale: 1.02 }}
           whileTap={{ scale: 0.985 }}
         >
-          <div className="feature-card-header">
-            <div className="feature-card-icon card-icon-syllabus">
-              <IoAnalyticsOutline />
-            </div>
-            <div>
-              <div className="feature-card-title">Syllabus Analyzer</div>
-              <div className="feature-card-subtitle">Upload & analyze syllabus</div>
-            </div>
+          <div className="feature-card-icon card-icon-syllabus">
+            <IoAnalyticsOutline />
           </div>
-          <div className="feature-card-body">
-            <p className="feature-card-description">Extract chapters from syllabus PDFs to prioritize high-yield topics and map out daily study flows.</p>
-            <div className="feature-card-tags">
-              <span className="feature-mini-tag">PDF Scanner</span>
-              <span className="feature-mini-tag">Topic Prioritizer</span>
-            </div>
-          </div>
+          <div className="feature-card-title">Syllabus Scan</div>
+          <div className="feature-card-subtitle">Topic Prioritizer</div>
           <div className="feature-card-action">
             <button className="btn-secondary" onClick={() => openMode('syllabus')}>
-              Upload Syllabus <IoChevronForward style={{ marginLeft: '4px', fontSize: '0.85rem' }} />
+              Scan <IoChevronForward style={{ marginLeft: '2px' }} />
             </button>
-            {activeFeature === 2 && <span className="feature-popout-tag">Pop-out view enabled</span>}
+            {activeFeature === 2 && <span className="feature-popout-tag">Active</span>}
           </div>
         </motion.div>
 
@@ -640,30 +607,19 @@ export default function EducoAssist() {
           role="button"
           tabIndex={0}
           onClick={() => setActiveFeature(activeFeature === 3 ? null : 3)}
-          whileHover={{ y: -8, scale: 1.015 }}
+          whileHover={{ y: -6, scale: 1.02 }}
           whileTap={{ scale: 0.985 }}
         >
-          <div className="feature-card-header">
-            <div className="feature-card-icon card-icon-voice">
-              <IoMicOutline />
-            </div>
-            <div>
-              <div className="feature-card-title">Voice Chat AI</div>
-              <div className="feature-card-subtitle">Talk to your AI tutor</div>
-            </div>
+          <div className="feature-card-icon card-icon-voice">
+            <IoMicOutline />
           </div>
-          <div className="feature-card-body">
-            <p className="feature-card-description">Perform verbal revision mock tests, clear doubts through audio, and learn in English or Hindi.</p>
-            <div className="feature-card-tags">
-              <span className="feature-mini-tag">Voice Doubt Solving</span>
-              <span className="feature-mini-tag">Bilingual AI</span>
-            </div>
-          </div>
+          <div className="feature-card-title">Voice Chat</div>
+          <div className="feature-card-subtitle">Verbal Doubts</div>
           <div className="feature-card-action">
             <button className="btn-primary" onClick={startVoiceChat}>
-              Start Voice Chat <IoChevronForward style={{ marginLeft: '4px', fontSize: '0.85rem' }} />
+              Speak <IoChevronForward style={{ marginLeft: '2px' }} />
             </button>
-            {activeFeature === 3 && <span className="feature-popout-tag">Pop-out view enabled</span>}
+            {activeFeature === 3 && <span className="feature-popout-tag">Active</span>}
           </div>
         </motion.div>
 
@@ -673,30 +629,19 @@ export default function EducoAssist() {
           role="button"
           tabIndex={0}
           onClick={() => setActiveFeature(activeFeature === 4 ? null : 4)}
-          whileHover={{ y: -8, scale: 1.015 }}
+          whileHover={{ y: -6, scale: 1.02 }}
           whileTap={{ scale: 0.985 }}
         >
-          <div className="feature-card-header">
-            <div className="feature-card-icon card-icon-avatar">
-              <IoVideocamOutline />
-            </div>
-            <div>
-              <div className="feature-card-title">Avatar Chat (FaceTime AI)</div>
-              <div className="feature-card-subtitle">Live Visual AI Tutoring Lounge</div>
-            </div>
+          <div className="feature-card-icon card-icon-avatar">
+            <IoVideocamOutline />
           </div>
-          <div className="feature-card-body">
-            <p className="feature-card-description">Interactive video tutoring with a talking, gesture-driven avatar and a real-time responsive digital whiteboard.</p>
-            <div className="feature-card-tags">
-              <span className="feature-mini-tag">Live Whiteboard</span>
-              <span className="feature-mini-tag">Visual Avatar</span>
-            </div>
-          </div>
+          <div className="feature-card-title">Avatar Call</div>
+          <div className="feature-card-subtitle">Visual Lounge</div>
           <div className="feature-card-action">
             <Link to="/educoassist/avatar" className="btn-primary" style={{ display: 'inline-block', textAlign: 'center', width: '100%', textDecoration: 'none' }}>
-              Launch Call Lounge <IoChevronForward style={{ marginLeft: '4px', fontSize: '0.85rem' }} />
+              Launch <IoChevronForward style={{ marginLeft: '2px' }} />
             </Link>
-            {activeFeature === 4 && <span className="feature-popout-tag">Pop-out view enabled</span>}
+            {activeFeature === 4 && <span className="feature-popout-tag">Active</span>}
           </div>
         </motion.div>
       </motion.div>
