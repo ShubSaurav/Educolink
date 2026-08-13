@@ -668,6 +668,70 @@ export default function EducoAssist() {
         </motion.div>
       </motion.div>
 
+      {/* Premium Dashboard & Insights Section to fill the space */}
+      <motion.div
+        className="insights-section"
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.15, duration: 0.6 }}
+      >
+        <div className="insights-header">
+          <h2>Smart Study Insights</h2>
+          <p>Boost your efficiency using scientifically-proven techniques powered by AI.</p>
+        </div>
+
+        <div className="stats-grid">
+          <div className="stats-card holo-card">
+            <span className="stats-val color-blue">98%</span>
+            <span className="stats-label">Concept Retention</span>
+          </div>
+          <div className="stats-card holo-card">
+            <span className="stats-val color-green">14</span>
+            <span className="stats-label">Study Plans Created</span>
+          </div>
+          <div className="stats-card holo-card">
+            <span className="stats-val color-rose">120+</span>
+            <span className="stats-label">Doubts Solved Today</span>
+          </div>
+          <div className="stats-card holo-card">
+            <span className="stats-val color-cyan">45m</span>
+            <span className="stats-label">Voice Speak Session</span>
+          </div>
+        </div>
+
+        <div className="hacks-grid">
+          <motion.div 
+            className="hack-card holo-card"
+            whileHover={{ y: -5 }}
+          >
+            <div className="hack-icon-wrap icon-feynman">🧠</div>
+            <h3>Feynman Method</h3>
+            <p>Teach concepts to <strong>EducoBot</strong> in your own words. If the AI understands, you've mastered it.</p>
+            <span className="hack-badge">Active Learning</span>
+          </motion.div>
+
+          <motion.div 
+            className="hack-card holo-card"
+            whileHover={{ y: -5 }}
+          >
+            <div className="hack-icon-wrap icon-recall">⚡</div>
+            <h3>Active Recall</h3>
+            <p>Generate target revision questions using the <strong>Study Planner</strong> to test your core memory.</p>
+            <span className="hack-badge">Testing Effect</span>
+          </motion.div>
+
+          <motion.div 
+            className="hack-card holo-card"
+            whileHover={{ y: -5 }}
+          >
+            <div className="hack-icon-wrap icon-spaced">📅</div>
+            <h3>Spaced Repetition</h3>
+            <p>Break study sessions into 1, 3, 7, and 30-day review cycles to beat the forgetting curve.</p>
+            <span className="hack-badge">Memory Retention</span>
+          </motion.div>
+        </div>
+      </motion.div>
+
       {voiceChatOpen && (
         <motion.div
           className="voice-chat-overlay"

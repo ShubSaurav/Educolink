@@ -6299,4 +6299,149 @@
   color: #fff;
 }
 
+/* Insights Dashboard & Pedagogy Section */
+.insights-section {
+  margin-top: 3.5rem;
+  margin-bottom: 3.5rem;
+  width: 100%;
+}
+
+.insights-header {
+  margin-bottom: 2rem;
+  text-align: left;
+}
+
+.insights-header h2 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #1e293b;
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.02em;
+}
+
+.insights-header p {
+  font-size: 0.95rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+/* Stats Counter Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+  margin-bottom: 2.25rem;
+}
+
+.stats-card {
+  padding: 1.5rem 1.25rem !important;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1px solid rgba(87, 77, 179, 0.08) !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02), inset 0 1px 0 rgba(255,255,255,0.7) !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.stats-val {
+  font-size: 1.85rem;
+  font-weight: 800;
+  margin-bottom: 0.25rem;
+  letter-spacing: -0.02em;
+}
+
+.stats-val.color-blue { color: #6366f1; }
+.stats-val.color-green { color: #10b981; }
+.stats-val.color-rose { color: #ec4899; }
+.stats-val.color-cyan { color: #06b6d4; }
+
+.stats-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+/* Pedagogy Hacks Grid */
+.hacks-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.hack-card {
+  padding: 1.75rem !important;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid rgba(87, 77, 179, 0.08) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.03), inset 0 1px 0 rgba(255,255,255,0.7) !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  transition: all 0.3s ease;
+}
+
+.hack-card:hover {
+  border-color: rgba(87, 77, 179, 0.25) !important;
+  box-shadow: 0 12px 30px rgba(87, 77, 179, 0.08), inset 0 1px 0 rgba(255,255,255,0.7) !important;
+}
+
+.hack-icon-wrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  margin-bottom: 1.15rem;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+.icon-feynman { background: rgba(99, 102, 241, 0.08); }
+.icon-recall { background: rgba(16, 185, 129, 0.08); }
+.icon-spaced { background: rgba(236, 72, 153, 0.08); }
+
+.hack-card h3 {
+  font-size: 1.1rem;
+  font-weight: 750;
+  color: #1e293b;
+  margin-bottom: 0.5rem;
+}
+
+.hack-card p {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #64748b;
+  margin-bottom: 1.25rem;
+  flex: 1;
+}
+
+.hack-badge {
+  font-size: 0.65rem;
+  font-weight: 750;
+  color: #4b4880;
+  background: rgba(87, 77, 179, 0.08);
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Responsiveness overrides */
+@media (max-width: 950px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hacks-grid {
+    grid-template-columns: 1fr;
+    gap: 1.15rem;
+  }
+}
+
+
 
