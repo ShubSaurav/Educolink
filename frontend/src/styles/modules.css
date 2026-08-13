@@ -6054,11 +6054,10 @@
    ========================================================================== */
 .feature-grid {
   display: grid !important;
-  grid-template-columns: repeat(5, 1fr) !important;
-  gap: 0.85rem !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 1.15rem !important;
   margin-bottom: 2.5rem !important;
 }
-
 @media (max-width: 950px) {
   .feature-grid {
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important;

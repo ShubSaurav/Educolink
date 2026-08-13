@@ -580,28 +580,6 @@ export default function EducoAssist() {
         </motion.div>
 
         <motion.div
-          className={`feature-card holo-card feature-card-popout card-syllabus ${activeFeature === 2 ? 'is-active' : ''}`}
-          variants={item}
-          role="button"
-          tabIndex={0}
-          onClick={() => setActiveFeature(activeFeature === 2 ? null : 2)}
-          whileHover={{ y: -6, scale: 1.02 }}
-          whileTap={{ scale: 0.985 }}
-        >
-          <div className="feature-card-icon card-icon-syllabus">
-            <IoAnalyticsOutline />
-          </div>
-          <div className="feature-card-title">Syllabus Scan</div>
-          <div className="feature-card-subtitle">Topic Prioritizer</div>
-          <div className="feature-card-action">
-            <button className="btn-secondary" onClick={() => openMode('syllabus')}>
-              Scan <IoChevronForward style={{ marginLeft: '2px' }} />
-            </button>
-            {activeFeature === 2 && <span className="feature-popout-tag">Active</span>}
-          </div>
-        </motion.div>
-
-        <motion.div
           className={`feature-card holo-card feature-card-popout card-voice ${activeFeature === 3 ? 'is-active' : ''}`}
           variants={item}
           role="button"
@@ -707,30 +685,19 @@ export default function EducoAssist() {
         animate={{ opacity: 1, y: 0 }}
       >
         <div className="tools-workbench-header">
-          <h3>{mode === 'plan' ? 'AI Study Planner' : mode === 'syllabus' ? 'Syllabus Analyzer' : 'EducoBot Chat'}</h3>
+          <h3>{mode === 'plan' ? 'AI Study Planner' : 'EducoBot Chat'}</h3>
           <div className="tools-chip-row">
             <button className={`tools-chip ${mode === 'chat' ? 'active' : ''}`} onClick={() => setMode('chat')}>Chat</button>
             <button className={`tools-chip ${mode === 'plan' ? 'active' : ''}`} onClick={() => setMode('plan')}>Plan</button>
-            <button className={`tools-chip ${mode === 'syllabus' ? 'active' : ''}`} onClick={() => setMode('syllabus')}>Syllabus</button>
           </div>
         </div>
 
-        <div className={`tools-panel workbench-holo ${mode !== 'syllabus' ? 'workbench-holo-active' : ''}`} style={{ marginTop: 'var(--space-4)' }}>
-          <label className="tools-label">{mode === 'syllabus' ? 'Syllabus Analyzer (Grok)' : 'Ask EducoAssist (Grok)'}</label>
+        <div className="tools-panel workbench-holo workbench-holo-active" style={{ marginTop: 'var(--space-4)' }}>
+          <label className="tools-label">Ask EducoAssist (Grok)</label>
           <div className="educoassist-meta-row">
-            {mode === 'syllabus' ? (
-              <>
-                <span className="educoassist-pill">Upload syllabus PDF</span>
-                <span className="educoassist-pill">AI study roadmap</span>
-                <span className="educoassist-pill">Priority-based suggestions</span>
-              </>
-            ) : (
-              <>
-                <span className="educoassist-pill">Structured Answers</span>
-                <span className="educoassist-pill">Worked Examples</span>
-                <span className="educoassist-pill">Subject Expert Mode</span>
-              </>
-            )}
+            <span className="educoassist-pill">Structured Answers</span>
+            <span className="educoassist-pill">Worked Examples</span>
+            <span className="educoassist-pill">Subject Expert Mode</span>
           </div>
 
           <div className="educoassist-control-grid">
@@ -763,57 +730,29 @@ export default function EducoAssist() {
           </div>
 
           <div className="tools-action-row">
-            {mode !== 'syllabus' && (
-              <button className="btn-secondary" type="button" onClick={fillPromptFromLibrary}>
-                Use Subject Example
-              </button>
-            )}
+            <button className="btn-secondary" type="button" onClick={fillPromptFromLibrary}>
+              Use Subject Example
+            </button>
           </div>
 
-          {mode === 'syllabus' ? (
-            <>
-              <div className="tools-list-item" style={{ marginBottom: '0.8rem' }}>
-                <label className="tools-label" style={{ marginBottom: '0.45rem', display: 'block' }}>Upload Syllabus PDF</label>
-                <input
-                  type="file"
-                  accept=".pdf,.txt"
-                  onChange={handleSyllabusUpload}
-                  className="tools-input"
-                />
-                {syllabusFile && (
-                  <div style={{ marginTop: '0.45rem', fontSize: '0.9rem', color: '#4b4880' }}>
-                    Selected: {syllabusFile.name}
-                  </div>
-                )}
-              </div>
-              <div className="tools-action-row">
-                <button className="btn-primary" onClick={runSyllabusAnalyzer} disabled={loading}>
-                  <IoDocumentOutline /> {loading ? 'Analyzing...' : 'Upload & Analyze Syllabus'}
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <textarea
-                className="tools-textarea"
-                placeholder={(PROMPT_LIBRARY[subject] || PROMPT_LIBRARY.General)[mode]}
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-              />
-              <div className="tools-action-row">
-                <button className="btn-primary" onClick={runAssist} disabled={loading}>
-                  <IoSendOutline /> {loading ? 'Thinking...' : 'Ask Grok'}
-                </button>
-              </div>
-            </>
-          )}
+          <textarea
+            className="tools-textarea"
+            placeholder={(PROMPT_LIBRARY[subject] || PROMPT_LIBRARY.General)[mode]}
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+          />
+          <div className="tools-action-row">
+            <button className="btn-primary" onClick={runAssist} disabled={loading}>
+              <IoSendOutline /> {loading ? 'Thinking...' : 'Ask Grok'}
+            </button>
+          </div>
           {error && <div className="upload-message error">{error}</div>}
           {!!answer && (
-            <div className={`educoassist-response ${mode !== 'syllabus' ? 'response-holo' : ''}`}>
+            <div className="educoassist-response response-holo">
               <div className="educoassist-response-header">
                 <div>
                   <span>{subject} expert response</span>
-                  <span>{mode === 'plan' ? 'Study Plan' : mode === 'syllabus' ? 'Syllabus Roadmap' : 'Doubt Solved'}</span>
+                  <span>{mode === 'plan' ? 'Study Plan' : 'Doubt Solved'}</span>
                 </div>
                 {mode === 'plan' && (
                   <div className="download-menu-container" ref={downloadRef}>
@@ -848,121 +787,9 @@ export default function EducoAssist() {
                   </div>
                 )}
               </div>
-              {mode === 'syllabus' && syllabusInfo && (
-                <div className="tools-list-item" style={{ marginBottom: '0.65rem', background: 'rgba(87,77,179,0.06)' }}>
-                  File: {syllabusInfo.fileName} | Extracted text: {syllabusInfo.extractedChars} chars
-                </div>
-              )}
-              {mode === 'syllabus' ? (
-                <div className="syllabus-visual-wrap hologram-theme">
-                  <div className="syllabus-grid-top">
-                    <motion.div
-                      className="syllabus-card snapshot holo-card"
-                      animate={{ y: [0, -4, 0] }}
-                      transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-                      whileHover={{ scale: 1.015, rotateX: 2, rotateY: -2, y: -6 }}
-                      style={{ transformStyle: 'preserve-3d', willChange: 'transform' }}
-                    >
-                      <h4>Syllabus Snapshot</h4>
-                      {syllabusVisual?.snapshot?.length ? syllabusVisual.snapshot.map((line, idx) => (
-                        <div key={`snap-${idx}`} className="syllabus-line">{line}</div>
-                      )) : <div className="syllabus-line">No snapshot points found.</div>}
-                    </motion.div>
-
-                    <motion.div
-                      className="syllabus-card priorities holo-card"
-                      animate={{ y: [0, 5, 0] }}
-                      transition={{ duration: 6.2, repeat: Infinity, ease: 'easeInOut' }}
-                      whileHover={{ scale: 1.015, rotateX: -2, rotateY: 2, y: -6 }}
-                      style={{ transformStyle: 'preserve-3d', willChange: 'transform' }}
-                    >
-                      <h4>Priority Buckets</h4>
-                      <div className="priority-lanes">
-                        <div className="priority-lane high">
-                          <strong>High</strong>
-                          {syllabusVisual?.priorities?.high?.length ? syllabusVisual.priorities.high.slice(0, 4).map((line, idx) => (
-                            <div key={`high-${idx}`} className="syllabus-chip">{line}</div>
-                          )) : <div className="syllabus-chip muted">No items</div>}
-                        </div>
-                        <div className="priority-lane medium">
-                          <strong>Medium</strong>
-                          {syllabusVisual?.priorities?.medium?.length ? syllabusVisual.priorities.medium.slice(0, 4).map((line, idx) => (
-                            <div key={`med-${idx}`} className="syllabus-chip">{line}</div>
-                          )) : <div className="syllabus-chip muted">No items</div>}
-                        </div>
-                        <div className="priority-lane low">
-                          <strong>Low</strong>
-                          {syllabusVisual?.priorities?.low?.length ? syllabusVisual.priorities.low.slice(0, 4).map((line, idx) => (
-                            <div key={`low-${idx}`} className="syllabus-chip">{line}</div>
-                          )) : <div className="syllabus-chip muted">No items</div>}
-                        </div>
-                      </div>
-                    </motion.div>
-                  </div>
-
-                  <motion.div
-                    className="syllabus-card roadmap holo-card"
-                    animate={{ y: [0, -3, 0] }}
-                    transition={{ duration: 6.8, repeat: Infinity, ease: 'easeInOut' }}
-                    whileHover={{ scale: 1.01, rotateX: 1.5, rotateY: -1.5, y: -5 }}
-                    style={{ transformStyle: 'preserve-3d', willChange: 'transform' }}
-                  >
-                    <h4>4-Week Roadmap</h4>
-                    <div className="roadmap-row">
-                      {syllabusVisual?.weeks?.length ? syllabusVisual.weeks.map((week, idx) => (
-                        <div key={`week-${idx}`} className="roadmap-week">
-                          <div className="roadmap-week-title">{week.title}</div>
-                          {week.tasks.slice(0, 3).map((task, taskIdx) => (
-                            <div key={`week-${idx}-task-${taskIdx}`} className="roadmap-task">{task}</div>
-                          ))}
-                        </div>
-                      )) : <div className="roadmap-task">No weekly roadmap lines found.</div>}
-                    </div>
-                  </motion.div>
-
-                  <div className="syllabus-grid-bottom">
-                    <motion.div
-                      className="syllabus-card flow holo-card"
-                      animate={{ y: [0, 4, 0] }}
-                      transition={{ duration: 5.9, repeat: Infinity, ease: 'easeInOut' }}
-                      whileHover={{ scale: 1.015, rotateX: 2, rotateY: 1.5, y: -6 }}
-                      style={{ transformStyle: 'preserve-3d', willChange: 'transform' }}
-                    >
-                      <h4>Daily Study Flow</h4>
-                      <div className="flow-line-wrap">
-                        {syllabusVisual?.flowSteps?.length ? syllabusVisual.flowSteps.map((step, idx) => (
-                          <div key={`flow-${idx}`} className="flow-step">
-                            <span className="flow-index">{idx + 1}</span>
-                            <span>{step}</span>
-                          </div>
-                        )) : <div className="flow-step"><span className="flow-index">1</span><span>No flowchart steps found.</span></div>}
-                      </div>
-                    </motion.div>
-
-                    <motion.div
-                      className="syllabus-card revision holo-card"
-                      animate={{ y: [0, -5, 0] }}
-                      transition={{ duration: 6.4, repeat: Infinity, ease: 'easeInOut' }}
-                      whileHover={{ scale: 1.01, rotateX: -1.5, rotateY: -1.5, y: -6 }}
-                      style={{ transformStyle: 'preserve-3d', willChange: 'transform' }}
-                    >
-                      <h4>Revision + Test Strategy</h4>
-                      {syllabusVisual?.revision?.length ? syllabusVisual.revision.map((line, idx) => (
-                        <div key={`rev-${idx}`} className="syllabus-line">{line}</div>
-                      )) : <div className="syllabus-line">No revision points found.</div>}
-                    </motion.div>
-                  </div>
-
-                  <details className="syllabus-raw-details">
-                    <summary>View raw AI response</summary>
-                    <div className="tools-list-item" style={{ whiteSpace: 'pre-wrap' }}>{answer}</div>
-                  </details>
-                </div>
-              ) : (
-                <div className="tools-list-item" style={{ whiteSpace: 'pre-wrap' }}>
-                  {answer}
-                </div>
-              )}
+              <div className="tools-list-item" style={{ whiteSpace: 'pre-wrap' }}>
+                {answer}
+              </div>
             </div>
           )}
         </div>
