@@ -5758,63 +5758,79 @@
 }
 .ac-whiteboard-body {
   flex: 1;
-  background: #06060c;
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 16px;
-  padding: 1.5rem;
+  background: #152219 !important; /* Chalkboard Green */
+  border: 12px solid #5c4033 !important; /* Wooden Frame border */
+  border-radius: 20px !important;
+  padding: 1.75rem;
   overflow-y: auto;
   position: relative;
-  box-shadow: inset 0 4px 20px rgba(0,0,0,0.5);
+  box-shadow: inset 0 0 35px rgba(0,0,0,0.92), 0 10px 25px rgba(0,0,0,0.3) !important;
 }
-.ac-whiteboard-body.professor { background: #0c140d; border-color: rgba(76, 175, 80, 0.15); }
-.ac-whiteboard-body.coder { background: #040805; border-color: rgba(0, 255, 65, 0.15); }
-.ac-whiteboard-body.scientist { background: #060e14; border-color: rgba(0, 188, 212, 0.15); }
-.ac-whiteboard-body.gamer { background: #0d0c14; border-color: rgba(156, 39, 176, 0.15); }
-.ac-whiteboard-body.calm { background: #0f1414; border-color: rgba(0, 150, 136, 0.15); }
-.ac-whiteboard-body.superhero { background: #140d0c; border-color: rgba(244, 67, 54, 0.15); }
 
 .ac-whiteboard-content {
-  font-family: 'Outfit', sans-serif;
-  color: #f0f0f5;
-  font-size: 1rem;
-  line-height: 1.6;
+  font-family: 'Architects Daughter', cursive, sans-serif !important;
+  color: #f1f5f9;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.15);
 }
 
 /* Whiteboard elements */
 .ac-wb-heading {
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 700;
-  color: #ffd54f;
+  color: #fef08a !important; /* Yellow Chalk */
   margin-top: 0;
-  margin-bottom: 1rem;
-  border-bottom: 1px dashed rgba(255,255,255,0.15);
+  margin-bottom: 1.15rem;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
   padding-bottom: .4rem;
 }
+.ac-wb-text {
+  font-size: 1.05rem !important;
+  color: #f8fafc !important;
+  line-height: 1.65;
+  margin-bottom: 0.8rem;
+}
 .ac-wb-code {
-  font-family: 'Fira Code', 'Courier New', monospace;
-  background: #121224;
-  border: 1px solid rgba(255,255,255,0.1);
+  font-family: 'Fira Code', monospace !important;
+  background: rgba(0, 0, 0, 0.4) !important;
+  border: 1px dashed rgba(255, 255, 255, 0.15) !important;
   border-radius: 8px;
-  padding: 1rem;
-  color: #a8ffb2;
-  margin: 1rem 0;
+  padding: 1.15rem;
+  color: #f8fafc !important;
+  margin: 1.25rem 0;
   white-space: pre-wrap;
   word-break: break-all;
   font-size: .88rem;
-  line-height: 1.4;
+  line-height: 1.45;
+  text-shadow: none !important;
 }
+
+/* Chalk Code Highlighting */
+.ac-wb-code .chalk-keyword {
+  color: #67e8f9 !important; /* Cyan keyword */
+  font-weight: 700;
+}
+.ac-wb-code .chalk-comment {
+  color: #86efac !important; /* Soft green comments */
+  font-style: italic;
+}
+.ac-wb-code .chalk-string {
+  color: #fca5a5 !important; /* Soft red string literals */
+}
+
 .ac-wb-formula {
   display: flex;
   justify-content: center;
   align-items: center;
-  background: rgba(255, 213, 79, 0.05);
-  border: 1px solid rgba(255, 213, 79, 0.2);
-  color: #ffd54f;
-  font-size: 1.4rem;
+  background: rgba(254, 240, 138, 0.03);
+  border: 1px dashed rgba(254, 240, 138, 0.35);
+  color: #fef08a;
+  font-size: 1.55rem;
   font-weight: 600;
   border-radius: 12px;
-  padding: 1rem;
-  margin: 1.2rem 0;
+  padding: 1.15rem;
+  margin: 1.35rem 0;
   letter-spacing: 1px;
 }
 .ac-wb-array-container {
@@ -5838,10 +5854,33 @@
   transition: all 0.3s;
 }
 .ac-wb-array-box.highlight {
-  border-color: #ffd54f;
-  background: rgba(255,213,79,0.25);
+  border-color: #fef08a;
+  background: rgba(254, 240, 138, 0.15);
   transform: scale(1.08);
-  box-shadow: 0 0 10px rgba(255,213,79,0.3);
+  box-shadow: 0 0 10px rgba(254, 240, 138, 0.2);
+}
+
+/* Flashing Writing Cursor stylus effect */
+.writing-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 16px;
+  background: #fef08a;
+  margin-left: 4px;
+  animation: chalkPulse 0.4s infinite alternate;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+@keyframes chalkPulse {
+  0% {
+    opacity: 0.3;
+    box-shadow: 0 0 2px #fef08a;
+  }
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 8px #fef08a;
+  }
 }
 
 /* User Pip Webcam Feed */

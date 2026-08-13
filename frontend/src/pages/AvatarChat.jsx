@@ -43,7 +43,13 @@ export default function AvatarChat() {
   const [speakText, setSpeakText] = useState('Hi! Select a topic and talk to me.');
 
   // Live Whiteboard data
-  const [whiteboardData, setWhiteboardData] = useState([]); // Array of parsed directives e.g. { type: 'heading', value: 'Binary Search' }
+  const [wbQueue, setWbQueue] = useState([]);
+  const [whiteboardData, setWhiteboardData] = useState([
+    { type: 'heading', value: `Welcome to ${MENTOR.name}'s Lecture` },
+    { type: 'text', value: 'Ready to write equations, draw structures, or review code. Ask me a question to begin!' }
+  ]);
+  const [currentTypingItem, setCurrentTypingItem] = useState(null);
+  const [typingIndex, setTypingIndex] = useState(0);
   const whiteboardEndRef = useRef(null);
 
   // Speech APIs
@@ -84,6 +90,60 @@ export default function AvatarChat() {
     return () => clearInterval(speakInterval);
   }, [isSpeaking]);
 
+  // Chalk Blackboard gradual typing effect
+  useEffect(() => {
+    if (wbQueue.length > 0 && !currentTypingItem) {
+      const nextItem = wbQueue[0];
+      setWbQueue(prev => prev.slice(1));
+      
+      if (nextItem.type === 'heading') {
+        setWhiteboardData(prev => [...prev, nextItem]);
+      } else {
+        const placeholder = { type: nextItem.type, value: '', isTyping: true };
+        setWhiteboardData(prev => [...prev, placeholder]);
+        setCurrentTypingItem(nextItem);
+        setTypingIndex(0);
+      }
+    }
+  }, [wbQueue, currentTypingItem]);
+
+  useEffect(() => {
+    if (!currentTypingItem) return;
+
+    const timer = setTimeout(() => {
+      const step = currentTypingItem.type === 'code' ? 4 : 1;
+      const nextIndex = Math.min(typingIndex + step, currentTypingItem.value.length);
+      
+      setWhiteboardData(prev => {
+        const updated = [...prev];
+        const lastIdx = updated.length - 1;
+        if (lastIdx >= 0 && updated[lastIdx].isTyping) {
+          updated[lastIdx] = {
+            ...updated[lastIdx],
+            value: currentTypingItem.value.substring(0, nextIndex)
+          };
+        }
+        return updated;
+      });
+
+      if (nextIndex >= currentTypingItem.value.length) {
+        setWhiteboardData(prev => {
+          const updated = [...prev];
+          const lastIdx = updated.length - 1;
+          if (lastIdx >= 0) {
+            updated[lastIdx].isTyping = false;
+          }
+          return updated;
+        });
+        setCurrentTypingItem(null);
+      } else {
+        setTypingIndex(nextIndex);
+      }
+    }, currentTypingItem.type === 'code' ? 12 : 25);
+
+    return () => clearTimeout(timer);
+  }, [currentTypingItem, typingIndex]);
+
   // Request microphone permission explicitly on load to guarantee Speech Recognition works
   useEffect(() => {
     navigator.mediaDevices.getUserMedia({ audio: true })
@@ -98,15 +158,17 @@ export default function AvatarChat() {
   // Setup Web Speech APIs
   const getSpeechRecognition = () => window.SpeechRecognition || window.webkitSpeechRecognition || null;
 
-  // Continuous loop trigger on mount
+  // Load Google handwriting fonts and trigger greeting on mount
   useEffect(() => {
+    // Append Google Font link
+    const link = document.createElement('link');
+    link.href = 'https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Fira+Code:wght@400;700&display=swap';
+    link.rel = 'stylesheet';
+    document.head.appendChild(link);
+
     setExpression('wave');
     setGesture('wave');
     setSpeakText(`Hello! I am ${MENTOR.name}, your ${MENTOR.title}. Ready to study?`);
-    setWhiteboardData([
-      { type: 'heading', value: `Welcome to ${MENTOR.name}'s Lecture` },
-      { type: 'text', value: 'Ready to write equations, draw structures, or review code. Ask me a question to begin!' }
-    ]);
     
     const greetingTimeout = setTimeout(() => {
       triggerTTS(`Hello! I am ${MENTOR.name}, your ${MENTOR.title}. Ask me anything, and let's study together!`);
@@ -114,7 +176,12 @@ export default function AvatarChat() {
       setExpression('smile');
     }, 800);
 
-    return () => clearTimeout(greetingTimeout);
+    return () => {
+      clearTimeout(greetingTimeout);
+      try {
+        document.head.removeChild(link);
+      } catch (e) {}
+    };
   }, []);
 
   const endCall = () => {
@@ -130,7 +197,7 @@ export default function AvatarChat() {
     navigate('/educoassist');
   };
 
-  // Text-To-Speech execution
+  // Text-To-Speech execution with realistic sentence-by-sentence pacing
   const triggerTTS = (textToSpeak) => {
     if (!window.speechSynthesis) return;
 
@@ -149,45 +216,89 @@ export default function AvatarChat() {
 
     if (!cleanText) return;
 
-    const utterance = new SpeechSynthesisUtterance(cleanText);
-    speechUttRef.current = utterance;
+    // Split text into sentences for natural pauses
+    const sentences = cleanText.split(/(?<=[.?!])\s+/);
 
-    // Pick a voice matching the selected language
-    const voices = window.speechSynthesis.getVoices();
-    utterance.lang = speechLang;
-    if (voices.length > 0) {
-      if (speechLang === 'hi-IN' || speechLang === 'en-IN' || speechLang === 'pa-IN') {
-        // Try to find a Hindi voice (Google हिन्दी or native hi-IN)
-        const hiVoice = voices.find(v => v.lang.startsWith('hi') || v.name.toLowerCase().includes('hindi') || v.name.includes('हिन्दी'));
-        if (hiVoice) {
-          utterance.voice = hiVoice;
-        } else {
-          // Fallback to Indian English
-          const inVoice = voices.find(v => v.lang.startsWith('en-IN') || v.name.toLowerCase().includes('india'));
-          if (inVoice) {
-            utterance.voice = inVoice;
+    const speakSentence = (idx) => {
+      if (idx >= sentences.length) {
+        setIsSpeaking(false);
+        setExpression('smile');
+        setGesture('none');
+        return;
+      }
+
+      const text = sentences[idx].trim();
+      if (!text) {
+        speakSentence(idx + 1);
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      speechUttRef.current = utterance;
+      utterance.lang = speechLang;
+
+      // Pick high quality voice matching the selected language
+      const voices = window.speechSynthesis.getVoices();
+      if (voices.length > 0) {
+        if (speechLang === 'hi-IN' || speechLang === 'en-IN' || speechLang === 'pa-IN') {
+          const hiVoice = voices.find(v => v.lang.startsWith('hi') || v.name.toLowerCase().includes('hindi') || v.name.includes('हिन्दी'));
+          if (hiVoice) {
+            utterance.voice = hiVoice;
           } else {
-            utterance.voice = voices[0];
+            const inVoice = voices.find(v => v.lang.startsWith('en-IN') || v.name.toLowerCase().includes('india'));
+            if (inVoice) {
+              utterance.voice = inVoice;
+            } else {
+              utterance.voice = voices[0];
+            }
+          }
+          utterance.rate = 0.86; // Slower rate for clear pronunciation in Indian voices
+        } else {
+          const enVoice = voices.find(v => v.name.includes('Google US English') || v.lang.startsWith('en-US') || v.lang.startsWith('en') || v.name.includes('Samantha') || v.name.includes('Daniel'));
+          if (enVoice) utterance.voice = enVoice;
+          utterance.rate = 0.88; // Slower rate for clear pronunciation in US/UK English
+        }
+      }
+
+      utterance.onstart = () => {
+        setIsSpeaking(true);
+        // Sync expressions and gestures with semantic keywords
+        const lowerText = text.toLowerCase();
+        if (lowerText.includes('?') || lowerText.includes('why') || lowerText.includes('how') || lowerText.includes('think')) {
+          setExpression('think');
+          setGesture('point');
+        } else if (lowerText.includes('!') || lowerText.includes('great') || lowerText.includes('wow') || lowerText.includes('excellent')) {
+          setExpression('surprise');
+          setGesture('thumbs_up');
+        } else if (lowerText.includes('hello') || lowerText.includes('hi ') || lowerText.includes('welcome')) {
+          setExpression('smile');
+          setGesture('wave');
+        } else {
+          setExpression('smile');
+          // Randomly point at the board to simulate teaching
+          if (Math.random() > 0.6) {
+            setGesture('point');
+          } else {
+            setGesture('none');
           }
         }
-        utterance.rate = 0.90;
-      } else {
-        // English voice
-        const enVoice = voices.find(v => v.name.includes('Google US English') || v.lang.startsWith('en-US') || v.lang.startsWith('en'));
-        if (enVoice) utterance.voice = enVoice;
-        utterance.rate = 0.95;
-      }
-    }
+      };
 
-    utterance.onstart = () => setIsSpeaking(true);
-    utterance.onend = () => {
-      setIsSpeaking(false);
-      setExpression('smile');
-      setGesture('none');
+      utterance.onend = () => {
+        // Natural pause between sentences (e.g. 300ms)
+        setTimeout(() => {
+          speakSentence(idx + 1);
+        }, 300);
+      };
+
+      utterance.onerror = () => {
+        speakSentence(idx + 1);
+      };
+
+      window.speechSynthesis.speak(utterance);
     };
-    utterance.onerror = () => setIsSpeaking(false);
 
-    window.speechSynthesis.speak(utterance);
+    speakSentence(0);
   };
 
   // Speech Recognition continuous loop
@@ -311,9 +422,9 @@ export default function AvatarChat() {
     setSpeakText(cleanText);
 
     if (newWhiteboardItems.length > 0) {
-      setWhiteboardData(prev => [
+      setWbQueue(prev => [
         ...prev,
-        { type: 'heading', value: `${newExpression.toUpperCase()} - Mentor Illustration` },
+        { type: 'heading', value: 'Explanation Notes' },
         ...newWhiteboardItems
       ]);
     }
@@ -519,6 +630,28 @@ export default function AvatarChat() {
     );
   };
 
+  const renderChalkCode = (codeText, isTyping) => {
+    let escaped = codeText
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+      
+    const keywords = /\b(const|let|var|function|return|if|else|for|while|do|class|import|from|export|def|print|async|await|public|private|void|int|double|float|string)\b/g;
+    const comments = /(\/\/.*|\/\*[\s\S]*?\*\/)/g;
+    const strings = /(["'`])(.*?)\1/g;
+    
+    let html = escaped
+      .replace(comments, '<span class="chalk-comment">$1</span>')
+      .replace(strings, '<span class="chalk-string">"$2"</span>')
+      .replace(keywords, '<span class="chalk-keyword">$1</span>');
+      
+    if (isTyping) {
+      html += '<span class="writing-cursor"></span>';
+    }
+      
+    return <code dangerouslySetInnerHTML={{ __html: html }} />;
+  };
+
   return (
     <div className="ac-container">
       <div className="sr-chat-header" style={{ background: '#121226', padding: '1rem', borderBottom: '1px solid rgba(255,255,255,.05)' }}>
@@ -614,11 +747,11 @@ export default function AvatarChat() {
                   className="ac-text-override-row"
                 >
                   <input
-                    type="text"
-                    placeholder="Type a query if you can't speak..."
-                    value={userInput}
-                    onChange={(e) => setUserInput(e.target.value)}
-                    disabled={apiLoading}
+                     type="text"
+                     placeholder="Type a query if you can't speak..."
+                     value={userInput}
+                     onChange={(e) => setUserInput(e.target.value)}
+                     disabled={apiLoading}
                   />
                   <button type="submit" disabled={apiLoading || !userInput.trim()}>
                     <IoSendOutline />
@@ -641,17 +774,17 @@ export default function AvatarChat() {
                 <div className="ac-whiteboard-content">
                   {whiteboardData.map((item, idx) => {
                     if (item.type === 'heading') {
-                      return <h4 key={idx} className="ac-wb-heading">{item.value}</h4>;
+                      return <h4 key={idx} className="ac-wb-heading">{item.value}{item.isTyping && <span className="writing-cursor"></span>}</h4>;
                     }
                     if (item.type === 'code') {
                       return (
                         <pre key={idx} className="ac-wb-code">
-                          <code>{item.value}</code>
+                          {renderChalkCode(item.value, item.isTyping)}
                         </pre>
                       );
                     }
                     if (item.type === 'formula') {
-                      return <div key={idx} className="ac-wb-formula">{item.value}</div>;
+                      return <div key={idx} className="ac-wb-formula">{item.value}{item.isTyping && <span className="writing-cursor"></span>}</div>;
                     }
                     if (item.type === 'array') {
                       return (
@@ -661,10 +794,11 @@ export default function AvatarChat() {
                               {val}
                             </div>
                           ))}
+                          {item.isTyping && <span className="writing-cursor" style={{ alignSelf: 'center' }}></span>}
                         </div>
                       );
                     }
-                    return <p key={idx} style={{ margin: '0 0 .8rem', fontSize: '.92rem' }}>{item.value}</p>;
+                    return <p key={idx} className="ac-wb-text">{item.value}{item.isTyping && <span className="writing-cursor"></span>}</p>;
                   })}
                   <div ref={whiteboardEndRef} />
                 </div>
