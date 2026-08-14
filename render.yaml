@@ -12,7 +12,7 @@ services:
       - key: MONGODB_DB
         value: educolink
       - key: GROK_MODEL
-        value: llama-3.1-8b-instant
+        value: llama-3.3-70b-versatile
       - key: RAZORPAY_CURRENCY
         value: INR
       - key: RAZORPAY_PREMIUM_MONTHLY_AMOUNT

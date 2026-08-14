@@ -44,7 +44,7 @@ Set these environment variables in Render:
 - `GOOGLE_CSE_API_KEY=` if used
 - `GOOGLE_CSE_CX=` if used
 - `GROK_API_KEY=your_grok_key`
-- `GROK_MODEL=llama-3.1-8b-instant`
+- `GROK_MODEL=llama-3.3-70b-versatile`
 - `CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,https://your-frontend-domain.vercel.app`
 - `FRONTEND_APP_URL=https://your-frontend-domain.vercel.app`
 
