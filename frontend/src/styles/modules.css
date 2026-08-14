@@ -6357,8 +6357,7 @@
   bottom: 0 !important;
   right: 0 !important;
   left: 260px !important; /* Shift to the right of the site sidebar */
-  background: rgba(241, 245, 249, 0.4); /* Translucent light slate brand background */
-  backdrop-filter: blur(12px);
+  background: #f1f5f9 !important; /* Solid light slate brand color to block underlying cards */
   display: flex;
   align-items: center;
   justify-content: center;
