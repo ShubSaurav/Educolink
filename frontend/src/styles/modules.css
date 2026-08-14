@@ -6353,22 +6353,22 @@
    ========================================================================== */
 .eb-chat-overlay {
   position: fixed;
-  top: 0;
-  bottom: 0;
-  right: 0;
+  top: 80px !important; /* Shift below the site header */
+  bottom: 0 !important;
+  right: 0 !important;
   left: 260px !important; /* Shift to the right of the site sidebar */
   background: rgba(241, 245, 249, 0.4); /* Translucent light slate brand background */
   backdrop-filter: blur(12px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
+  padding: 1.5rem; /* Equal padding on all sides */
   z-index: 90;
 }
 
 .eb-chat-modal {
-  width: min(1200px, 95vw);
-  height: 85vh;
+  width: min(1200px, 100%);
+  height: calc(100% - 1rem); /* Fill the vertical space dynamically with equal spacing */
   border-radius: 24px;
   overflow: hidden;
   padding: 0 !important;
@@ -6917,7 +6917,8 @@
 
 @media (max-width: 1024px) {
   .eb-chat-overlay {
-    left: 0 !important; /* Full width when sidebar collapses */
+    left: 0 !important;
+    top: 0 !important; /* Full height on tablets/mobiles */
     z-index: 300;
   }
 }
