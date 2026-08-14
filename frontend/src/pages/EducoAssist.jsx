@@ -6,7 +6,8 @@ import {
   IoMicOutline, IoChevronForward, IoSparkles, IoBookOutline,
   IoSchoolOutline, IoLanguageOutline, IoSendOutline, IoDownloadOutline, IoChevronDown,
   IoVideocamOutline, IoPeopleOutline, IoDocumentTextOutline,
-  IoChatbubbleEllipsesOutline, IoMapOutline, IoAnalyticsOutline
+  IoChatbubbleEllipsesOutline, IoMapOutline, IoAnalyticsOutline,
+  IoAddOutline, IoTrashOutline, IoChatboxEllipsesOutline
 } from 'react-icons/io5';
 import { FloatingParticles, GradientMesh, IllustrationMind } from '../components/SVGBackgrounds/SVGBackgrounds';
 import { askEducoAssist, analyzeSyllabus } from '../services/api';
@@ -239,6 +240,27 @@ export default function EducoAssist() {
   const recognitionRef = useRef(null);
   const [mode, setMode] = useState('chat');
   const [activeFeature, setActiveFeature] = useState(null);
+  
+  // EducoBot chat sessions history states
+  const [chatSessions, setChatSessions] = useState(() => {
+    try {
+      const saved = localStorage.getItem('educobot_chat_sessions');
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      return [];
+    }
+  });
+  const [activeSessionId, setActiveSessionId] = useState(() => {
+    try {
+      return localStorage.getItem('educobot_active_session_id') || null;
+    } catch (e) {
+      return null;
+    }
+  });
+  const [chatInput, setChatInput] = useState('');
+  const [chatLoading, setChatLoading] = useState(false);
+  const [chatError, setChatError] = useState('');
+  const chatEndRef = useRef(null);
   const [subject, setSubject] = useState('General');
   const [level, setLevel] = useState('college');
   const [language, setLanguage] = useState('english');
@@ -265,6 +287,114 @@ export default function EducoAssist() {
     setAnswer('');
     setPrompt('');
     setWorkbenchOpen(true);
+  };
+
+  const activeSession = chatSessions.find((s) => s.id === activeSessionId) || null;
+  const chatMessages = activeSession ? activeSession.messages : [];
+
+  // Auto-scroll chat feed to bottom
+  useEffect(() => {
+    if (chatEndRef.current) {
+      chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [chatMessages, chatLoading]);
+
+  const saveSessions = (updated) => {
+    setChatSessions(updated);
+    localStorage.setItem('educobot_chat_sessions', JSON.stringify(updated));
+  };
+
+  const createNewChatSession = () => {
+    const newId = 'sess_' + Date.now();
+    const newSession = {
+      id: newId,
+      title: 'New Chat Session',
+      messages: []
+    };
+    const updated = [newSession, ...chatSessions];
+    saveSessions(updated);
+    setActiveSessionId(newId);
+    localStorage.setItem('educobot_active_session_id', newId);
+    return newSession;
+  };
+
+  const deleteChatSession = (id, e) => {
+    e.stopPropagation();
+    const updated = chatSessions.filter(s => s.id !== id);
+    saveSessions(updated);
+    if (activeSessionId === id) {
+      const nextActiveId = updated.length > 0 ? updated[0].id : null;
+      setActiveSessionId(nextActiveId);
+      if (nextActiveId) {
+        localStorage.setItem('educobot_active_session_id', nextActiveId);
+      } else {
+        localStorage.removeItem('educobot_active_session_id');
+      }
+    }
+  };
+
+  const sendChatMessage = async (textToSend) => {
+    const text = textToSend || chatInput.trim();
+    if (!text) return;
+
+    setChatInput('');
+    setChatError('');
+    setChatLoading(true);
+
+    let currentSession = activeSession;
+    let updatedSessions = [...chatSessions];
+
+    if (!currentSession) {
+      const newId = 'sess_' + Date.now();
+      currentSession = {
+        id: newId,
+        title: text.length > 25 ? text.substring(0, 25) + '...' : text,
+        messages: []
+      };
+      updatedSessions = [currentSession, ...updatedSessions];
+      setActiveSessionId(newId);
+      localStorage.setItem('educobot_active_session_id', newId);
+    }
+
+    const userMessage = { sender: 'user', text, timestamp: new Date().toISOString() };
+    const sessionIndex = updatedSessions.findIndex(s => s.id === currentSession.id);
+    const updatedMessages = [...updatedSessions[sessionIndex].messages, userMessage];
+    
+    updatedSessions[sessionIndex] = {
+      ...updatedSessions[sessionIndex],
+      messages: updatedMessages
+    };
+
+    if (updatedMessages.length === 1) {
+      updatedSessions[sessionIndex].title = text.length > 25 ? text.substring(0, 25) + '...' : text;
+    }
+
+    saveSessions(updatedSessions);
+
+    try {
+      const result = await askEducoAssist(text, {
+        mode: 'chat',
+        messages: updatedMessages
+      });
+
+      const tutorMessage = {
+        sender: 'bot',
+        text: result.answer || 'I am sorry, I did not receive a response.',
+        timestamp: new Date().toISOString()
+      };
+
+      const finalSessions = [...updatedSessions];
+      const activeIdx = finalSessions.findIndex(s => s.id === currentSession.id);
+      finalSessions[activeIdx] = {
+        ...finalSessions[activeIdx],
+        messages: [...finalSessions[activeIdx].messages, tutorMessage]
+      };
+      saveSessions(finalSessions);
+    } catch (err) {
+      setChatError(err.message || 'Call to EducoBot failed.');
+    } finally {
+      setChatLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -363,6 +493,59 @@ export default function EducoAssist() {
       console.error('Text download error:', err);
       alert('Failed to download text file.');
     }
+  };
+
+  const formatChatText = (text) => {
+    if (!text) return '';
+    const parts = text.split(/(```\w*\n[\s\S]*?\n```)/g);
+    
+    return parts.map((part, index) => {
+      if (part.startsWith('```')) {
+        const match = part.match(/```(\w*)\n([\s\S]*?)\n```/);
+        const language = match ? match[1] : '';
+        const code = match ? match[2] : part.slice(3, -3);
+        
+        return (
+          <pre key={index} className="eb-chat-code-block">
+            <div className="eb-chat-code-header">
+              <span>{language || 'code'}</span>
+            </div>
+            <code>{code}</code>
+          </pre>
+        );
+      }
+      
+      const lines = part.split('\n');
+      return lines.map((line, lIdx) => {
+        let content = line.trim();
+        if (!content) return <div key={lIdx} style={{ height: '0.5rem' }} />;
+        
+        if (content.startsWith('#')) {
+          const depth = (content.match(/^#+/) || ['#'])[0].length;
+          const textVal = content.replace(/^#+\s*/, '');
+          if (depth === 1) return <h1 key={lIdx} className="eb-chat-h1">{textVal}</h1>;
+          if (depth === 2) return <h2 key={lIdx} className="eb-chat-h2">{textVal}</h2>;
+          return <h3 key={lIdx} className="eb-chat-h3">{textVal}</h3>;
+        }
+        
+        if (content.startsWith('-') || content.startsWith('*')) {
+          return <li key={lIdx} className="eb-chat-li">{content.replace(/^[-*]\s*/, '')}</li>;
+        }
+
+        const boldRegex = /\*\*(.*?)\*\*/g;
+        const inlineCodeRegex = /`([^`]+)`/g;
+        let hasBoldOrCode = boldRegex.test(content) || inlineCodeRegex.test(content);
+        
+        if (hasBoldOrCode) {
+          let html = content
+            .replace(boldRegex, '<strong>$1</strong>')
+            .replace(inlineCodeRegex, '<code class="eb-chat-inline-code">$1</code>');
+          return <p key={lIdx} className="eb-chat-p" dangerouslySetInnerHTML={{ __html: html }} />;
+        }
+
+        return <p key={lIdx} className="eb-chat-p">{content}</p>;
+      });
+    });
   };
 
   const startVoiceChat = () => {
@@ -738,7 +921,149 @@ export default function EducoAssist() {
         </motion.div>
       )}
 
-      {workbenchOpen && (
+      {workbenchOpen && mode === 'chat' && (
+        <motion.div
+          className="eb-chat-overlay"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={() => setWorkbenchOpen(false)}
+        >
+          <motion.div
+            className="eb-chat-modal holo-card"
+            initial={{ scale: 0.94, y: 15, opacity: 0 }}
+            animate={{ scale: 1, y: 0, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 240, damping: 22 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="eb-chat-layout">
+              {/* Left Sidebar */}
+              <div className="eb-sidebar">
+                <button className="eb-btn-new-chat" onClick={createNewChatSession}>
+                  <IoAddOutline /> New Chat
+                </button>
+                <div className="eb-sidebar-list">
+                  {chatSessions.map((session) => (
+                    <div
+                      key={session.id}
+                      className={`eb-sidebar-item ${session.id === activeSessionId ? 'active' : ''}`}
+                      onClick={() => {
+                        setActiveSessionId(session.id);
+                        localStorage.setItem('educobot_active_session_id', session.id);
+                      }}
+                    >
+                      <IoChatboxEllipsesOutline className="eb-sidebar-icon" />
+                      <span className="eb-sidebar-title">{session.title}</span>
+                      <button className="eb-btn-delete" onClick={(e) => deleteChatSession(session.id, e)} title="Delete chat">
+                        <IoTrashOutline />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <div className="eb-sidebar-footer">
+                  <div className="eb-user-info">
+                    <div className="eb-user-avatar">👨‍🎓</div>
+                    <div className="eb-user-details">
+                      <div className="eb-user-name">EducoLink Student</div>
+                      <div className="eb-user-sub">Academic Lounge</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Main Chat Feed */}
+              <div className="eb-workspace">
+                <div className="eb-workspace-header">
+                  <div>
+                    <h3>🤖 EducoBot Chat</h3>
+                    <p>Conversational AI learning assistant. Auto-detects subject and language context.</p>
+                  </div>
+                  <button className="eb-btn-close" onClick={() => setWorkbenchOpen(false)}>Close</button>
+                </div>
+
+                <div className="eb-messages-container">
+                  {chatMessages.length === 0 ? (
+                    <div className="eb-empty-state">
+                      <div className="eb-empty-icon">🤖</div>
+                      <h2>How can I help you today?</h2>
+                      <p>Ask me anything about your homework, coding tasks, or complex definitions. I am here to explain.</p>
+                      
+                      <div className="eb-quick-chips">
+                        <button className="eb-quick-chip" onClick={() => sendChatMessage('Explain Binary Search algorithm with a simple example and code')}>
+                          <span>🔍</span> Explain Binary Search
+                        </button>
+                        <button className="eb-quick-chip" onClick={() => sendChatMessage('Write a JavaScript function to filter even numbers from an array')}>
+                          <span>💻</span> JS Array Filter Code
+                        </button>
+                        <button className="eb-quick-chip" onClick={() => sendChatMessage('Explain photosynthesis in simple terms for a school test')}>
+                          <span>🌱</span> Explain Photosynthesis
+                        </button>
+                        <button className="eb-quick-chip" onClick={() => sendChatMessage('Summarize Newtons three laws of motion with examples')}>
+                          <span>🍎</span> Newton's Three Laws
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="eb-messages-feed">
+                      {chatMessages.map((msg, idx) => (
+                        <div key={idx} className={`eb-message-row ${msg.sender}`}>
+                          <div className="eb-message-avatar">
+                            {msg.sender === 'user' ? '👤' : '🤖'}
+                          </div>
+                          <div className="eb-message-bubble">
+                            <div className="eb-message-text">
+                              {msg.sender === 'bot' ? formatChatText(msg.text) : msg.text}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                      {chatLoading && (
+                        <div className="eb-message-row bot">
+                          <div className="eb-message-avatar">🤖</div>
+                          <div className="eb-message-bubble typing">
+                            <div className="eb-typing-indicator">
+                              <span></span>
+                              <span></span>
+                              <span></span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      {chatError && (
+                        <div className="eb-chat-error-row">
+                          <p>⚠️ {chatError}</p>
+                        </div>
+                      )}
+                      <div ref={chatEndRef} />
+                    </div>
+                  )}
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    sendChatMessage();
+                  }}
+                  className="eb-input-bar-form"
+                >
+                  <input
+                    type="text"
+                    value={chatInput}
+                    onChange={(e) => setChatInput(e.target.value)}
+                    placeholder="Message EducoBot..."
+                    disabled={chatLoading}
+                  />
+                  <button type="submit" disabled={chatLoading || !chatInput.trim()}>
+                    <IoSendOutline />
+                  </button>
+                </form>
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+
+      {workbenchOpen && mode === 'plan' && (
         <motion.div
           className="workbench-overlay"
           initial={{ opacity: 0 }}
@@ -754,7 +1079,7 @@ export default function EducoAssist() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="workbench-modal-header">
-              <h3>{mode === 'plan' ? 'AI Study Planner' : 'EducoBot Chat'}</h3>
+              <h3>AI Study Planner</h3>
               <button className="btn-secondary" onClick={() => setWorkbenchOpen(false)}>Close</button>
             </div>
             
@@ -821,40 +1146,38 @@ export default function EducoAssist() {
                   <div className="educoassist-response-header">
                     <div>
                       <span>{subject} expert response</span>
-                      <span>{mode === 'plan' ? 'Study Plan' : 'Doubt Solved'}</span>
+                      <span>Study Plan</span>
                     </div>
-                    {mode === 'plan' && (
-                      <div className="download-menu-container" ref={downloadRef}>
-                        <button className="btn-secondary" onClick={() => setShowDownloadMenu(!showDownloadMenu)} style={{ padding: '0.55rem 1rem', display: 'flex', alignItems: 'center', gap: '0.35rem', whiteSpace: 'nowrap' }}>
-                          <IoDownloadOutline style={{ fontSize: '1rem' }} /> Download <IoChevronDown style={{ fontSize: '0.8rem' }} />
-                        </button>
-                        {showDownloadMenu && (
-                          <div className="download-menu-dropdown">
-                            <button className="download-menu-item" onClick={handleDownloadMindmap}>
-                              <span className="download-menu-icon">🗺️</span>
-                              <div>
-                                <div className="download-menu-title">SVG Mindmap</div>
-                                <div className="download-menu-desc">Visual mindmap (scalable)</div>
-                              </div>
-                            </button>
-                            <button className="download-menu-item" onClick={handleDownloadPDF}>
-                              <span className="download-menu-icon">📄</span>
-                              <div>
-                                <div className="download-menu-title">HTML Document</div>
-                                <div className="download-menu-desc">Print-friendly document</div>
-                              </div>
-                            </button>
-                            <button className="download-menu-item" onClick={handleDownloadText}>
-                              <span className="download-menu-icon">📝</span>
-                              <div>
-                                <div className="download-menu-title">Text File</div>
-                                <div className="download-menu-desc">Plain text format</div>
-                              </div>
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    )}
+                    <div className="download-menu-container" ref={downloadRef}>
+                      <button className="btn-secondary" onClick={() => setShowDownloadMenu(!showDownloadMenu)} style={{ padding: '0.55rem 1rem', display: 'flex', alignItems: 'center', gap: '0.35rem', whiteSpace: 'nowrap' }}>
+                        <IoDownloadOutline style={{ fontSize: '1rem' }} /> Download <IoChevronDown style={{ fontSize: '0.8rem' }} />
+                      </button>
+                      {showDownloadMenu && (
+                        <div className="download-menu-dropdown">
+                          <button className="download-menu-item" onClick={handleDownloadMindmap}>
+                            <span className="download-menu-icon">🗺️</span>
+                            <div>
+                              <div className="download-menu-title">SVG Mindmap</div>
+                              <div className="download-menu-desc">Visual mindmap (scalable)</div>
+                            </div>
+                          </button>
+                          <button className="download-menu-item" onClick={handleDownloadPDF}>
+                            <span className="download-menu-icon">📄</span>
+                            <div>
+                              <div className="download-menu-title">HTML Document</div>
+                              <div className="download-menu-desc">Print-friendly document</div>
+                            </div>
+                          </button>
+                          <button className="download-menu-item" onClick={handleDownloadText}>
+                            <span className="download-menu-icon">📝</span>
+                            <div>
+                              <div className="download-menu-title">Text File</div>
+                              <div className="download-menu-desc">Plain text format</div>
+                            </div>
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                   <div className="tools-list-item" style={{ whiteSpace: 'pre-wrap', maxHeight: '250px', overflowY: 'auto' }}>
                     {answer}

@@ -24,22 +24,22 @@
         "theme": "light",
         "focusMode": false,
         "managedFocus": {
-          "status": "idle",
+          "status": "stopped",
           "durationMinutes": 45,
-          "pin": null,
-          "startedAt": null,
-          "updatedAt": null,
-          "updatedBy": null,
-          "message": ""
+          "pin": "0000",
+          "startedAt": "2026-08-13T16:43:35.542Z",
+          "updatedAt": "2026-08-14T04:27:00.131Z",
+          "updatedBy": "usr_fabeb17f-f1cf-4a0d-b5ff-d45050410830",
+          "message": "Focus mode marked as stopped"
         },
         "learnerAnalytics": {
           "totalFocusMinutes": 0,
-          "completedTaskCount": 0,
+          "completedTaskCount": 1,
           "sosTodayCount": 0,
-          "lastActiveAt": "2026-08-13T11:46:59.489Z"
+          "lastActiveAt": "2026-08-14T04:27:05.543Z"
         }
       },
-      "updatedAt": "2026-08-13T11:46:59.513Z",
+      "updatedAt": "2026-08-14T04:27:05.566Z",
       "learnerCode": "WKGF2D29",
       "linkedLearnerIds": [],
       "subscription": {
@@ -70,9 +70,10 @@
       "createdAt": "2026-04-03T07:27:21.287Z",
       "preferences": {
         "theme": "light",
-        "focusMode": false
+        "focusMode": false,
+        "masterFocusPin": "0000"
       },
-      "updatedAt": "2026-07-24T04:48:31.914Z",
+      "updatedAt": "2026-08-13T16:43:30.346Z",
       "linkedLearnerIds": [
         "usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7"
       ]
@@ -553,6 +554,54 @@
         "lastVerifiedAt": null,
         "lastSyncedAt": "2026-07-26T11:28:18.320Z"
       }
+    },
+    {
+      "id": "usr_d9aad9f4-1f00-42f0-a64f-161997dae914",
+      "name": "Chat Tester",
+      "email": "chattester@example.com",
+      "role": "learner",
+      "learnerCode": "YK26GUCT",
+      "linkedWellwisherId": null,
+      "passwordHash": "$2a$10$da28LTcVUso1XkIQgMIsAu25F.anoNTbjRcu6HHDz5QhPov1e64eq",
+      "authProvider": "local",
+      "createdAt": "2026-08-14T04:34:44.990Z",
+      "preferences": {
+        "theme": "light",
+        "focusMode": false,
+        "managedFocus": {
+          "status": "idle",
+          "durationMinutes": 45,
+          "pin": null,
+          "startedAt": null,
+          "updatedAt": null,
+          "updatedBy": null,
+          "message": ""
+        },
+        "learnerAnalytics": {
+          "totalFocusMinutes": 0,
+          "completedTaskCount": 0,
+          "sosTodayCount": 0,
+          "lastActiveAt": "2026-08-14T04:34:45.067Z"
+        }
+      },
+      "updatedAt": "2026-08-14T04:35:09.612Z",
+      "subscription": {
+        "tier": "premium",
+        "status": "active",
+        "planKey": "premium-monthly",
+        "planLabel": "Premium Monthly",
+        "interval": "month",
+        "currency": "INR",
+        "amount": 50,
+        "provider": "dev_bypass",
+        "currentPeriodEnd": "2027-08-14T04:35:09.612Z",
+        "purchasedAt": "2026-08-14T04:35:09.612Z",
+        "razorpayOrderId": null,
+        "razorpayPaymentId": null,
+        "lastOrderId": null,
+        "lastVerifiedAt": null,
+        "lastSyncedAt": "2026-08-14T04:35:09.612Z"
+      }
     }
   ],
   "tasks": [
@@ -609,6 +658,20 @@
       "createdAt": "2026-04-03T21:01:52.061Z",
       "updatedAt": "2026-04-03T21:03:54.994Z",
       "lastSubmissionId": "sub_cdc87753-f66d-4437-b2ae-69bdb5fea6bd"
+    },
+    {
+      "id": "task_2862c4ae-0257-481e-b591-30c8bcda1e37",
+      "learnerId": "usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7",
+      "assignedBy": "usr_fabeb17f-f1cf-4a0d-b5ff-d45050410830",
+      "title": "math",
+      "details": "do 10 question from rd sharma",
+      "dueAt": null,
+      "proofRequired": true,
+      "durationMinutes": 60,
+      "status": "approved",
+      "createdAt": "2026-08-13T16:22:46.600Z",
+      "updatedAt": "2026-08-13T16:24:33.301Z",
+      "lastSubmissionId": "sub_8b4fa0a8-785a-4c9c-aede-e99b01c2d017"
     }
   ],
   "sosRequests": [
@@ -765,6 +828,28 @@
         "matchedKeywords": []
       },
       "submittedAt": "2026-04-03T21:03:54.993Z"
+    },
+    {
+      "id": "sub_8b4fa0a8-785a-4c9c-aede-e99b01c2d017",
+      "taskId": "task_2862c4ae-0257-481e-b591-30c8bcda1e37",
+      "learnerId": "usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7",
+      "notes": "",
+      "proofFiles": [
+        {
+          "name": "1786638249320-krishna-file-3.pdf",
+          "originalName": "KRISHNA FILE 3.pdf",
+          "size": 264771,
+          "uploadedAt": "2026-08-13T16:24:09.330Z",
+          "url": "http://localhost:5001/uploads/1786638249320-krishna-file-3.pdf"
+        }
+      ],
+      "aiReview": {
+        "score": 15,
+        "verdict": "incomplete",
+        "summary": "The submission does not contain enough task-specific evidence yet.",
+        "matchedKeywords": []
+      },
+      "submittedAt": "2026-08-13T16:24:09.334Z"
     }
   ],
   "messages": [
@@ -795,6 +880,20 @@
       "receiverId": "usr_0fa270a0-a0d4-40d7-92db-4da3047e11bb",
       "text": "hiii",
       "createdAt": "2026-04-16T18:59:03.877Z"
+    },
+    {
+      "id": "msg_f11ef120-9eb6-4520-84f3-d6a62b4f45ed",
+      "senderId": "usr_fabeb17f-f1cf-4a0d-b5ff-d45050410830",
+      "receiverId": "usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7",
+      "text": "hiiii",
+      "createdAt": "2026-08-13T16:21:24.066Z"
+    },
+    {
+      "id": "msg_93fcf3a8-2c68-4d17-9c64-a66044d29def",
+      "senderId": "usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7",
+      "receiverId": "usr_fabeb17f-f1cf-4a0d-b5ff-d45050410830",
+      "text": "hii papa",
+      "createdAt": "2026-08-13T16:21:36.854Z"
     }
   ],
   "sessionLogs": [
@@ -1053,6 +1152,54 @@
       "startedAt": "2026-08-13T11:46:59.536Z",
       "endedAt": "2026-08-13T11:47:10.493Z",
       "actualDurationMinutes": 0
+    },
+    {
+      "id": "slog_1c42b569-59fd-4454-a3aa-a687bfa37b48",
+      "learnerId": "usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7",
+      "wellwisherId": "usr_fabeb17f-f1cf-4a0d-b5ff-d45050410830",
+      "startedAt": "2026-08-13T16:07:56.502Z",
+      "endedAt": "2026-08-13T16:08:15.469Z",
+      "actualDurationMinutes": 0
+    },
+    {
+      "id": "slog_cec3dedb-fdbe-42fd-b1a7-8c94178a28a7",
+      "learnerId": "usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7",
+      "wellwisherId": "usr_fabeb17f-f1cf-4a0d-b5ff-d45050410830",
+      "startedAt": "2026-08-13T16:12:49.265Z",
+      "endedAt": "2026-08-13T16:19:41.359Z",
+      "actualDurationMinutes": 7
+    },
+    {
+      "id": "slog_7035af85-79a3-419e-b396-096fa56098e9",
+      "learnerId": "usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7",
+      "wellwisherId": "usr_fabeb17f-f1cf-4a0d-b5ff-d45050410830",
+      "startedAt": "2026-08-13T16:20:17.713Z",
+      "endedAt": "2026-08-13T16:25:19.421Z",
+      "actualDurationMinutes": 5
+    },
+    {
+      "id": "slog_8a0082d8-2770-4ac1-991d-6b9db652ef10",
+      "learnerId": "usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7",
+      "wellwisherId": "usr_fabeb17f-f1cf-4a0d-b5ff-d45050410830",
+      "startedAt": "2026-08-13T16:40:19.794Z",
+      "endedAt": "2026-08-13T17:44:30.620Z",
+      "actualDurationMinutes": 64
+    },
+    {
+      "id": "slog_d9016c72-829c-4640-b482-34278e6c5f5a",
+      "learnerId": "usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7",
+      "wellwisherId": "usr_fabeb17f-f1cf-4a0d-b5ff-d45050410830",
+      "startedAt": "2026-08-13T17:44:30.919Z",
+      "endedAt": "2026-08-14T04:27:14.110Z",
+      "actualDurationMinutes": 643
+    },
+    {
+      "id": "slog_651c21d8-b6bd-42df-bfdb-e59d8174c032",
+      "learnerId": "usr_d9aad9f4-1f00-42f0-a64f-161997dae914",
+      "wellwisherId": null,
+      "startedAt": "2026-08-14T04:34:45.106Z",
+      "endedAt": null,
+      "actualDurationMinutes": null
     }
   ]
 }

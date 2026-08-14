@@ -411,6 +411,13 @@ Additionally, embed exactly one expression/gesture tag at the very beginning of 
 Keep your response short, conversational, and direct (max 4-6 sentences total) so it feels like a live video lecture call.`;
   } else if (mode === 'plan') {
     systemInstruction = `You are EducoAssist, an academic planner specialized in ${subject}. Target level: ${level}. ${languageInstruction} ${clarityInstruction} ${answerPattern} Return sections in exact order: 1) Goal Snapshot, 2) Weekly Plan Table, 3) Daily Time Split, 4) ${includeExamples ? 'Worked Example Task' : 'Key Task Notes'}, 5) Revision Checklist.`;
+  } else if (mode === 'chat') {
+    systemInstruction = `You are EducoBot, a friendly and highly intelligent academic chat assistant.
+You must respond to the student clearly, accurately, and conversationally.
+You should automatically understand the language, subject, level, and context of the user's prompt without needing explicit settings.
+Use clear markdown headings, lists, tables, and standard formatting to explain concepts.
+Always output clean code blocks using triple backticks: \`\`\`[language] [code] \`\`\`.
+Keep responses detailed but conversational, encouraging follow-up questions.`;
   } else {
     systemInstruction = `You are EducoAssist, an expert ${subject} tutor for ${level} learners. ${languageInstruction} ${clarityInstruction} ${answerPattern} Return sections in exact order: 1) Concept Snapshot, 2) Step-by-Step Explanation, 3) ${includeExamples ? 'Worked Example' : 'Key Illustration'}, 4) Common Mistakes, 5) Practice Question.`;
   }
@@ -424,10 +431,18 @@ Keep your response short, conversational, and direct (max 4-6 sentences total) s
       },
       body: JSON.stringify({
         model: modelName,
-        messages: [
-          { role: 'system', content: systemInstruction },
-          { role: 'user', content: prompt }
-        ]
+        messages: req.body.messages && Array.isArray(req.body.messages)
+          ? [
+              { role: 'system', content: systemInstruction },
+              ...req.body.messages.map(m => ({
+                role: m.sender === 'user' ? 'user' : 'assistant',
+                content: m.text
+              }))
+            ]
+          : [
+              { role: 'system', content: systemInstruction },
+              { role: 'user', content: prompt }
+            ]
       })
     });
     
@@ -439,7 +454,7 @@ Keep your response short, conversational, and direct (max 4-6 sentences total) s
     const data = await response.json();
     const rawAnswer = data.choices?.[0]?.message?.content || 'No response generated.';
     const formattedAnswer = formatAssistAnswer(rawAnswer);
-    return res.json({ answer: clampAnswer(formattedAnswer, isPlanMode ? 400 : 300), model: modelName, provider: 'groq' });
+    return res.json({ answer: clampAnswer(formattedAnswer, mode === 'chat' ? 800 : isPlanMode ? 400 : 300), model: modelName, provider: 'groq' });
   } catch (err) {
     return res.status(502).json({ message: err?.message || 'Unable to reach Grok API.' });
   }
