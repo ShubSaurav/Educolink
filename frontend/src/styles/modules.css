@@ -6348,16 +6348,22 @@
 /* ==========================================================================
    EDUCOBOT CHAT GPT CONSOLE OVERLAY STYLES
    ========================================================================== */
+/* ==========================================================================
+   EDUCOBOT CHAT GPT CONSOLE OVERLAY STYLES
+   ========================================================================== */
 .eb-chat-overlay {
   position: fixed;
-  inset: 0;
-  background: rgba(6, 10, 24, 0.7);
-  backdrop-filter: blur(14px);
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: 260px !important; /* Shift to the right of the site sidebar */
+  background: rgba(241, 245, 249, 0.4); /* Translucent light slate brand background */
+  backdrop-filter: blur(12px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
-  z-index: 250;
+  padding: 1.5rem;
+  z-index: 90;
 }
 
 .eb-chat-modal {
@@ -6366,12 +6372,12 @@
   border-radius: 24px;
   overflow: hidden;
   padding: 0 !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(99, 102, 241, 0.15) !important;
 }
 
 .eb-chat-modal.holo-card {
-  background: linear-gradient(145deg, rgba(13, 17, 36, 0.96), rgba(18, 14, 38, 0.94)) !important;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+  background: rgba(255, 255, 255, 0.95) !important; /* Soft translucent white */
+  box-shadow: 0 20px 40px rgba(99, 102, 241, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
 }
 
 .eb-chat-layout {
@@ -6383,8 +6389,8 @@
 /* Sidebar styling */
 .eb-sidebar {
   width: 260px;
-  background: rgba(10, 12, 22, 0.9);
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(248, 250, 252, 0.95) !important; /* Light slate sidebar */
+  border-right: 1px solid rgba(99, 102, 241, 0.08) !important;
   display: flex;
   flex-direction: column;
   padding: 1.25rem;
@@ -6392,9 +6398,9 @@
 }
 
 .eb-btn-new-chat {
-  background: rgba(99, 102, 241, 0.1);
-  border: 1px dashed rgba(99, 102, 241, 0.4);
-  color: #818cf8;
+  background: rgba(99, 102, 241, 0.08) !important;
+  border: 1px dashed rgba(99, 102, 241, 0.3) !important;
+  color: #4f46e5 !important;
   font-weight: 700;
   padding: 0.65rem;
   border-radius: 12px;
@@ -6410,9 +6416,9 @@
 }
 
 .eb-btn-new-chat:hover {
-  background: rgba(99, 102, 241, 0.2);
-  border-color: #818cf8;
-  color: #fff;
+  background: #4f46e5 !important;
+  border-color: #4f46e5 !important;
+  color: #fff !important;
 }
 
 .eb-sidebar-list {
@@ -6432,27 +6438,28 @@
   border-radius: 10px;
   cursor: pointer;
   transition: all 0.2s;
-  color: #94a3b8;
+  color: #475569 !important; /* Darker text */
   font-size: 0.82rem;
   position: relative;
   border: 1px solid transparent;
 }
 
 .eb-sidebar-item:hover {
-  background: rgba(255, 255, 255, 0.04);
-  color: #e2e8f0;
+  background: rgba(99, 102, 241, 0.05) !important;
+  color: #4f46e5 !important;
 }
 
 .eb-sidebar-item.active {
-  background: rgba(99, 102, 241, 0.15);
-  border: 1px solid rgba(99, 102, 241, 0.2);
-  color: #fff;
+  background: rgba(99, 102, 241, 0.1) !important;
+  border: 1px solid rgba(99, 102, 241, 0.2) !important;
+  color: #4f46e5 !important;
+  font-weight: 700;
 }
 
 .eb-sidebar-icon {
   font-size: 0.95rem;
   flex-shrink: 0;
-  color: #818cf8;
+  color: #4f46e5 !important;
 }
 
 .eb-sidebar-title {
@@ -6488,7 +6495,7 @@
 }
 
 .eb-sidebar-footer {
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid rgba(99, 102, 241, 0.08) !important;
   padding-top: 1rem;
   margin-top: auto;
 }
@@ -6503,12 +6510,12 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(99, 102, 241, 0.08) !important;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.1rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(99, 102, 241, 0.15) !important;
 }
 
 .eb-user-details {
@@ -6521,7 +6528,7 @@
 .eb-user-name {
   font-size: 0.78rem;
   font-weight: 750;
-  color: #fff;
+  color: #1e293b !important;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -6529,7 +6536,7 @@
 
 .eb-user-sub {
   font-size: 0.65rem;
-  color: #64748b;
+  color: #64748b !important;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -6552,7 +6559,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(99, 102, 241, 0.08) !important;
   padding-bottom: 1rem;
   margin-bottom: 1rem;
 }
@@ -6561,21 +6568,21 @@
   margin: 0;
   font-size: 1.25rem;
   font-weight: 800;
-  color: #fff;
+  color: #0f172a !important;
   letter-spacing: -0.015em;
 }
 
 .eb-workspace-header p {
   margin: 0.15rem 0 0 0;
   font-size: 0.78rem;
-  color: #94a3b8;
+  color: #475569 !important;
   font-weight: 500;
 }
 
 .eb-btn-close {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #cbd5e1;
+  background: rgba(99, 102, 241, 0.05) !important;
+  border: 1px solid rgba(99, 102, 241, 0.1) !important;
+  color: #4f46e5 !important;
   padding: 0.45rem 0.95rem;
   border-radius: 8px;
   font-size: 0.75rem;
@@ -6585,8 +6592,8 @@
 }
 
 .eb-btn-close:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: #4f46e5 !important;
+  color: #fff !important;
 }
 
 .eb-messages-container {
@@ -6605,25 +6612,26 @@
   height: 100%;
   max-width: 580px;
   margin: 0 auto;
-  color: #e2e8f0;
+  color: #1e293b !important;
 }
 
 .eb-empty-icon {
   font-size: 3.5rem;
   margin-bottom: 1.25rem;
-  filter: drop-shadow(0 4px 15px rgba(99, 102, 241, 0.2));
+  filter: drop-shadow(0 4px 12px rgba(99, 102, 241, 0.15));
 }
 
 .eb-empty-state h2 {
   font-size: 1.6rem;
   font-weight: 850;
   margin-bottom: 0.5rem;
+  color: #0f172a !important;
   letter-spacing: -0.02em;
 }
 
 .eb-empty-state p {
   font-size: 0.85rem;
-  color: #94a3b8;
+  color: #475569 !important;
   font-weight: 500;
   line-height: 1.5;
   margin-bottom: 2rem;
@@ -6637,9 +6645,9 @@
 }
 
 .eb-quick-chip {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.8) !important;
+  border: 1px solid rgba(99, 102, 241, 0.1) !important;
+  color: #334155 !important;
   border-radius: 12px;
   padding: 0.85rem 1rem;
   text-align: left;
@@ -6650,11 +6658,12 @@
   align-items: center;
   gap: 0.65rem;
   transition: all 0.2s;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.02) !important;
 }
 
 .eb-quick-chip:hover {
-  background: rgba(99, 102, 241, 0.1);
-  border-color: rgba(99, 102, 241, 0.3);
+  background: rgba(99, 102, 241, 0.06) !important;
+  border-color: rgba(99, 102, 241, 0.25) !important;
   transform: translateY(-2px);
 }
 
@@ -6689,18 +6698,18 @@
   justify-content: center;
   font-size: 1rem;
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(206, 213, 219, 0.3);
 }
 
 .eb-message-row.bot .eb-message-avatar {
-  background: rgba(99, 102, 241, 0.15);
-  border-color: rgba(99, 102, 241, 0.25);
+  background: rgba(99, 102, 241, 0.1);
+  border-color: rgba(99, 102, 241, 0.2);
 }
 
 .eb-message-row.user .eb-message-avatar {
-  background: rgba(6, 182, 212, 0.15);
-  border-color: rgba(6, 182, 212, 0.25);
+  background: rgba(6, 182, 212, 0.1);
+  border-color: rgba(6, 182, 212, 0.2);
 }
 
 .eb-message-bubble {
@@ -6711,17 +6720,17 @@
 }
 
 .eb-message-row.user .eb-message-bubble {
-  background: linear-gradient(135deg, #4f46e5, #3b82f6);
-  color: #fff;
+  background: linear-gradient(135deg, #6366f1, #4f46e5) !important;
+  color: #fff !important;
   border-bottom-right-radius: 4px;
 }
 
 .eb-message-row.bot .eb-message-bubble {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  color: #e2e8f0;
+  background: rgba(241, 245, 249, 0.95) !important; /* Soft light gray bubble */
+  border: 1px solid rgba(99, 102, 241, 0.05) !important;
+  color: #1e293b !important;
   border-bottom-left-radius: 4px;
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(8px);
 }
 
 .eb-message-text {
@@ -6731,6 +6740,7 @@
 
 .eb-chat-p {
   margin: 0 0 0.65rem 0;
+  color: #334155 !important;
 }
 
 .eb-chat-p:last-child {
@@ -6738,7 +6748,7 @@
 }
 
 .eb-chat-h1, .eb-chat-h2, .eb-chat-h3 {
-  color: #fff;
+  color: #0f172a !important;
   font-weight: 800;
   margin: 1rem 0 0.5rem 0;
   letter-spacing: -0.01em;
@@ -6752,17 +6762,17 @@
   margin-left: 1.15rem;
   list-style-type: disc;
   margin-bottom: 0.35rem;
-  color: #cbd5e1;
+  color: #475569 !important;
 }
 
 .eb-chat-inline-code {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(239, 68, 68, 0.05) !important;
+  border: 1px solid rgba(239, 68, 68, 0.15) !important;
   padding: 0.15rem 0.35rem;
   border-radius: 4px;
   font-family: 'Fira Code', monospace;
   font-size: 0.78rem;
-  color: #f87171;
+  color: #dc2626 !important;
 }
 
 .eb-chat-code-block {
@@ -6850,8 +6860,8 @@
 .eb-input-bar-form {
   display: flex;
   width: 100%;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.95) !important;
+  border: 1px solid rgba(99, 102, 241, 0.15) !important;
   border-radius: 20px;
   padding: 0.4rem 0.6rem 0.4rem 1.15rem;
   align-items: center;
@@ -6859,9 +6869,8 @@
 }
 
 .eb-input-bar-form:focus-within {
-  border-color: rgba(99, 102, 241, 0.4);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.08);
-  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(99, 102, 241, 0.45) !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.06) !important;
 }
 
 .eb-input-bar-form input {
@@ -6869,10 +6878,14 @@
   background: transparent;
   border: none;
   outline: none;
-  color: #fff;
+  color: #0f172a !important;
   font-size: 0.85rem;
   font-weight: 500;
   height: 38px;
+}
+
+.eb-input-bar-form input::placeholder {
+  color: #94a3b8 !important;
 }
 
 .eb-input-bar-form button {
@@ -6896,10 +6909,17 @@
 }
 
 .eb-input-bar-form button:disabled {
-  background: rgba(255, 255, 255, 0.06);
-  color: #64748b;
+  background: rgba(0, 0, 0, 0.06) !important;
+  color: #94a3b8 !important;
   cursor: not-allowed;
   transform: none;
+}
+
+@media (max-width: 1024px) {
+  .eb-chat-overlay {
+    left: 0 !important; /* Full width when sidebar collapses */
+    z-index: 300;
+  }
 }
 
 @media (max-width: 768px) {
