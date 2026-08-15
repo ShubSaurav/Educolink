@@ -17,16 +17,24 @@ import {
   IoSparklesOutline,
   IoStopOutline,
   IoTrashOutline,
+  IoAddOutline,
+  IoRemoveOutline,
+  IoArrowUndoOutline,
+  IoArrowRedoOutline,
+  IoCloseOutline,
+  IoSaveOutline,
+  IoContractOutline,
 } from 'react-icons/io5';
 import { jsPDF } from 'jspdf';
 import { FloatingParticles, GradientMesh } from '../components/SVGBackgrounds/SVGBackgrounds';
-import { analyzeSyllabus } from '../services/api';
+import { analyzeSyllabus, generateFlowchartAI } from '../services/api';
 import {
   buildSyllabusVisualModel,
   downloadSvgAsset,
   generateSyllabusFlowchartSVG,
   generateSyllabusMindmapSVG,
 } from '../utils/mindmapGenerator';
+import { FLOWCHART_THEMES } from '../utils/flowchartThemes';
 
 const SUBJECTS = [
   'General',
@@ -229,6 +237,40 @@ export default function VisualLabs() {
   const [syllabusError, setSyllabusError] = useState('');
   const [visualMessage, setVisualMessage] = useState('Upload a syllabus PDF to generate premium mind maps, flowcharts, and concept boards.');
 
+  // Flowchart Generator states
+  const [flowchartData, setFlowchartData] = useState(() => {
+    try {
+      const saved = localStorage.getItem('educolink_active_flowchart');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [flowchartPrompt, setFlowchartPrompt] = useState('');
+  const [flowchartLoading, setFlowchartLoading] = useState(false);
+  const [flowchartError, setFlowchartError] = useState('');
+  const [flowchartTheme, setFlowchartTheme] = useState('colorful');
+  const [isCanvasMaximized, setIsCanvasMaximized] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
+  const [isDraggingCanvas, setIsDraggingCanvas] = useState(false);
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const [selectedNodeId, setSelectedNodeId] = useState(null);
+  const [draggedNodeId, setDraggedNodeId] = useState(null);
+  const [connectingSourceId, setConnectingSourceId] = useState(null);
+  const [undoStack, setUndoStack] = useState([]);
+  const [redoStack, setRedoStack] = useState([]);
+  const [flowchartInputMode, setFlowchartInputMode] = useState('prompt'); // 'prompt' | 'syllabus'
+  const [flowchartLoadingPhase, setFlowchartLoadingPhase] = useState('');
+  const [savedFlowcharts, setSavedFlowcharts] = useState(() => {
+    try {
+      const saved = localStorage.getItem('educolink_saved_flowcharts');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
   const [whiteboardMode, setWhiteboardMode] = useState('draw');
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraStatus, setCameraStatus] = useState('Camera is off. Use the camera mode for air writing.');
@@ -245,6 +287,7 @@ export default function VisualLabs() {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const cameraRef = useRef(null);
+  const canvasAreaRef = useRef(null);
   const handsRef = useRef(null);
   const streamRef = useRef(null);
   const strokesRef = useRef([]);
@@ -332,6 +375,430 @@ export default function VisualLabs() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // ─── Flowchart Auto-Layout and Logic Solver ──────────────────────────────────
+  const applyAutoLayout = (currentData, direction = 'TB') => {
+    if (!currentData || !currentData.nodes.length) return currentData;
+
+    const nodes = currentData.nodes.map(n => ({ ...n }));
+    const edges = currentData.edges.map(e => ({ ...e }));
+
+    const adj = {};
+    const inDegree = {};
+    nodes.forEach(n => {
+      adj[n.id] = [];
+      inDegree[n.id] = 0;
+    });
+
+    edges.forEach(e => {
+      if (adj[e.source] && adj[e.target] !== undefined) {
+        adj[e.source].push(e.target);
+        inDegree[e.target]++;
+      }
+    });
+
+    let queue = nodes.filter(n => n.type === 'start').map(n => n.id);
+    if (queue.length === 0) {
+      queue = nodes.filter(n => inDegree[n.id] === 0).map(n => n.id);
+    }
+    if (queue.length === 0 && nodes.length > 0) {
+      queue = [nodes[0].id];
+    }
+
+    const nodeLevels = {};
+    const visited = new Set();
+    
+    queue.forEach(id => {
+      nodeLevels[id] = 0;
+      visited.add(id);
+    });
+
+    let qIndex = 0;
+    while (qIndex < queue.length) {
+      const curr = queue[qIndex++];
+      const currLevel = nodeLevels[curr] || 0;
+
+      (adj[curr] || []).forEach(child => {
+        if (!visited.has(child)) {
+          nodeLevels[child] = currLevel + 1;
+          visited.add(child);
+          queue.push(child);
+        } else {
+          nodeLevels[child] = Math.max(nodeLevels[child] || 0, currLevel + 1);
+        }
+      });
+    }
+
+    nodes.forEach(n => {
+      if (nodeLevels[n.id] === undefined) {
+        nodeLevels[n.id] = 0;
+      }
+    });
+
+    const levels = {};
+    nodes.forEach(n => {
+      const lvl = nodeLevels[n.id];
+      if (!levels[lvl]) levels[lvl] = [];
+      levels[lvl].push(n);
+    });
+
+    const nodeWidth = 180;
+    const nodeHeight = 80;
+    const rankSpacing = direction === 'TB' ? 160 : 220;
+    const nodeSpacing = direction === 'TB' ? 240 : 130;
+
+    const canvasWidth = 1400;
+    const canvasHeight = 900;
+
+    Object.keys(levels).forEach(lvlStr => {
+      const lvl = parseInt(lvlStr, 10);
+      const nodesInLevel = levels[lvl];
+
+      nodesInLevel.forEach((n, idx) => {
+        const offset = nodesInLevel.length > 1 
+          ? (idx - (nodesInLevel.length - 1) / 2) * nodeSpacing
+          : 0;
+
+        if (direction === 'TB') {
+          n.x = canvasWidth / 2 + offset - nodeWidth / 2;
+          n.y = 80 + lvl * rankSpacing;
+        } else {
+          n.x = 80 + lvl * rankSpacing;
+          n.y = canvasHeight / 2 + offset - nodeHeight / 2;
+        }
+      });
+    });
+
+    return { ...currentData, direction, nodes };
+  };
+
+  const pushUndo = (stateToPush) => {
+    setUndoStack(prev => [...prev.slice(-19), JSON.parse(JSON.stringify(stateToPush))]);
+  };
+
+  const undo = () => {
+    if (!undoStack.length) return;
+    const prev = undoStack[undoStack.length - 1];
+    setUndoStack(prevStack => prevStack.slice(0, -1));
+    setRedoStack(prevRedo => [...prevRedo, JSON.parse(JSON.stringify(flowchartData))]);
+    setFlowchartData(prev);
+    localStorage.setItem('educolink_active_flowchart', JSON.stringify(prev));
+  };
+
+  const redo = () => {
+    if (!redoStack.length) return;
+    const next = redoStack[redoStack.length - 1];
+    setRedoStack(prevRedo => prevRedo.slice(0, -1));
+    setUndoStack(prevUndo => [...prevUndo, JSON.parse(JSON.stringify(flowchartData))]);
+    setFlowchartData(next);
+    localStorage.setItem('educolink_active_flowchart', JSON.stringify(next));
+  };
+
+  const updateFlowchartData = (newData, skipHistory = false) => {
+    if (!skipHistory && flowchartData) {
+      pushUndo(flowchartData);
+      setRedoStack([]);
+    }
+    setFlowchartData(newData);
+    localStorage.setItem('educolink_active_flowchart', JSON.stringify(newData));
+  };
+
+  const updateNodeProperty = (nodeId, key, value) => {
+    if (!flowchartData) return;
+    const updated = {
+      ...flowchartData,
+      nodes: flowchartData.nodes.map(n => n.id === nodeId ? { ...n, [key]: value } : n)
+    };
+    updateFlowchartData(updated);
+  };
+
+  const deleteNode = (nodeId) => {
+    if (!flowchartData) return;
+    const updated = {
+      ...flowchartData,
+      nodes: flowchartData.nodes.filter(n => n.id !== nodeId),
+      edges: flowchartData.edges.filter(e => e.source !== nodeId && e.target !== nodeId)
+    };
+    setSelectedNodeId(null);
+    updateFlowchartData(updated);
+  };
+
+  const duplicateNode = (nodeId) => {
+    if (!flowchartData) return;
+    const original = flowchartData.nodes.find(n => n.id === nodeId);
+    if (!original) return;
+
+    const newId = 'n_' + Date.now();
+    const duplicated = {
+      ...original,
+      id: newId,
+      label: original.label + ' (Copy)',
+      x: (original.x || 0) + 40,
+      y: (original.y || 0) + 40
+    };
+
+    const updated = {
+      ...flowchartData,
+      nodes: [...flowchartData.nodes, duplicated]
+    };
+    updateFlowchartData(updated);
+    setSelectedNodeId(newId);
+  };
+
+  const addNewNode = (type = 'process', label = 'New Node') => {
+    const newId = 'n_' + Date.now();
+    const newNode = {
+      id: newId,
+      type,
+      label,
+      x: 700 - 90,
+      y: 300 - 40
+    };
+
+    const updated = {
+      ...flowchartData,
+      nodes: [...(flowchartData?.nodes || []), newNode]
+    };
+    updateFlowchartData(updated);
+    setSelectedNodeId(newId);
+  };
+
+  const addNewEdge = (source, target, label = '') => {
+    if (!flowchartData) return;
+    if (flowchartData.edges.some(e => e.source === source && e.target === target)) return;
+
+    const newEdge = {
+      id: 'e_' + Date.now(),
+      source,
+      target,
+      label: label || undefined
+    };
+
+    const updated = {
+      ...flowchartData,
+      edges: [...flowchartData.edges, newEdge]
+    };
+    updateFlowchartData(updated);
+    setConnectingSourceId(null);
+  };
+
+  const deleteEdge = (edgeId) => {
+    if (!flowchartData) return;
+    const updated = {
+      ...flowchartData,
+      edges: flowchartData.edges.filter(e => e.id !== edgeId)
+    };
+    updateFlowchartData(updated);
+  };
+
+  const toggleLayoutDirection = () => {
+    if (!flowchartData) return;
+    const nextDir = flowchartData.direction === 'TB' ? 'LR' : 'TB';
+    const updated = applyAutoLayout(flowchartData, nextDir);
+    updateFlowchartData(updated);
+  };
+
+  const resetFlowchartLayout = () => {
+    if (!flowchartData) return;
+    const updated = applyAutoLayout(flowchartData, flowchartData.direction || 'TB');
+    updateFlowchartData(updated);
+  };
+
+  const surpriseMe = () => {
+    const themeKeys = Object.keys(FLOWCHART_THEMES);
+    const filtered = themeKeys.filter(k => k !== flowchartTheme);
+    const randomTheme = filtered[Math.floor(Math.random() * filtered.length)] || 'modern';
+    setFlowchartTheme(randomTheme);
+
+    if (flowchartData) {
+      const nextDir = Math.random() > 0.5 ? 'TB' : 'LR';
+      const updated = applyAutoLayout(flowchartData, nextDir);
+      updateFlowchartData(updated, true); // skip history push since it's just theme/dir visual
+    }
+  };
+
+  const saveFlowchartToLibrary = () => {
+    if (!flowchartData) return;
+    const id = 'fc_' + Date.now();
+    const newRecord = {
+      id,
+      title: flowchartData.title || 'Untitled Flowchart',
+      description: flowchartData.description || '',
+      theme: flowchartTheme,
+      flowchartData: JSON.parse(JSON.stringify(flowchartData)),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+
+    const updatedList = [newRecord, ...savedFlowcharts];
+    setSavedFlowcharts(updatedList);
+    localStorage.setItem('educolink_saved_flowcharts', JSON.stringify(updatedList));
+    alert('Flowchart saved to your Visual Library!');
+  };
+
+  const deleteFlowchartFromLibrary = (id, e) => {
+    e.stopPropagation();
+    const updatedList = savedFlowcharts.filter(item => item.id !== id);
+    setSavedFlowcharts(updatedList);
+    localStorage.setItem('educolink_saved_flowcharts', JSON.stringify(updatedList));
+  };
+
+  const loadFlowchartFromLibrary = (record) => {
+    setFlowchartTheme(record.theme || 'modern');
+    setFlowchartData(record.flowchartData);
+    localStorage.setItem('educolink_active_flowchart', JSON.stringify(record.flowchartData));
+  };
+
+  // Syllabus visually parsed to flowchart nodes
+  const importSyllabusToFlowchart = () => {
+    if (!syllabusAnswer.trim()) {
+      alert('Please upload a syllabus document or enter syllabus text first.');
+      return;
+    }
+
+    const model = buildSyllabusVisualModel(syllabusAnswer, subject);
+    const steps = model.flowSteps.length ? model.flowSteps : [...model.snapshot, ...model.revision].slice(0, 6);
+    const detailPool = model.flowDetails?.length ? model.flowDetails : [...model.snapshot, ...model.revision];
+
+    const generatedNodes = [];
+    const generatedEdges = [];
+
+    // Add Start
+    generatedNodes.push({ id: 'start', type: 'start', label: 'Start' });
+
+    steps.forEach((step, idx) => {
+      const nodeId = `step_${idx + 1}`;
+      let type = 'process';
+      
+      // Inject some visual decision or database nodes for complexity
+      if (idx === 2) type = 'decision';
+      if (idx === 4) type = 'database';
+
+      generatedNodes.push({
+        id: nodeId,
+        type,
+        label: step.length > 50 ? step.substring(0, 47) + '...' : step
+      });
+
+      // Link previous to current
+      if (idx === 0) {
+        generatedEdges.push({ id: 'e_start', source: 'start', target: nodeId });
+      } else {
+        const prevId = `step_${idx}`;
+        if (idx === 3) {
+          // branch decision links
+          generatedEdges.push({ id: `e_${idx}`, source: prevId, target: nodeId, label: 'Yes' });
+        } else {
+          generatedEdges.push({ id: `e_${idx}`, source: prevId, target: nodeId });
+        }
+      }
+    });
+
+    // Add End node
+    const lastNodeId = `step_${steps.length}`;
+    generatedNodes.push({ id: 'end', type: 'end', label: 'End' });
+    generatedEdges.push({ id: 'e_end', source: lastNodeId, target: 'end' });
+
+    const rawData = {
+      title: `${model.title || subject} Flowchart`,
+      description: 'Syllabus roadmap converted into study steps',
+      direction: 'TB',
+      nodes: generatedNodes,
+      edges: generatedEdges
+    };
+
+    const laidOut = applyAutoLayout(rawData, 'TB');
+    updateFlowchartData(laidOut);
+    alert('Syllabus imported as an interactive flowchart!');
+  };
+
+  const runFlowchartGenerator = async () => {
+    if (!flowchartPrompt.trim()) return;
+
+    setFlowchartLoading(true);
+    setFlowchartError('');
+    setFlowchartLoadingPhase('Understanding your process...');
+
+    const phases = [
+      'Understanding your process...',
+      'Building logical steps...',
+      'Connecting decisions...',
+      'Designing your flowchart...',
+      'Almost ready...'
+    ];
+
+    let phaseIdx = 0;
+    const interval = setInterval(() => {
+      phaseIdx = (phaseIdx + 1) % phases.length;
+      setFlowchartLoadingPhase(phases[phaseIdx]);
+    }, 1800);
+
+    try {
+      const token = localStorage.getItem('token') || '';
+      const resData = await generateFlowchartAI(flowchartPrompt, subject, level, token);
+      const rawGraph = resData.flowchart;
+      
+      const laidOut = applyAutoLayout(rawGraph, 'TB');
+      updateFlowchartData(laidOut);
+      setUndoStack([]);
+      setRedoStack([]);
+    } catch (err) {
+      console.error('Flowchart Generator error:', err);
+      setFlowchartError(err.message || 'Flowchart generation failed.');
+    } finally {
+      clearInterval(interval);
+      setFlowchartLoading(false);
+      setFlowchartLoadingPhase('');
+    }
+  };
+
+  const fitGraphToViewport = (dataToFit = flowchartData) => {
+    if (!dataToFit || !dataToFit.nodes || dataToFit.nodes.length === 0 || !canvasAreaRef.current) {
+      return;
+    }
+
+    const W = canvasAreaRef.current.clientWidth || 800;
+    const H = canvasAreaRef.current.clientHeight || 500;
+    const nodeW = 180;
+    const nodeH = 80;
+
+    const xs = dataToFit.nodes.map(n => n.x || 0);
+    const ys = dataToFit.nodes.map(n => n.y || 0);
+
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs.map(x => x + nodeW));
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys.map(y => y + nodeH));
+
+    const graphCenterX = (minX + maxX) / 2;
+    const graphCenterY = (minY + maxY) / 2;
+
+    const graphWidth = maxX - minX;
+    const graphHeight = maxY - minY;
+
+    const padding = 80;
+    const scaleX = W / (graphWidth + padding);
+    const scaleY = H / (graphHeight + padding);
+
+    let fitZoom = Math.min(scaleX, scaleY);
+    fitZoom = Math.min(Math.max(fitZoom, 0.45), 1.15);
+
+    const panX = W / 2 - graphCenterX * fitZoom;
+    const panY = H / 2 - graphCenterY * fitZoom;
+
+    setZoom(fitZoom);
+    setPanOffset({ x: panX, y: panY });
+  };
+
+  useEffect(() => {
+    if (flowchartData && flowchartData.nodes.length > 0) {
+      const timer = setTimeout(() => {
+        fitGraphToViewport(flowchartData);
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isCanvasMaximized, flowchartData?.title]);
 
   const visualModel = useMemo(() => {
     if (!syllabusAnswer.trim()) return null;
@@ -982,12 +1449,12 @@ export default function VisualLabs() {
 
       <div className="visual-labs-workspace">
 
-        {(activeLab === 'mindmap' || activeLab === 'flowchart') && (
+        {activeLab === 'mindmap' && (
           <div className="vl-simple-section">
             {/* Upload area */}
             <motion.div className="vl-upload-card" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
               <div className="vl-upload-header">
-                <h3>{activeLab === 'mindmap' ? 'Generate Mind Map' : 'Generate Flowchart'}</h3>
+                <h3>Generate Mind Map</h3>
                 <p>Upload a document or enter text to generate</p>
               </div>
 
@@ -1063,24 +1530,824 @@ export default function VisualLabs() {
             </motion.div>
 
             {/* Result area */}
-            {previewSvg ? (
+            {mindmapPreview ? (
               <motion.div className="vl-result-card" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
                 <div className="vl-result-header">
-                  <h3>{activeLab === 'mindmap' ? 'Mind Map' : 'Flowchart'}</h3>
-                  <button className="btn-secondary vl-download-btn" onClick={activeLab === 'mindmap' ? downloadMindMap : downloadFlowchart}>
+                  <h3>Mind Map</h3>
+                  <button className="btn-secondary vl-download-btn" onClick={downloadMindMap}>
                     <IoDownloadOutline /> Download SVG
                   </button>
                 </div>
                 <div className="vl-result-preview">
-                  <img src={previewSvg} alt={`${activeLab} preview`} />
+                  <img src={mindmapPreview} alt="mindmap preview" />
                 </div>
               </motion.div>
             ) : (
               <div className="vl-empty-state">
                 <IoSparklesOutline />
-                <p>Upload a document and click Generate to see the {activeLab === 'mindmap' ? 'mind map' : 'flowchart'} here.</p>
+                <p>Upload a document and click Generate to see the mind map here.</p>
               </div>
             )}
+          </div>
+        )}
+
+        {activeLab === 'flowchart' && (
+          <div className={`fc-designer-layout ${isCanvasMaximized ? 'maximized' : ''}`}>
+            {/* Left Control Column */}
+            {!isCanvasMaximized && (
+              <div className="fc-sidebar-controls">
+                <div className="fc-tabs-header">
+                  <button className={`fc-tab-btn ${flowchartInputMode === 'prompt' ? 'active' : flowchartInputMode === 'syllabus' ? '' : ''}`} onClick={() => setFlowchartInputMode('prompt')}>AI Prompt</button>
+                  <button className={`fc-tab-btn ${flowchartInputMode === 'syllabus' ? 'active' : ''}`} onClick={() => setFlowchartInputMode('syllabus')}>Import Doc</button>
+                  <button className={`fc-tab-btn ${flowchartInputMode === 'saves' ? 'active' : ''}`} onClick={() => setFlowchartInputMode('saves')}>My Saves</button>
+                </div>
+
+                {flowchartInputMode === 'prompt' && (
+                  <div className="fc-tab-content">
+                    <div className="vl-field-group" style={{ marginBottom: '1rem' }}>
+                      <label className="tools-label">Flowchart Goal / Topic</label>
+                      <textarea
+                        className="tools-input fc-textarea-prompt"
+                        rows={4}
+                        value={flowchartPrompt}
+                        onChange={(e) => setFlowchartPrompt(e.target.value)}
+                        placeholder="e.g. Student admission verification process, Binary Search algorithm logic, online payment flow..."
+                      />
+                    </div>
+
+                    <div className="vl-upload-row" style={{ marginBottom: '1rem' }}>
+                      <div className="vl-field-group">
+                        <label className="tools-label">Subject</label>
+                        <select className="tools-input" value={subject} onChange={(e) => setSubject(e.target.value)}>
+                          {SUBJECTS.map((entry) => (
+                            <option key={entry} value={entry}>{entry}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="vl-field-group">
+                        <label className="tools-label">Level</label>
+                        <select className="tools-input" value={level} onChange={(e) => setLevel(e.target.value)}>
+                          {LEVELS.map((entry) => (
+                            <option key={entry.value} value={entry.value}>{entry.label}</option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="vl-btn-row">
+                      <button className="btn-primary fc-btn-generate" onClick={runFlowchartGenerator} disabled={flowchartLoading || !flowchartPrompt.trim()}>
+                        <IoSparklesOutline /> {flowchartLoading ? 'Generating...' : 'Generate Flowchart'}
+                      </button>
+                    </div>
+
+                    {flowchartError && (
+                      <div className="vl-error" style={{ marginTop: '0.75rem' }}>
+                        {flowchartError}
+                      </div>
+                    )}
+
+                    {syllabusAnswer && (
+                      <button className="btn-secondary fc-btn-import-syllabus" onClick={importSyllabusToFlowchart} style={{ marginTop: '0.75rem', width: '100%' }}>
+                        <IoCloudUploadOutline /> Import Syllabus Roadmap
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {flowchartInputMode === 'syllabus' && (
+                  <div className="fc-tab-content">
+                    <p className="fc-help-text">Analyze a document first, then import its extracted steps here.</p>
+                    <div className="vl-input-toggle" style={{ margin: '0.5rem 0 1rem 0' }}>
+                      <button className={`vl-toggle-btn ${inputMode === 'file' ? 'active' : ''}`} onClick={() => setInputMode('file')}>
+                        <IoCloudUploadOutline /> File
+                      </button>
+                      <button className={`vl-toggle-btn ${inputMode === 'text' ? 'active' : ''}`} onClick={() => setInputMode('text')}>
+                        <IoDocumentTextOutline /> Text
+                      </button>
+                    </div>
+
+                    {inputMode === 'file' ? (
+                      <div className="vl-file-input" style={{ marginBottom: '1rem' }}>
+                        <input className="tools-input" type="file" onChange={handleSyllabusUpload} />
+                      </div>
+                    ) : (
+                      <textarea
+                        className="tools-input vl-textarea"
+                        rows={4}
+                        value={syllabusText}
+                        onChange={(e) => setSyllabusText(e.target.value)}
+                        placeholder="Paste syllabus text here..."
+                        style={{ marginBottom: '1rem' }}
+                      />
+                    )}
+
+                    <button className="btn-primary" onClick={async () => { await runSyllabusAnalyzer(); importSyllabusToFlowchart(); }} disabled={syllabusLoading || (inputMode === 'file' ? !syllabusFile : !syllabusText.trim())} style={{ width: '100%' }}>
+                      {syllabusLoading ? 'Analyzing...' : 'Analyze & Import'}
+                    </button>
+                  </div>
+                )}
+
+                {flowchartInputMode === 'saves' && (
+                  <div className="fc-tab-content fc-saves-list">
+                    {savedFlowcharts.length === 0 ? (
+                      <p className="fc-empty-saves">No saved flowcharts yet.</p>
+                    ) : (
+                      savedFlowcharts.map(item => (
+                        <div key={item.id} className="fc-save-item" onClick={() => loadFlowchartFromLibrary(item)}>
+                          <div>
+                            <div className="fc-save-title">{item.title}</div>
+                            <div className="fc-save-date">{new Date(item.createdAt).toLocaleDateString()}</div>
+                          </div>
+                          <button className="fc-save-delete" onClick={(e) => deleteFlowchartFromLibrary(item.id, e)}>
+                            <IoTrashOutline />
+                          </button>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+
+                <hr className="fc-divider" />
+
+                {/* Design Engine Settings */}
+                <div className="fc-design-box">
+                  <h4>🎨 Theme / Design Engine</h4>
+                  <div className="fc-theme-grid">
+                    {Object.keys(FLOWCHART_THEMES).map(themeKey => (
+                      <button
+                        key={themeKey}
+                        className={`fc-theme-btn ${flowchartTheme === themeKey ? 'active' : ''}`}
+                        onClick={() => setFlowchartTheme(themeKey)}
+                      >
+                        {FLOWCHART_THEMES[themeKey].name}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="fc-layout-toggle-row">
+                    <div className="fc-layout-label">Layout: <strong>{flowchartData?.direction || 'TB'}</strong></div>
+                    <button className="btn-secondary btn-small" onClick={toggleLayoutDirection}>Swap Axis</button>
+                  </div>
+
+                  <button className="btn-primary fc-btn-surprise" onClick={surpriseMe}>
+                    ✨ Surprise Me
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Right Canvas Column */}
+            <div className="fc-canvas-workspace">
+              {flowchartLoading ? (
+                <div className="fc-canvas-loading">
+                  <div className="fc-loading-spinner" />
+                  <h3>{flowchartLoadingPhase}</h3>
+                  <p>AI is assembling semantic nodes and connections...</p>
+                </div>
+              ) : !flowchartData ? (
+                <div className="fc-canvas-empty">
+                  <IoShapesOutline className="fc-empty-icon" />
+                  <h2>AI Flowchart Workspace</h2>
+                  <p>Describe a logical process, transaction, or code algorithm on the left to generate an interactive, responsive flowchart.</p>
+                </div>
+              ) : (
+                <div className="fc-active-workspace">
+                  {/* Canvas Toolbar Header */}
+                  <div className="fc-toolbar-header">
+                    {/* Top Row: Title/Description & Export */}
+                    <div className="fc-header-top-row">
+                      <div>
+                        <h3>{flowchartData.title}</h3>
+                        <p>{flowchartData.description}</p>
+                      </div>
+
+                      <div className="fc-download-dropdown-container">
+                        <button className="btn-primary btn-small">Export Diagram</button>
+                        <div className="fc-download-dropdown-menu">
+                          <button onClick={() => {
+                            const svgEl = document.getElementById('fc-svg-canvas');
+                            if (!svgEl) return;
+                            const serialized = new XMLSerializer().serializeToString(svgEl);
+                            downloadSvgAsset(serialized, `${flowchartData.title.replace(/\s+/g, '_')}.svg`);
+                          }}>SVG File</button>
+                          
+                          <button onClick={() => {
+                            const svgEl = document.getElementById('fc-svg-canvas');
+                            if (!svgEl) return;
+                            const xml = new XMLSerializer().serializeToString(svgEl);
+                            const svg64 = btoa(unescape(encodeURIComponent(xml)));
+                            const image = new Image();
+                            image.src = 'data:image/svg+xml;base64,' + svg64;
+                            image.onload = () => {
+                              const canvas = document.createElement('canvas');
+                              canvas.width = 1400;
+                              canvas.height = 900;
+                              const ctx = canvas.getContext('2d');
+                              ctx.fillStyle = FLOWCHART_THEMES[flowchartTheme].canvasBg;
+                              ctx.fillRect(0, 0, canvas.width, canvas.height);
+                              ctx.drawImage(image, 0, 0);
+                              
+                              const a = document.createElement('a');
+                              a.href = canvas.toDataURL('image/png');
+                              a.download = `${flowchartData.title.replace(/\s+/g, '_')}.png`;
+                              a.click();
+                            };
+                          }}>PNG Image</button>
+
+                          <button onClick={() => {
+                            const svgEl = document.getElementById('fc-svg-canvas');
+                            if (!svgEl) return;
+                            const xml = new XMLSerializer().serializeToString(svgEl);
+                            const svg64 = btoa(unescape(encodeURIComponent(xml)));
+                            const image = new Image();
+                            image.src = 'data:image/svg+xml;base64,' + svg64;
+                            image.onload = () => {
+                              const canvas = document.createElement('canvas');
+                              canvas.width = 1400;
+                              canvas.height = 900;
+                              const ctx = canvas.getContext('2d');
+                              ctx.fillStyle = FLOWCHART_THEMES[flowchartTheme].canvasBg;
+                              ctx.fillRect(0, 0, canvas.width, canvas.height);
+                              ctx.drawImage(image, 0, 0);
+                              
+                              const pdf = new jsPDF('l', 'px', [1400, 900]);
+                              pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, 1400, 900);
+                              pdf.save(`${flowchartData.title.replace(/\s+/g, '_')}.pdf`);
+                            };
+                          }}>PDF Document</button>
+
+                          <button onClick={() => {
+                            const blob = new Blob([JSON.stringify(flowchartData, null, 2)], { type: 'application/json' });
+                            const url = URL.createObjectURL(blob);
+                            const link = document.createElement('a');
+                            link.href = url;
+                            link.download = `${flowchartData.title.replace(/\s+/g, '_')}.json`;
+                            link.click();
+                            URL.revokeObjectURL(url);
+                          }}>JSON Data</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Bottom Row: Functional Editor Controls */}
+                    <div className="fc-header-toolbar-row">
+                      {/* Left: View & Layout tools */}
+                      <div className="fc-toolbar-actions-left">
+                        {/* History */}
+                        <div className="fc-tool-group" title="History">
+                          <button className="fc-tool-btn" onClick={undo} disabled={!undoStack.length} title="Undo">
+                            <IoArrowUndoOutline />
+                          </button>
+                          <button className="fc-tool-btn" onClick={redo} disabled={!redoStack.length} title="Redo">
+                            <IoArrowRedoOutline />
+                          </button>
+                        </div>
+
+                        {/* Zoom */}
+                        <div className="fc-tool-group" title="Zoom & Viewport">
+                          <button className="fc-tool-btn" onClick={() => setZoom(prev => Math.max(0.3, prev - 0.1))} title="Zoom Out">
+                            <IoRemoveOutline />
+                          </button>
+                          <span className="fc-zoom-indicator">{Math.round(zoom * 100)}%</span>
+                          <button className="fc-tool-btn" onClick={() => setZoom(prev => Math.min(2.5, prev + 0.1))} title="Zoom In">
+                            <IoAddOutline />
+                          </button>
+                          <button className="fc-tool-btn" onClick={() => fitGraphToViewport()} title="Fit to Screen">
+                            <IoContractOutline />
+                          </button>
+                        </div>
+
+                        {/* Layout & Mode */}
+                        <div className="fc-tool-group" title="Layout & Mode">
+                          <button className="fc-tool-btn" onClick={resetFlowchartLayout} title="Reset auto positions">
+                            <IoRefreshOutline />
+                          </button>
+                          <button className="fc-tool-btn" onClick={() => setIsCanvasMaximized(!isCanvasMaximized)} title={isCanvasMaximized ? "Normal size" : "Enlarge screen"}>
+                            {isCanvasMaximized ? <IoContractOutline /> : <IoOpenOutline />}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Right: Actions */}
+                      <div className="fc-toolbar-actions-right">
+                        <div className="fc-tool-group" style={{ background: 'transparent', padding: 0, gap: '6px' }}>
+                          <button className="btn-secondary btn-small" onClick={() => addNewNode('process', 'New Step')} title="Add new node">
+                            + Add Node
+                          </button>
+                          <button className="btn-secondary btn-small" onClick={saveFlowchartToLibrary}>
+                            <IoSaveOutline /> Save Flowchart
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Interactive Drawing Canvas */}
+                  <div 
+                    ref={canvasAreaRef}
+                    className="fc-canvas-area"
+                    style={{ background: FLOWCHART_THEMES[flowchartTheme].canvasBg }}
+                    onMouseDown={(e) => {
+                      if (e.target.classList.contains('fc-canvas-area') || e.target.id === 'fc-svg-canvas' || e.target.id === 'grid-rect') {
+                        setIsDraggingCanvas(true);
+                        setDragStart({ x: e.clientX - panOffset.x, y: e.clientY - panOffset.y });
+                      }
+                    }}
+                    onMouseMove={(e) => {
+                      if (isDraggingCanvas) {
+                        setPanOffset({
+                          x: e.clientX - dragStart.x,
+                          y: e.clientY - dragStart.y
+                        });
+                      } else if (draggedNodeId !== null) {
+                        // Node dragging offsets
+                        const scale = zoom;
+                        const dx = e.movementX / scale;
+                        const dy = e.movementY / scale;
+                        setFlowchartData(prev => {
+                          if (!prev) return prev;
+                          return {
+                            ...prev,
+                            nodes: prev.nodes.map(n => n.id === draggedNodeId ? { ...n, x: (n.x || 0) + dx, y: (n.y || 0) + dy } : n)
+                          };
+                        });
+                      }
+                    }}
+                    onMouseUp={() => {
+                      setIsDraggingCanvas(false);
+                      if (draggedNodeId !== null) {
+                        setDraggedNodeId(null);
+                        // Save drag end state locally
+                        localStorage.setItem('educolink_active_flowchart', JSON.stringify(flowchartData));
+                      }
+                    }}
+                    onWheel={(e) => {
+                      e.preventDefault();
+                      setZoom(prev => Math.min(2.5, Math.max(0.3, prev - e.deltaY * 0.0015)));
+                    }}
+                  >
+                    <svg
+                      id="fc-svg-canvas"
+                      width="100%"
+                      height="100%"
+                      style={{ overflow: 'visible' }}
+                    >
+                      <defs>
+                        {/* Gradient definitions for vibrant node fills */}
+                        <linearGradient id="grad-start" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#10b981" />
+                          <stop offset="100%" stopColor="#059669" />
+                        </linearGradient>
+                        <linearGradient id="grad-end" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#ef4444" />
+                          <stop offset="100%" stopColor="#dc2626" />
+                        </linearGradient>
+                        <linearGradient id="grad-process" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#3b82f6" />
+                          <stop offset="100%" stopColor="#1d4ed8" />
+                        </linearGradient>
+                        <linearGradient id="grad-decision" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#f59e0b" />
+                          <stop offset="100%" stopColor="#d97706" />
+                        </linearGradient>
+                        <linearGradient id="grad-input" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#a855f7" />
+                          <stop offset="100%" stopColor="#7c3aed" />
+                        </linearGradient>
+                        <linearGradient id="grad-output" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#ec4899" />
+                          <stop offset="100%" stopColor="#be185d" />
+                        </linearGradient>
+                        <linearGradient id="grad-database" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#06b6d4" />
+                          <stop offset="100%" stopColor="#0891b2" />
+                        </linearGradient>
+                        <linearGradient id="grad-document" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#14b8a6" />
+                          <stop offset="100%" stopColor="#0f766e" />
+                        </linearGradient>
+                        <linearGradient id="grad-subprocess" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#64748b" />
+                          <stop offset="100%" stopColor="#334155" />
+                        </linearGradient>
+                        <linearGradient id="grad-connector" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#f97316" />
+                          <stop offset="100%" stopColor="#ea580c" />
+                        </linearGradient>
+                        {/* Define connection arrow marker based on edge color */}
+                        <marker
+                          id="arrow-marker"
+                          markerWidth="10"
+                          markerHeight="10"
+                          refX="16"
+                          refY="3"
+                          orient="auto"
+                          markerUnits="strokeWidth"
+                        >
+                          <path d="M0,0 L0,6 L7,3 z" fill={FLOWCHART_THEMES[flowchartTheme].edgeColor} />
+                        </marker>
+
+                        {/* Theme Grid Pattern */}
+                        <pattern id="grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
+                          <path d="M 40 0 L 0 0 0 40" fill="none" stroke={FLOWCHART_THEMES[flowchartTheme].gridColor} strokeWidth="1" />
+                        </pattern>
+                      </defs>
+
+                      {/* Grid background layer */}
+                      <rect id="grid-rect" width="100%" height="100%" fill="url(#grid-pattern)" />
+
+                      <g transform={`translate(${panOffset.x}, ${panOffset.y}) scale(${zoom})`}>
+                        {/* 1. DRAW EDGES */}
+                        {flowchartData.edges.map(edge => {
+                          const srcNode = flowchartData.nodes.find(n => n.id === edge.source);
+                          const destNode = flowchartData.nodes.find(n => n.id === edge.target);
+                          if (!srcNode || !destNode) return null;
+
+                          const nodeW = 180;
+                          const nodeH = 80;
+
+                          // calculate ports depending on direction
+                          let x1, y1, x2, y2;
+                          if (flowchartData.direction === 'TB') {
+                            x1 = (srcNode.x || 0) + nodeW / 2;
+                            y1 = (srcNode.y || 0) + nodeH;
+                            x2 = (destNode.x || 0) + nodeW / 2;
+                            y2 = (destNode.y || 0);
+                          } else {
+                            x1 = (srcNode.x || 0) + nodeW;
+                            y1 = (srcNode.y || 0) + nodeH / 2;
+                            x2 = (destNode.x || 0);
+                            y2 = (destNode.y || 0) + nodeH / 2;
+                          }
+
+                          // path geometry routing
+                          let pathD = '';
+                          const edgeType = FLOWCHART_THEMES[flowchartTheme].edgeType;
+
+                          if (edgeType === 'straight') {
+                            pathD = `M ${x1} ${y1} L ${x2} ${y2}`;
+                          } else if (edgeType === 'smoothstep') {
+                            if (flowchartData.direction === 'TB') {
+                              const midY = y1 + (y2 - y1) / 2;
+                              pathD = `M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}`;
+                            } else {
+                              const midX = x1 + (x2 - x1) / 2;
+                              pathD = `M ${x1} ${y1} L ${midX} ${y1} L ${midX} ${y2} L ${x2} ${y2}`;
+                            }
+                          } else {
+                            // curved bezier
+                            if (flowchartData.direction === 'TB') {
+                              pathD = `M ${x1} ${y1} C ${x1} ${y1 + 60}, ${x2} ${y2 - 60}, ${x2} ${y2}`;
+                            } else {
+                              pathD = `M ${x1} ${y1} C ${x1 + 80} ${y1}, ${x2 - 80} ${y2}, ${x2} ${y2}`;
+                            }
+                          }
+
+                          // calculate midpoint for decision labels
+                          const midX = (x1 + x2) / 2;
+                          const midY = (y1 + y2) / 2;
+
+                          return (
+                            <g key={edge.id} className="fc-edge-group">
+                              <path
+                                d={pathD}
+                                fill="none"
+                                stroke={FLOWCHART_THEMES[flowchartTheme].edgeColor}
+                                strokeWidth={FLOWCHART_THEMES[flowchartTheme].edgeWidth}
+                                strokeDasharray={FLOWCHART_THEMES[flowchartTheme].edgeDasharray}
+                                markerEnd="url(#arrow-marker)"
+                              />
+                              
+                              {/* Hover click area to delete connection */}
+                              <path
+                                d={pathD}
+                                fill="none"
+                                stroke="transparent"
+                                strokeWidth="12"
+                                className="fc-edge-click-trap"
+                                onClick={() => deleteEdge(edge.id)}
+                                style={{ cursor: 'pointer' }}
+                              />
+
+                              {edge.label && (
+                                <g transform={`translate(${midX}, ${midY})`}>
+                                  <rect
+                                    x="-20"
+                                    y="-10"
+                                    width="40"
+                                    height="20"
+                                    fill={FLOWCHART_THEMES[flowchartTheme].canvasBg}
+                                    rx="4"
+                                    stroke={FLOWCHART_THEMES[flowchartTheme].edgeColor}
+                                    strokeWidth="0.5"
+                                  />
+                                  <text
+                                    textAnchor="middle"
+                                    y="4"
+                                    fill={FLOWCHART_THEMES[flowchartTheme].edgeColor}
+                                    fontSize="10px"
+                                    fontWeight="bold"
+                                    fontFamily={FLOWCHART_THEMES[flowchartTheme].fontFamily}
+                                  >
+                                    {edge.label}
+                                  </text>
+                                </g>
+                              )}
+                            </g>
+                          );
+                        })}
+
+                        {/* 2. DRAW NODES */}
+                        {flowchartData.nodes.map(node => {
+                          const nodeW = 180;
+                          const nodeH = 80;
+                          const nX = node.x || 0;
+                          const nY = node.y || 0;
+                          const styles = FLOWCHART_THEMES[flowchartTheme].nodeStyles[node.type] || FLOWCHART_THEMES[flowchartTheme].nodeStyles.process;
+                          const isSelected = selectedNodeId === node.id;
+                          const isLinkingSource = connectingSourceId === node.id;
+
+                          return (
+                            <g
+                              key={node.id}
+                              transform={`translate(${nX}, ${nY})`}
+                              className={`fc-node-group ${node.type} ${isSelected ? 'selected' : ''} ${isLinkingSource ? 'linking' : ''}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (connectingSourceId && connectingSourceId !== node.id) {
+                                  addNewEdge(connectingSourceId, node.id);
+                                } else {
+                                  setSelectedNodeId(node.id);
+                                }
+                              }}
+                              onMouseDown={(e) => {
+                                // Only start drag if clicking the node header/body (not inputs or buttons)
+                                if (!e.target.classList.contains('btn-node-action')) {
+                                  setDraggedNodeId(node.id);
+                                }
+                              }}
+                              style={{ cursor: 'grab' }}
+                            >
+                              {/* RENDER SHAPE GEOMETRY */}
+                              {node.type === 'start' || node.type === 'end' ? (
+                                <rect
+                                  width={nodeW}
+                                  height={nodeH}
+                                  rx={nodeH / 2}
+                                  ry={nodeH / 2}
+                                  fill={styles.fill.startsWith('linear-gradient') ? '#fff' : styles.fill}
+                                  style={{
+                                    fill: styles.fill,
+                                    stroke: isLinkingSource ? '#3b82f6' : isSelected ? '#4f46e5' : styles.stroke,
+                                    strokeWidth: isSelected ? 3 : styles.strokeWidth || 1.5,
+                                    filter: isSelected ? 'drop-shadow(0 0 8px rgba(99,102,241,0.5))' : styles.shadow ? `drop-shadow(${styles.shadow})` : 'none'
+                                  }}
+                                />
+                              ) : node.type === 'decision' ? (
+                                <polygon
+                                  points={`${nodeW / 2},0 ${nodeW},${nodeH / 2} ${nodeW / 2},${nodeH} 0,${nodeH / 2}`}
+                                  fill={styles.fill.startsWith('linear-gradient') ? '#fff' : styles.fill}
+                                  style={{
+                                    fill: styles.fill,
+                                    stroke: isLinkingSource ? '#3b82f6' : isSelected ? '#4f46e5' : styles.stroke,
+                                    strokeWidth: isSelected ? 3 : styles.strokeWidth || 1.5,
+                                    filter: isSelected ? 'drop-shadow(0 0 8px rgba(99,102,241,0.5))' : styles.shadow ? `drop-shadow(${styles.shadow})` : 'none'
+                                  }}
+                                />
+                              ) : node.type === 'input' || node.type === 'output' ? (
+                                <polygon
+                                  points={`20,0 ${nodeW},0 ${nodeW - 20},${nodeH} 0,${nodeH}`}
+                                  fill={styles.fill.startsWith('linear-gradient') ? '#fff' : styles.fill}
+                                  style={{
+                                    fill: styles.fill,
+                                    stroke: isLinkingSource ? '#3b82f6' : isSelected ? '#4f46e5' : styles.stroke,
+                                    strokeWidth: isSelected ? 3 : styles.strokeWidth || 1.5,
+                                    filter: isSelected ? 'drop-shadow(0 0 8px rgba(99,102,241,0.5))' : styles.shadow ? `drop-shadow(${styles.shadow})` : 'none'
+                                  }}
+                                />
+                              ) : node.type === 'database' ? (
+                                <g>
+                                  {/* Database cylinder body */}
+                                  <path
+                                    d={`M 0 10 L 0 ${nodeH - 10} A ${nodeW / 2} 10 0 0 0 ${nodeW} ${nodeH - 10} L ${nodeW} 10 A ${nodeW / 2} 10 0 0 0 0 10 Z`}
+                                    fill={styles.fill.startsWith('linear-gradient') ? '#fff' : styles.fill}
+                                    style={{
+                                      fill: styles.fill,
+                                      stroke: isLinkingSource ? '#3b82f6' : isSelected ? '#4f46e5' : styles.stroke,
+                                      strokeWidth: isSelected ? 3 : styles.strokeWidth || 1.5,
+                                      filter: isSelected ? 'drop-shadow(0 0 8px rgba(99,102,241,0.5))' : styles.shadow ? `drop-shadow(${styles.shadow})` : 'none'
+                                    }}
+                                  />
+                                  {/* Cylinder grooves top lines */}
+                                  <path d={`M 0 10 A ${nodeW / 2} 10 0 0 0 ${nodeW} 10`} fill="none" stroke={styles.stroke} strokeWidth={styles.strokeWidth || 1.5} />
+                                  <path d={`M 0 20 A ${nodeW / 2} 10 0 0 0 ${nodeW} 20`} fill="none" stroke={styles.stroke} strokeWidth={styles.strokeWidth || 1.5} style={{ opacity: 0.6 }} />
+                                </g>
+                              ) : node.type === 'document' ? (
+                                <path
+                                  d={`M 0 0 L ${nodeW} 0 L ${nodeW} ${nodeH - 10} Q ${nodeW * 0.75} ${nodeH} ${nodeW * 0.5} ${nodeH - 10} T 0 ${nodeH - 10} Z`}
+                                  fill={styles.fill.startsWith('linear-gradient') ? '#fff' : styles.fill}
+                                  style={{
+                                    fill: styles.fill,
+                                    stroke: isLinkingSource ? '#3b82f6' : isSelected ? '#4f46e5' : styles.stroke,
+                                    strokeWidth: isSelected ? 3 : styles.strokeWidth || 1.5,
+                                    filter: isSelected ? 'drop-shadow(0 0 8px rgba(99,102,241,0.5))' : styles.shadow ? `drop-shadow(${styles.shadow})` : 'none'
+                                  }}
+                                />
+                              ) : node.type === 'subprocess' ? (
+                                <g>
+                                  <rect
+                                    width={nodeW}
+                                    height={nodeH}
+                                    rx="6"
+                                    ry="6"
+                                    fill={styles.fill.startsWith('linear-gradient') ? '#fff' : styles.fill}
+                                    style={{
+                                      fill: styles.fill,
+                                      stroke: isLinkingSource ? '#3b82f6' : isSelected ? '#4f46e5' : styles.stroke,
+                                      strokeWidth: isSelected ? 3 : styles.strokeWidth || 1.5,
+                                      filter: isSelected ? 'drop-shadow(0 0 8px rgba(99,102,241,0.5))' : styles.shadow ? `drop-shadow(${styles.shadow})` : 'none'
+                                    }}
+                                  />
+                                  {/* Subprocess double borders */}
+                                  <line x1="12" y1="0" x2="12" y2={nodeH} stroke={styles.stroke} strokeWidth="1.5" />
+                                  <line x1={nodeW - 12} y1="0" x2={nodeW - 12} y2={nodeH} stroke={styles.stroke} strokeWidth="1.5" />
+                                </g>
+                              ) : node.type === 'connector' ? (
+                                <circle
+                                  cx={nodeW / 2}
+                                  cy={nodeH / 2}
+                                  r={Math.min(nodeW, nodeH) / 2.3}
+                                  fill={styles.fill.startsWith('linear-gradient') ? '#fff' : styles.fill}
+                                  style={{
+                                    fill: styles.fill,
+                                    stroke: isLinkingSource ? '#3b82f6' : isSelected ? '#4f46e5' : styles.stroke,
+                                    strokeWidth: isSelected ? 3 : styles.strokeWidth || 1.5,
+                                    filter: isSelected ? 'drop-shadow(0 0 8px rgba(99,102,241,0.5))' : styles.shadow ? `drop-shadow(${styles.shadow})` : 'none'
+                                  }}
+                                />
+                              ) : (
+                                <rect
+                                  width={nodeW}
+                                  height={nodeH}
+                                  rx="12"
+                                  ry="12"
+                                  fill={styles.fill.startsWith('linear-gradient') ? '#fff' : styles.fill}
+                                  style={{
+                                    fill: styles.fill,
+                                    stroke: isLinkingSource ? '#3b82f6' : isSelected ? '#4f46e5' : styles.stroke,
+                                    strokeWidth: isSelected ? 3 : styles.strokeWidth || 1.5,
+                                    filter: isSelected ? 'drop-shadow(0 0 8px rgba(99,102,241,0.5))' : styles.shadow ? `drop-shadow(${styles.shadow})` : 'none'
+                                  }}
+                                />
+                              )}
+
+                              {/* HTML FOREIGN OBJECT FOR PERFECT WRAPPED TEXT */}
+                              <foreignObject
+                                x="12"
+                                y="8"
+                                width={nodeW - 24}
+                                height={nodeH - 16}
+                                style={{ pointerEvents: 'none' }}
+                              >
+                                <div
+                                  style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    width: '100%',
+                                    height: '100%',
+                                    textAlign: 'center',
+                                    fontFamily: FLOWCHART_THEMES[flowchartTheme].fontFamily,
+                                    fontSize: '11px',
+                                    fontWeight: 'bold',
+                                    color: styles.color,
+                                    overflow: 'hidden',
+                                    wordBreak: 'break-word',
+                                    userSelect: 'none'
+                                  }}
+                                >
+                                  {node.label}
+                                </div>
+                              </foreignObject>
+
+                              {/* Connection drag point button */}
+                              <circle
+                                cx={nodeW}
+                                cy={nodeH / 2}
+                                r="6"
+                                className="btn-node-action fc-link-port"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setConnectingSourceId(node.id);
+                                }}
+                                title="Drag connection arrow"
+                              />
+                            </g>
+                          );
+                        })}
+                      </g>
+                    </svg>
+
+                    {/* Left Canvas Legend Minimap */}
+                    <div className="fc-minimap-legend">
+                      <div className="fc-legend-title">📚 Node Shapes Legend</div>
+                      <div className="fc-legend-grid">
+                        <div><span className="fc-lg-dot start"></span> Start / End</div>
+                        <div><span className="fc-lg-dot process"></span> Process</div>
+                        <div><span className="fc-lg-dot decision"></span> Decision</div>
+                        <div><span className="fc-lg-dot input"></span> In / Out</div>
+                        <div><span className="fc-lg-dot database"></span> Database</div>
+                        <div><span className="fc-lg-dot document"></span> Document</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Side Properties Editor Drawer */}
+              {selectedNodeId && flowchartData && (
+                <div className="fc-properties-drawer">
+                  <div className="fc-drawer-header">
+                    <h4>📝 Edit Node Properties</h4>
+                    <button className="fc-drawer-close" onClick={() => setSelectedNodeId(null)}>
+                      <IoCloseOutline />
+                    </button>
+                  </div>
+
+                  <div className="fc-drawer-content">
+                    <div className="vl-field-group">
+                      <label className="tools-label">Node Text Label</label>
+                      <input
+                        type="text"
+                        className="tools-input"
+                        value={flowchartData.nodes.find(n => n.id === selectedNodeId)?.label || ''}
+                        onChange={(e) => updateNodeProperty(selectedNodeId, 'label', e.target.value)}
+                      />
+                    </div>
+
+                    <div className="vl-field-group" style={{ marginTop: '1rem' }}>
+                      <label className="tools-label">Node Shape Type</label>
+                      <select
+                        className="tools-input"
+                        value={flowchartData.nodes.find(n => n.id === selectedNodeId)?.type || 'process'}
+                        onChange={(e) => updateNodeProperty(selectedNodeId, 'type', e.target.value)}
+                      >
+                        <option value="start">Start</option>
+                        <option value="end">End</option>
+                        <option value="process">Process (Rect)</option>
+                        <option value="decision">Decision (Diamond)</option>
+                        <option value="input">Input (Parallelogram)</option>
+                        <option value="output">Output (Parallelogram)</option>
+                        <option value="database">Database (Cylinder)</option>
+                        <option value="document">Document (Curve)</option>
+                        <option value="subprocess">Subprocess (Double-Border)</option>
+                        <option value="connector">Connector (Circle)</option>
+                      </select>
+                    </div>
+
+                    <hr className="fc-divider" />
+
+                    <div className="fc-drawer-actions">
+                      <button className="btn-secondary" style={{ flex: 1 }} onClick={() => duplicateNode(selectedNodeId)}>
+                        Duplicate
+                      </button>
+                      <button className="btn-primary btn-delete" style={{ flex: 1, background: '#ef4444' }} onClick={() => deleteNode(selectedNodeId)}>
+                        Delete Node
+                      </button>
+                    </div>
+
+                    <hr className="fc-divider" />
+
+                    {/* Edge Connector Helper */}
+                    <div className="fc-connection-creator">
+                      <h5>🔗 Create Connection Link</h5>
+                      <p className="fc-help-text">Connect this node to another target node on the canvas:</p>
+                      <div className="fc-connect-row">
+                        <select id="edge-target-select" className="tools-input">
+                          {flowchartData.nodes
+                            .filter(n => n.id !== selectedNodeId)
+                            .map(n => (
+                              <option key={n.id} value={n.id}>{n.label.substring(0, 20)}</option>
+                            ))
+                          }
+                        </select>
+                        <button 
+                          className="btn-primary" 
+                          onClick={() => {
+                            const selectEl = document.getElementById('edge-target-select');
+                            if (selectEl) {
+                              addNewEdge(selectedNodeId, selectEl.value);
+                            }
+                          }}
+                        >
+                          Link
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         )}
 

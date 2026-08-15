@@ -383,3 +383,13 @@ export function notifyTabClose(token) {
     body,
   }).catch(() => {});
 }
+
+export async function generateFlowchartAI(prompt, subject, level, token) {
+  return requestJson('/api/ai/flowchart-generate', {
+    method: 'POST',
+    headers: withAuthorization({
+      'Content-Type': 'application/json',
+    }, token),
+    body: JSON.stringify({ prompt, subject, level }),
+  });
+}

@@ -1,0 +1,222 @@
+export const FLOWCHART_THEMES = {
+  modern: {
+    name: 'Modern',
+    canvasBg: '#f8fafc',
+    gridColor: 'rgba(99, 102, 241, 0.04)',
+    fontFamily: "'Inter', 'Segoe UI', sans-serif",
+    edgeColor: '#6366f1',
+    edgeWidth: 2,
+    edgeDasharray: 'none',
+    edgeType: 'smoothstep',
+    nodeStyles: {
+      start: { fill: 'linear-gradient(135deg, #10b981, #059669)', stroke: '#10b981', color: '#ffffff', shadow: '0 4px 12px rgba(16, 185, 129, 0.2)' },
+      end: { fill: 'linear-gradient(135deg, #ef4444, #dc2626)', stroke: '#ef4444', color: '#ffffff', shadow: '0 4px 12px rgba(239, 68, 68, 0.2)' },
+      process: { fill: 'linear-gradient(135deg, #6366f1, #4f46e5)', stroke: '#6366f1', color: '#ffffff', shadow: '0 4px 12px rgba(99, 102, 241, 0.2)' },
+      decision: { fill: 'linear-gradient(135deg, #f59e0b, #d97706)', stroke: '#f59e0b', color: '#ffffff', shadow: '0 4px 12px rgba(245, 158, 11, 0.2)' },
+      input: { fill: 'linear-gradient(135deg, #a855f7, #9333ea)', stroke: '#a855f7', color: '#ffffff', shadow: '0 4px 12px rgba(168, 85, 247, 0.2)' },
+      output: { fill: 'linear-gradient(135deg, #ec4899, #db2777)', stroke: '#ec4899', color: '#ffffff', shadow: '0 4px 12px rgba(236, 72, 153, 0.2)' },
+      database: { fill: 'linear-gradient(135deg, #06b6d4, #0891b2)', stroke: '#06b6d4', color: '#ffffff', shadow: '0 4px 12px rgba(6, 182, 212, 0.2)' },
+      document: { fill: 'linear-gradient(135deg, #14b8a6, #0d9488)', stroke: '#14b8a6', color: '#ffffff', shadow: '0 4px 12px rgba(20, 184, 166, 0.2)' },
+      subprocess: { fill: 'linear-gradient(135deg, #64748b, #475569)', stroke: '#64748b', color: '#ffffff', shadow: '0 4px 12px rgba(100, 116, 139, 0.2)' },
+      connector: { fill: 'linear-gradient(135deg, #3b82f6, #2563eb)', stroke: '#3b82f6', color: '#ffffff', shadow: '0 4px 12px rgba(59, 130, 246, 0.2)' }
+    }
+  },
+  colorful: {
+    name: 'Colorful',
+    canvasBg: '#ffffff',
+    gridColor: 'rgba(0, 0, 0, 0.02)',
+    fontFamily: "'Outfit', 'Inter', sans-serif",
+    edgeColor: '#4b5563',
+    edgeWidth: 2,
+    edgeDasharray: 'none',
+    edgeType: 'curved',
+    nodeStyles: {
+      start: { fill: 'url(#grad-start)', stroke: '#047857', color: '#ffffff', shadow: '0 2px 8px rgba(16, 185, 129, 0.15)' },
+      end: { fill: 'url(#grad-end)', stroke: '#b91c1c', color: '#ffffff', shadow: '0 2px 8px rgba(239, 68, 68, 0.15)' },
+      process: { fill: 'url(#grad-process)', stroke: '#1d4ed8', color: '#ffffff', shadow: '0 2px 8px rgba(59, 130, 246, 0.15)' },
+      decision: { fill: 'url(#grad-decision)', stroke: '#b45309', color: '#ffffff', shadow: '0 2px 8px rgba(245, 158, 11, 0.15)' },
+      input: { fill: 'url(#grad-input)', stroke: '#6b21a8', color: '#ffffff', shadow: '0 2px 8px rgba(168, 85, 247, 0.15)' },
+      output: { fill: 'url(#grad-output)', stroke: '#be185d', color: '#ffffff', shadow: '0 2px 8px rgba(236, 72, 153, 0.15)' },
+      database: { fill: 'url(#grad-database)', stroke: '#0e7490', color: '#ffffff', shadow: '0 2px 8px rgba(6, 182, 212, 0.15)' },
+      document: { fill: 'url(#grad-document)', stroke: '#0f766e', color: '#ffffff', shadow: '0 2px 8px rgba(20, 184, 166, 0.15)' },
+      subprocess: { fill: 'url(#grad-subprocess)', stroke: '#334155', color: '#ffffff', shadow: '0 2px 8px rgba(100, 116, 139, 0.15)' },
+      connector: { fill: 'url(#grad-connector)', stroke: '#c2410c', color: '#ffffff', shadow: '0 2px 8px rgba(249, 115, 22, 0.15)' }
+    }
+  },
+  glass: {
+    name: 'Glass',
+    canvasBg: 'linear-gradient(135deg, #1e1b4b, #311042)',
+    gridColor: 'rgba(255, 255, 255, 0.03)',
+    fontFamily: "'Inter', sans-serif",
+    edgeColor: 'rgba(255, 255, 255, 0.4)',
+    edgeWidth: 1.5,
+    edgeDasharray: '4 4',
+    edgeType: 'smoothstep',
+    nodeStyles: {
+      start: { fill: 'rgba(255, 255, 255, 0.07)', stroke: 'rgba(16, 185, 129, 0.6)', color: '#ffffff', shadow: '0 8px 32px 0 rgba(0, 0, 0, 0.3)', backdropFilter: 'blur(8px)' },
+      end: { fill: 'rgba(255, 255, 255, 0.07)', stroke: 'rgba(239, 68, 68, 0.6)', color: '#ffffff', shadow: '0 8px 32px 0 rgba(0, 0, 0, 0.3)', backdropFilter: 'blur(8px)' },
+      process: { fill: 'rgba(255, 255, 255, 0.07)', stroke: 'rgba(255, 255, 255, 0.3)', color: '#ffffff', shadow: '0 8px 32px 0 rgba(0, 0, 0, 0.3)', backdropFilter: 'blur(8px)' },
+      decision: { fill: 'rgba(255, 255, 255, 0.07)', stroke: 'rgba(245, 158, 11, 0.6)', color: '#ffffff', shadow: '0 8px 32px 0 rgba(0, 0, 0, 0.3)', backdropFilter: 'blur(8px)' },
+      input: { fill: 'rgba(255, 255, 255, 0.07)', stroke: 'rgba(168, 85, 247, 0.6)', color: '#ffffff', shadow: '0 8px 32px 0 rgba(0, 0, 0, 0.3)', backdropFilter: 'blur(8px)' },
+      output: { fill: 'rgba(255, 255, 255, 0.07)', stroke: 'rgba(236, 72, 153, 0.6)', color: '#ffffff', shadow: '0 8px 32px 0 rgba(0, 0, 0, 0.3)', backdropFilter: 'blur(8px)' },
+      database: { fill: 'rgba(255, 255, 255, 0.07)', stroke: 'rgba(6, 182, 212, 0.6)', color: '#ffffff', shadow: '0 8px 32px 0 rgba(0, 0, 0, 0.3)', backdropFilter: 'blur(8px)' },
+      document: { fill: 'rgba(255, 255, 255, 0.07)', stroke: 'rgba(20, 184, 166, 0.6)', color: '#ffffff', shadow: '0 8px 32px 0 rgba(0, 0, 0, 0.3)', backdropFilter: 'blur(8px)' },
+      subprocess: { fill: 'rgba(255, 255, 255, 0.07)', stroke: 'rgba(255, 255, 255, 0.2)', color: '#ffffff', shadow: '0 8px 32px 0 rgba(0, 0, 0, 0.3)', backdropFilter: 'blur(8px)' },
+      connector: { fill: 'rgba(255, 255, 255, 0.07)', stroke: 'rgba(59, 130, 246, 0.6)', color: '#ffffff', shadow: '0 8px 32px 0 rgba(0, 0, 0, 0.3)', backdropFilter: 'blur(8px)' }
+    }
+  },
+  dark: {
+    name: 'Dark',
+    canvasBg: '#0f172a',
+    gridColor: 'rgba(255, 255, 255, 0.02)',
+    fontFamily: "'Segoe UI', sans-serif",
+    edgeColor: '#64748b',
+    edgeWidth: 2,
+    edgeDasharray: 'none',
+    edgeType: 'smoothstep',
+    nodeStyles: {
+      start: { fill: '#1e293b', stroke: '#10b981', color: '#e2e8f0', shadow: 'none' },
+      end: { fill: '#1e293b', stroke: '#ef4444', color: '#e2e8f0', shadow: 'none' },
+      process: { fill: '#1e293b', stroke: '#334155', color: '#e2e8f0', shadow: 'none' },
+      decision: { fill: '#1e293b', stroke: '#f59e0b', color: '#e2e8f0', shadow: 'none' },
+      input: { fill: '#1e293b', stroke: '#a855f7', color: '#e2e8f0', shadow: 'none' },
+      output: { fill: '#1e293b', stroke: '#ec4899', color: '#e2e8f0', shadow: 'none' },
+      database: { fill: '#1e293b', stroke: '#06b6d4', color: '#e2e8f0', shadow: 'none' },
+      document: { fill: '#1e293b', stroke: '#14b8a6', color: '#e2e8f0', shadow: 'none' },
+      subprocess: { fill: '#1e293b', stroke: '#475569', color: '#e2e8f0', shadow: 'none' },
+      connector: { fill: '#1e293b', stroke: '#3b82f6', color: '#e2e8f0', shadow: 'none' }
+    }
+  },
+  neon: {
+    name: 'Neon Glow',
+    canvasBg: '#000000',
+    gridColor: 'rgba(255, 255, 255, 0.015)',
+    fontFamily: "'Fira Code', monospace",
+    edgeColor: '#39ff14',
+    edgeWidth: 2,
+    edgeDasharray: 'none',
+    edgeType: 'straight',
+    nodeStyles: {
+      start: { fill: '#000000', stroke: '#39ff14', color: '#39ff14', shadow: '0 0 10px #39ff14' },
+      end: { fill: '#000000', stroke: '#ff073a', color: '#ff073a', shadow: '0 0 10px #ff073a' },
+      process: { fill: '#000000', stroke: '#00ffff', color: '#00ffff', shadow: '0 0 10px #00ffff' },
+      decision: { fill: '#000000', stroke: '#ff00ff', color: '#ff00ff', shadow: '0 0 10px #ff00ff' },
+      input: { fill: '#000000', stroke: '#ff9900', color: '#ff9900', shadow: '0 0 10px #ff9900' },
+      output: { fill: '#000000', stroke: '#ccff00', color: '#ccff00', shadow: '0 0 10px #ccff00' },
+      database: { fill: '#000000', stroke: '#00ffcc', color: '#00ffcc', shadow: '0 0 10px #00ffcc' },
+      document: { fill: '#000000', stroke: '#9400d3', color: '#9400d3', shadow: '0 0 10px #9400d3' },
+      subprocess: { fill: '#000000', stroke: '#ffff00', color: '#ffff00', shadow: '0 0 10px #ffff00' },
+      connector: { fill: '#000000', stroke: '#ff1493', color: '#ff1493', shadow: '0 0 10px #ff1493' }
+    }
+  },
+  pastel: {
+    name: 'Pastel Dreams',
+    canvasBg: '#fffbeb',
+    gridColor: 'rgba(217, 119, 6, 0.03)',
+    fontFamily: "'Quicksand', 'Outfit', sans-serif",
+    edgeColor: '#9ca3af',
+    edgeWidth: 2,
+    edgeDasharray: 'none',
+    edgeType: 'curved',
+    nodeStyles: {
+      start: { fill: '#d1fae5', stroke: '#a7f3d0', color: '#065f46', shadow: '0 2px 4px rgba(0,0,0,0.02)' },
+      end: { fill: '#fee2e2', stroke: '#fca5a5', color: '#991b1b', shadow: '0 2px 4px rgba(0,0,0,0.02)' },
+      process: { fill: '#dbeafe', stroke: '#bfdbfe', color: '#1e40af', shadow: '0 2px 4px rgba(0,0,0,0.02)' },
+      decision: { fill: '#fef3c7', stroke: '#fde68a', color: '#92400e', shadow: '0 2px 4px rgba(0,0,0,0.02)' },
+      input: { fill: '#f3e8ff', stroke: '#e9d5ff', color: '#6b21a8', shadow: '0 2px 4px rgba(0,0,0,0.02)' },
+      output: { fill: '#fce7f3', stroke: '#fbcfe8', color: '#9d174d', shadow: '0 2px 4px rgba(0,0,0,0.02)' },
+      database: { fill: '#ecfeff', stroke: '#cffafe', color: '#155e75', shadow: '0 2px 4px rgba(0,0,0,0.02)' },
+      document: { fill: '#e6fffa', stroke: '#b2f5ea', color: '#006d77', shadow: '0 2px 4px rgba(0,0,0,0.02)' },
+      subprocess: { fill: '#f1f5f9', stroke: '#e2e8f0', color: '#334155', shadow: '0 2px 4px rgba(0,0,0,0.02)' },
+      connector: { fill: '#ffedd5', stroke: '#fed7aa', color: '#9a3412', shadow: '0 2px 4px rgba(0,0,0,0.02)' }
+    }
+  },
+  academic: {
+    name: 'Academic',
+    canvasBg: '#fafaf9',
+    gridColor: 'rgba(0, 0, 0, 0.03)',
+    fontFamily: "'Georgia', serif",
+    edgeColor: '#1c1917',
+    edgeWidth: 1.5,
+    edgeDasharray: 'none',
+    edgeType: 'smoothstep',
+    nodeStyles: {
+      start: { fill: '#ffffff', stroke: '#1c1917', strokeWidth: 2, color: '#1c1917', shadow: 'none' },
+      end: { fill: '#ffffff', stroke: '#1c1917', strokeWidth: 2, color: '#1c1917', shadow: 'none' },
+      process: { fill: '#ffffff', stroke: '#1c1917', strokeWidth: 1.5, color: '#1c1917', shadow: 'none' },
+      decision: { fill: '#ffffff', stroke: '#1c1917', strokeWidth: 2, color: '#1c1917', shadow: 'none' },
+      input: { fill: '#ffffff', stroke: '#1c1917', strokeWidth: 1.5, color: '#1c1917', shadow: 'none' },
+      output: { fill: '#ffffff', stroke: '#1c1917', strokeWidth: 1.5, color: '#1c1917', shadow: 'none' },
+      database: { fill: '#ffffff', stroke: '#1c1917', strokeWidth: 1.5, color: '#1c1917', shadow: 'none' },
+      document: { fill: '#ffffff', stroke: '#1c1917', strokeWidth: 1.5, color: '#1c1917', shadow: 'none' },
+      subprocess: { fill: '#ffffff', stroke: '#1c1917', strokeWidth: 3, color: '#1c1917', shadow: 'none' },
+      connector: { fill: '#ffffff', stroke: '#1c1917', strokeWidth: 1.5, color: '#1c1917', shadow: 'none' }
+    }
+  },
+  blueprint: {
+    name: 'Blueprint',
+    canvasBg: '#0b3c5d',
+    gridColor: 'rgba(255, 255, 255, 0.1)',
+    fontFamily: "'Courier New', Courier, monospace",
+    edgeColor: '#ffffff',
+    edgeWidth: 1.5,
+    edgeDasharray: 'none',
+    edgeType: 'smoothstep',
+    nodeStyles: {
+      start: { fill: 'transparent', stroke: '#ffffff', strokeWidth: 2, color: '#ffffff', shadow: 'none' },
+      end: { fill: 'transparent', stroke: '#ffffff', strokeWidth: 2, color: '#ffffff', shadow: 'none' },
+      process: { fill: 'transparent', stroke: '#ffffff', strokeWidth: 1.5, color: '#ffffff', shadow: 'none' },
+      decision: { fill: 'transparent', stroke: '#ffffff', strokeWidth: 2, color: '#ffffff', shadow: 'none' },
+      input: { fill: 'transparent', stroke: '#ffffff', strokeWidth: 1.5, color: '#ffffff', shadow: 'none' },
+      output: { fill: 'transparent', stroke: '#ffffff', strokeWidth: 1.5, color: '#ffffff', shadow: 'none' },
+      database: { fill: 'transparent', stroke: '#ffffff', strokeWidth: 1.5, color: '#ffffff', shadow: 'none' },
+      document: { fill: 'transparent', stroke: '#ffffff', strokeWidth: 1.5, color: '#ffffff', shadow: 'none' },
+      subprocess: { fill: 'transparent', stroke: '#ffffff', strokeWidth: 3, color: '#ffffff', shadow: 'none' },
+      connector: { fill: 'transparent', stroke: '#ffffff', strokeWidth: 1.5, color: '#ffffff', shadow: 'none' }
+    }
+  },
+  sketch: {
+    name: 'Hand Drawn',
+    canvasBg: '#fefeff',
+    gridColor: 'rgba(0, 0, 0, 0.02)',
+    fontFamily: "'Architects Daughter', cursive, sans-serif",
+    edgeColor: '#2b2b2b',
+    edgeWidth: 2.2,
+    edgeDasharray: 'none',
+    edgeType: 'curved',
+    nodeStyles: {
+      start: { fill: '#e6fffa', stroke: '#2b2b2b', strokeWidth: 2, color: '#2b2b2b', shadow: '2px 4px 0px rgba(0,0,0,0.85)' },
+      end: { fill: '#fff5f5', stroke: '#2b2b2b', strokeWidth: 2, color: '#2b2b2b', shadow: '2px 4px 0px rgba(0,0,0,0.85)' },
+      process: { fill: '#f7fafc', stroke: '#2b2b2b', strokeWidth: 2, color: '#2b2b2b', shadow: '2px 4px 0px rgba(0,0,0,0.85)' },
+      decision: { fill: '#fffaf0', stroke: '#2b2b2b', strokeWidth: 2, color: '#2b2b2b', shadow: '2px 4px 0px rgba(0,0,0,0.85)' },
+      input: { fill: '#faf5ff', stroke: '#2b2b2b', strokeWidth: 2, color: '#2b2b2b', shadow: '2px 4px 0px rgba(0,0,0,0.85)' },
+      output: { fill: '#fff5f7', stroke: '#2b2b2b', strokeWidth: 2, color: '#2b2b2b', shadow: '2px 4px 0px rgba(0,0,0,0.85)' },
+      database: { fill: '#e6fffa', stroke: '#2b2b2b', strokeWidth: 2, color: '#2b2b2b', shadow: '2px 4px 0px rgba(0,0,0,0.85)' },
+      document: { fill: '#ebf8ff', stroke: '#2b2b2b', strokeWidth: 2, color: '#2b2b2b', shadow: '2px 4px 0px rgba(0,0,0,0.85)' },
+      subprocess: { fill: '#f7fafc', stroke: '#2b2b2b', strokeWidth: 4, color: '#2b2b2b', shadow: '2px 4px 0px rgba(0,0,0,0.85)' },
+      connector: { fill: '#fffff0', stroke: '#2b2b2b', strokeWidth: 2, color: '#2b2b2b', shadow: '2px 4px 0px rgba(0,0,0,0.85)' }
+    }
+  },
+  minimal: {
+    name: 'Minimalist',
+    canvasBg: '#ffffff',
+    gridColor: 'rgba(0, 0, 0, 0.01)',
+    fontFamily: "'Inter', sans-serif",
+    edgeColor: '#94a3b8',
+    edgeWidth: 1.2,
+    edgeDasharray: 'none',
+    edgeType: 'straight',
+    nodeStyles: {
+      start: { fill: '#ffffff', stroke: '#cbd5e1', strokeWidth: 1, color: '#1e293b', shadow: 'none' },
+      end: { fill: '#ffffff', stroke: '#cbd5e1', strokeWidth: 1, color: '#1e293b', shadow: 'none' },
+      process: { fill: '#ffffff', stroke: '#cbd5e1', strokeWidth: 1, color: '#1e293b', shadow: 'none' },
+      decision: { fill: '#ffffff', stroke: '#cbd5e1', strokeWidth: 1, color: '#1e293b', shadow: 'none' },
+      input: { fill: '#ffffff', stroke: '#cbd5e1', strokeWidth: 1, color: '#1e293b', shadow: 'none' },
+      output: { fill: '#ffffff', stroke: '#cbd5e1', strokeWidth: 1, color: '#1e293b', shadow: 'none' },
+      database: { fill: '#ffffff', stroke: '#cbd5e1', strokeWidth: 1, color: '#1e293b', shadow: 'none' },
+      document: { fill: '#ffffff', stroke: '#cbd5e1', strokeWidth: 1, color: '#1e293b', shadow: 'none' },
+      subprocess: { fill: '#ffffff', stroke: '#475569', strokeWidth: 1.5, color: '#1e293b', shadow: 'none' },
+      connector: { fill: '#ffffff', stroke: '#cbd5e1', strokeWidth: 1, color: '#1e293b', shadow: 'none' }
+    }
+  }
+};

@@ -519,6 +519,158 @@ router.post('/ai/syllabus-analyze', requireAuth, requirePremium, syllabusUpload.
   }
 });
 
+router.post('/ai/flowchart-generate', requireAuth, requirePremium, async (req, res) => {
+  const userPrompt = String(req.body?.prompt || '').trim();
+  const subject = String(req.body?.subject || 'General').trim();
+  const level = String(req.body?.level || 'college').trim();
+
+  if (!userPrompt) return res.status(400).json({ message: 'Prompt is required' });
+
+  const apiKey = String(process.env.GROK_API_KEY || process.env.GROQ_API_KEY || '').trim();
+  if (!apiKey) return res.status(500).json({ message: 'GROK_API_KEY is not configured in backend environment.' });
+  const modelName = String(process.env.GROK_MODEL || 'llama-3.3-70b-versatile').trim();
+
+  const systemInstruction = `You are a professional systems engineer and flowchart architect.
+Your task is to analyze the user's process description and return a logically correct flowchart representation in raw JSON format.
+
+Supported Node Types:
+- start
+- end
+- process
+- decision
+- input
+- output
+- database
+- document
+- subprocess
+- connector
+
+JSON Schema structure:
+{
+  "title": "String title",
+  "description": "String description",
+  "direction": "TB",
+  "nodes": [
+    { "id": "unique_id_string", "type": "node_type_string", "label": "Short Action Label" }
+  ],
+  "edges": [
+    { "id": "edge_id_string", "source": "source_node_id", "target": "target_node_id", "label": "Optional label like Yes, No" }
+  ]
+}
+
+Strict Guidelines:
+1. Every path must start from a 'start' node and eventually reach an 'end' node.
+2. For decision nodes, you must create branches with clear 'label' values on the edges (e.g. Yes/No).
+3. Do NOT wrap in explanation text. Return ONLY the raw JSON object matching the schema.`;
+
+  try {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: modelName,
+        response_format: { type: "json_object" },
+        messages: [
+          { role: 'system', content: systemInstruction },
+          { role: 'user', content: `Process: ${userPrompt}\nSubject: ${subject}\nLevel: ${level}` }
+        ]
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error?.message || 'Grok API error');
+    }
+
+    const data = await response.json();
+    const rawContent = data.choices?.[0]?.message?.content || '{}';
+
+    let flowchartData;
+    try {
+      flowchartData = JSON.parse(rawContent);
+    } catch (e) {
+      const jsonMatch = rawContent.match(/```json?\s*([\s\S]*?)\s*```/i);
+      if (jsonMatch?.[1]) {
+        flowchartData = JSON.parse(jsonMatch[1]);
+      } else {
+        throw new Error('Failed to parse flowchart JSON from LLM: ' + rawContent);
+      }
+    }
+
+    if (!flowchartData.title) flowchartData.title = 'Flowchart: ' + subject;
+    if (!flowchartData.description) flowchartData.description = 'Generated flowchart';
+    if (!flowchartData.direction) flowchartData.direction = 'TB';
+    if (!Array.isArray(flowchartData.nodes)) flowchartData.nodes = [];
+    if (!Array.isArray(flowchartData.edges)) flowchartData.edges = [];
+
+    const validTypes = ['start', 'end', 'process', 'decision', 'input', 'output', 'database', 'document', 'subprocess', 'connector'];
+    const nodeIds = new Set();
+
+    flowchartData.nodes = flowchartData.nodes.map((n, idx) => {
+      let id = String(n.id || `n_${idx}`).trim();
+      let type = String(n.type || 'process').toLowerCase().trim();
+      let label = String(n.label || `Step ${idx + 1}`).trim();
+
+      if (!validTypes.includes(type)) type = 'process';
+      nodeIds.add(id);
+
+      return { id, type, label };
+    });
+
+    const hasStart = flowchartData.nodes.some(n => n.type === 'start');
+    const hasEnd = flowchartData.nodes.some(n => n.type === 'end');
+
+    if (!hasStart && flowchartData.nodes.length > 0) {
+      const startId = 'start_' + Date.now();
+      const targetId = flowchartData.nodes[0].id;
+      flowchartData.nodes.unshift({ id: startId, type: 'start', label: 'Start' });
+      flowchartData.edges.unshift({ id: 'e_start', source: startId, target: targetId });
+      nodeIds.add(startId);
+    }
+
+    if (!hasEnd && flowchartData.nodes.length > 0) {
+      const endId = 'end_' + Date.now();
+      flowchartData.nodes.push({ id: endId, type: 'end', label: 'End' });
+      nodeIds.add(endId);
+
+      const sourceIds = new Set(flowchartData.edges.map(e => e.source));
+      let connectedLeaf = false;
+      flowchartData.nodes.forEach(n => {
+        if (n.id !== endId && !sourceIds.has(n.id) && n.type !== 'start') {
+          flowchartData.edges.push({ id: `e_end_${n.id}`, source: n.id, target: endId });
+          connectedLeaf = true;
+        }
+      });
+
+      if (!connectedLeaf) {
+        const lastNode = flowchartData.nodes[flowchartData.nodes.length - 2];
+        if (lastNode) {
+          flowchartData.edges.push({ id: 'e_end_fallback', source: lastNode.id, target: endId });
+        }
+      }
+    }
+
+    flowchartData.edges = flowchartData.edges
+      .map((e, idx) => {
+        let id = String(e.id || `e_${idx}`).trim();
+        let source = String(e.source || '').trim();
+        let target = String(e.target || '').trim();
+        let label = e.label ? String(e.label).trim() : undefined;
+
+        return { id, source, target, label };
+      })
+      .filter(e => nodeIds.has(e.source) && nodeIds.has(e.target));
+
+    return res.json({ flowchart: flowchartData, model: modelName, provider: 'groq' });
+  } catch (error) {
+    console.error('Flowchart Generator error:', error);
+    return res.status(502).json({ message: error?.message || 'Flowchart generation failed.' });
+  }
+});
+
 // ─── Lecture Zone helpers ────────────────────────────────────────────────────
 
 function extractYoutubeVideoId(rawUrl = '') {
