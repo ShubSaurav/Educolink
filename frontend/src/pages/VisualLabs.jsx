@@ -251,6 +251,21 @@ export default function VisualLabs() {
   const [flowchartError, setFlowchartError] = useState('');
   const [flowchartTheme, setFlowchartTheme] = useState('colorful');
   const [isCanvasMaximized, setIsCanvasMaximized] = useState(false);
+  const [toast, setToast] = useState({ message: '', type: 'success', visible: false });
+
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type, visible: true });
+  };
+
+  useEffect(() => {
+    if (toast.visible) {
+      const timer = setTimeout(() => {
+        setToast(prev => ({ ...prev, visible: false }));
+      }, 4000);
+      return () => clearTimeout(timer);
+    }
+  }, [toast.visible]);
+
   const [zoom, setZoom] = useState(1);
   const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
   const [isDraggingCanvas, setIsDraggingCanvas] = useState(false);
@@ -633,7 +648,7 @@ export default function VisualLabs() {
     const updatedList = [newRecord, ...savedFlowcharts];
     setSavedFlowcharts(updatedList);
     localStorage.setItem('educolink_saved_flowcharts', JSON.stringify(updatedList));
-    alert('Flowchart saved to your Visual Library!');
+    showToast('Flowchart saved to your Visual Library!', 'success');
   };
 
   const deleteFlowchartFromLibrary = (id, e) => {
@@ -652,7 +667,7 @@ export default function VisualLabs() {
   // Syllabus visually parsed to flowchart nodes
   const importSyllabusToFlowchart = () => {
     if (!syllabusAnswer.trim()) {
-      alert('Please upload a syllabus document or enter syllabus text first.');
+      showToast('Please upload a syllabus document or enter syllabus text first.', 'error');
       return;
     }
 
@@ -709,7 +724,7 @@ export default function VisualLabs() {
 
     const laidOut = applyAutoLayout(rawData, 'TB');
     updateFlowchartData(laidOut);
-    alert('Syllabus imported as an interactive flowchart!');
+    showToast('Syllabus imported as an interactive flowchart!', 'success');
   };
 
   const runFlowchartGenerator = async () => {
@@ -788,6 +803,15 @@ export default function VisualLabs() {
 
     setZoom(fitZoom);
     setPanOffset({ x: panX, y: panY });
+  };
+
+  const getEdgeLabelBgColor = () => {
+    const bg = FLOWCHART_THEMES[flowchartTheme]?.canvasBg || '#ffffff';
+    if (bg.startsWith('linear-gradient')) {
+      if (flowchartTheme === 'glass') return '#1e1b4b';
+      return '#ffffff';
+    }
+    return bg;
   };
 
   useEffect(() => {
@@ -2029,30 +2053,34 @@ export default function VisualLabs() {
                                 style={{ cursor: 'pointer' }}
                               />
 
-                              {edge.label && (
-                                <g transform={`translate(${midX}, ${midY})`}>
-                                  <rect
-                                    x="-20"
-                                    y="-10"
-                                    width="40"
-                                    height="20"
-                                    fill={FLOWCHART_THEMES[flowchartTheme].canvasBg}
-                                    rx="4"
-                                    stroke={FLOWCHART_THEMES[flowchartTheme].edgeColor}
-                                    strokeWidth="0.5"
-                                  />
-                                  <text
-                                    textAnchor="middle"
-                                    y="4"
-                                    fill={FLOWCHART_THEMES[flowchartTheme].edgeColor}
-                                    fontSize="10px"
-                                    fontWeight="bold"
-                                    fontFamily={FLOWCHART_THEMES[flowchartTheme].fontFamily}
-                                  >
-                                    {edge.label}
-                                  </text>
-                                </g>
-                              )}
+                              {edge.label && (() => {
+                                const labelWidth = Math.max(36, edge.label.length * 6.5 + 12);
+                                const labelX = -labelWidth / 2;
+                                return (
+                                  <g transform={`translate(${midX}, ${midY})`}>
+                                    <rect
+                                      x={labelX}
+                                      y="-10"
+                                      width={labelWidth}
+                                      height="20"
+                                      fill={getEdgeLabelBgColor()}
+                                      rx="6"
+                                      stroke={FLOWCHART_THEMES[flowchartTheme].edgeColor}
+                                      strokeWidth="0.75"
+                                    />
+                                    <text
+                                      textAnchor="middle"
+                                      y="4"
+                                      fill={FLOWCHART_THEMES[flowchartTheme].edgeColor}
+                                      fontSize="10px"
+                                      fontWeight="bold"
+                                      fontFamily={FLOWCHART_THEMES[flowchartTheme].fontFamily}
+                                    >
+                                      {edge.label}
+                                    </text>
+                                  </g>
+                                );
+                              })()}
                             </g>
                           );
                         })}
@@ -2669,6 +2697,15 @@ export default function VisualLabs() {
           </div>
         )}
       </div>
+      {toast.visible && (
+        <div className={`vl-toast ${toast.type}`}>
+          <div className="vl-toast-icon">
+            {toast.type === 'success' ? '✨' : toast.type === 'info' ? 'ℹ️' : '⚠️'}
+          </div>
+          <div className="vl-toast-message">{toast.message}</div>
+          <button className="vl-toast-close" onClick={() => setToast(prev => ({ ...prev, visible: false }))}>×</button>
+        </div>
+      )}
     </div>
   );
 }

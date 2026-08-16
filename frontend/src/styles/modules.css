@@ -7543,3 +7543,68 @@
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
+
+/* ─── Premium Custom Web Toast Notifications ───────────────────────────────── */
+.vl-toast {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 100005;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 30px rgba(87, 77, 179, 0.15);
+  border: 1px solid rgba(87, 77, 179, 0.15);
+  backdrop-filter: blur(8px);
+  animation: vl-toast-slide-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  max-width: 380px;
+}
+
+.vl-toast.error {
+  border-color: rgba(239, 68, 68, 0.25);
+  box-shadow: 0 10px 30px rgba(239, 68, 68, 0.1);
+}
+
+.vl-toast-icon {
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vl-toast-message {
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: #1e293b;
+  line-height: 1.4;
+}
+
+.vl-toast-close {
+  background: transparent;
+  border: none;
+  font-size: 1.25rem;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 0 0 0 0.5rem;
+  transition: color 0.2s;
+  display: flex;
+  align-items: center;
+}
+
+.vl-toast-close:hover {
+  color: #475569;
+}
+
+@keyframes vl-toast-slide-in {
+  from {
+    transform: translateX(120%) scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+}

@@ -537,7 +537,7 @@ Supported Node Types:
 - start
 - end
 - process
-- decision
+- decision (represents a question/condition with exactly two branches: Yes and No)
 - input
 - output
 - database
@@ -559,9 +559,11 @@ JSON Schema structure:
 }
 
 Strict Guidelines:
-1. Every path must start from a 'start' node and eventually reach an 'end' node.
-2. For decision nodes, you must create branches with clear 'label' values on the edges (e.g. Yes/No).
-3. Do NOT wrap in explanation text. Return ONLY the raw JSON object matching the schema.`;
+1. Every flowchart must start with a 'start' node and end with an 'end' node.
+2. CRITICAL: Every single 'decision' node MUST have exactly two outgoing edges (branches): one labeled "Yes" and one labeled "No". You cannot leave a decision node with only one path.
+3. If a decision branch fails (e.g. "No" on "Is Light Available?"), connect it to a separate recovery process node or directly to the 'end' node.
+4. Do NOT output a single straight sequential line of decisions. Make sure all "No" branches are explicitly created and connected to their respective outcomes.
+5. Do NOT wrap in explanation text. Return ONLY the raw JSON object matching the schema.`;
 
   try {
     const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {

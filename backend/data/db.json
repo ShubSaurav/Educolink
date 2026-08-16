@@ -581,10 +581,10 @@
           "totalFocusMinutes": 0,
           "completedTaskCount": 0,
           "sosTodayCount": 0,
-          "lastActiveAt": "2026-08-15T18:55:30.902Z"
+          "lastActiveAt": "2026-08-16T09:36:34.888Z"
         }
       },
-      "updatedAt": "2026-08-15T18:55:30.916Z",
+      "updatedAt": "2026-08-16T09:36:34.900Z",
       "subscription": {
         "tier": "premium",
         "status": "active",
@@ -1232,6 +1232,14 @@
       "startedAt": "2026-08-14T08:30:34.064Z",
       "endedAt": "2026-08-14T08:33:01.523Z",
       "actualDurationMinutes": 2
+    },
+    {
+      "id": "slog_c32fb613-fed7-4e39-9ab0-674eb813d29f",
+      "learnerId": "usr_d9aad9f4-1f00-42f0-a64f-161997dae914",
+      "wellwisherId": null,
+      "startedAt": "2026-08-16T09:32:03.960Z",
+      "endedAt": null,
+      "actualDurationMinutes": null
     }
   ]
 }
