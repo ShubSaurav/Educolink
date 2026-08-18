@@ -51,3 +51,12 @@ export async function getUsersCollection() {
 
   return db.collection('users');
 }
+
+export async function getRoadmapsCollection() {
+  const db = await getDb();
+  if (!db) {
+    return null;
+  }
+
+  return db.collection('roadmaps');
+}

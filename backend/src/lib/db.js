@@ -1,7 +1,7 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { getUsersCollection, isMongoConfigured } from './mongo.js';
+import { getUsersCollection, getRoadmapsCollection, isMongoConfigured } from './mongo.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,7 +15,7 @@ async function ensureDbFile() {
     await fs.access(dbFilePath);
   } catch {
     await fs.mkdir(path.dirname(dbFilePath), { recursive: true });
-    await fs.writeFile(dbFilePath, JSON.stringify({ users: [], tasks: [], sosRequests: [], taskSubmissions: [], messages: [], sessionLogs: [] }, null, 2), 'utf-8');
+    await fs.writeFile(dbFilePath, JSON.stringify({ users: [], tasks: [], sosRequests: [], taskSubmissions: [], messages: [], sessionLogs: [], roadmaps: [] }, null, 2), 'utf-8');
   }
 }
 
@@ -26,6 +26,7 @@ function ensureCollections(db) {
   if (!Array.isArray(db.taskSubmissions)) db.taskSubmissions = [];
   if (!Array.isArray(db.messages)) db.messages = [];
   if (!Array.isArray(db.sessionLogs)) db.sessionLogs = [];
+  if (!Array.isArray(db.roadmaps)) db.roadmaps = [];
 }
 
 export async function loadDb() {
@@ -243,4 +244,115 @@ export async function upsertSessionLog(log) {
   }
   await saveDb();
   return log;
+}
+
+export async function findRoadmapById(id) {
+  if (isMongoConfigured()) {
+    try {
+      const roadmaps = await getRoadmapsCollection();
+      if (roadmaps) {
+        let r = await roadmaps.findOne({ id: String(id) }, { projection: { _id: 0 } });
+        if (!r && id.startsWith('legacy_')) {
+          const userId = id.replace('legacy_', '');
+          r = await roadmaps.findOne({ userId: String(userId) }, { projection: { _id: 0 } });
+        }
+        if (r && !r.id) {
+          r.id = id;
+        }
+        return r;
+      }
+    } catch {
+      // fallback
+    }
+  }
+  const db = await loadDb();
+  let r = db.roadmaps.find((r) => r.id === String(id) || (!r.id && id === 'legacy_' + r.userId)) || null;
+  if (r && !r.id) {
+    r.id = 'legacy_' + r.userId;
+  }
+  return r;
+}
+
+export async function listRoadmapsByUserId(userId) {
+  if (isMongoConfigured()) {
+    try {
+      const roadmaps = await getRoadmapsCollection();
+      if (roadmaps) {
+        const list = await roadmaps.find({ userId: String(userId) }, { projection: { _id: 0 } }).sort({ updatedAt: -1 }).toArray();
+        return list.map(r => ({ ...r, id: r.id || 'legacy_' + r.userId }));
+      }
+    } catch {
+      // fallback
+    }
+  }
+  const db = await loadDb();
+  const list = db.roadmaps.filter((r) => r.userId === String(userId));
+  list.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+  return list.map(r => ({ ...r, id: r.id || 'legacy_' + r.userId }));
+}
+
+export async function findRoadmapByUserId(userId) {
+  if (isMongoConfigured()) {
+    try {
+      const roadmaps = await getRoadmapsCollection();
+      if (roadmaps) {
+        const list = await roadmaps.find({ userId: String(userId) }, { projection: { _id: 0 } }).sort({ updatedAt: -1 }).limit(1).toArray();
+        if (list[0]) {
+          return { ...list[0], id: list[0].id || 'legacy_' + list[0].userId };
+        }
+        return null;
+      }
+    } catch {
+      // Fall through to local file fallback
+    }
+  }
+
+  const db = await loadDb();
+  const list = db.roadmaps.filter((r) => r.userId === String(userId));
+  if (list.length === 0) return null;
+  list.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+  const r = list[0];
+  return { ...r, id: r.id || 'legacy_' + r.userId };
+}
+
+export async function upsertRoadmap(roadmap) {
+  const roadmapId = roadmap.id || 'legacy_' + roadmap.userId;
+  const normalizedRoadmap = {
+    ...roadmap,
+    id: roadmapId,
+    updatedAt: new Date().toISOString(),
+  };
+
+  if (isMongoConfigured()) {
+    try {
+      const roadmaps = await getRoadmapsCollection();
+      if (roadmaps) {
+        const existing = await roadmaps.findOne({ id: roadmapId });
+        const merged = {
+          ...(existing || {}),
+          ...normalizedRoadmap,
+          createdAt: existing?.createdAt || normalizedRoadmap.createdAt || new Date().toISOString(),
+        };
+
+        await roadmaps.updateOne(
+          { id: roadmapId },
+          { $set: merged },
+          { upsert: true }
+        );
+        return merged;
+      }
+    } catch {
+      // Fall through to local file fallback
+    }
+  }
+
+  const db = await loadDb();
+  const idx = db.roadmaps.findIndex((r) => r.id === roadmapId);
+  if (idx >= 0) {
+    db.roadmaps[idx] = { ...db.roadmaps[idx], ...normalizedRoadmap, createdAt: db.roadmaps[idx].createdAt || new Date().toISOString() };
+  } else {
+    db.roadmaps.push({ ...normalizedRoadmap, createdAt: new Date().toISOString() });
+  }
+  await saveDb();
+  return normalizedRoadmap;
 }

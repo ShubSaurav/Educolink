@@ -11,6 +11,7 @@ let learnerRoutes;
 let wellwisherRoutes;
 let messagesRoutes;
 let callsRoutes;
+let roadmapRoutes;
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -87,6 +88,8 @@ try {
   console.log('Imported content.routes');
   filesRoutes = (await import('./routes/files.routes.js')).default;
   console.log('Imported files.routes');
+  roadmapRoutes = (await import('./routes/roadmap.routes.js')).default;
+  console.log('Imported roadmap.routes');
 } catch (e) {
   console.error('Error importing routes:', e && e.stack ? e.stack : e);
 }
@@ -100,6 +103,7 @@ if (messagesRoutes) app.use('/api', messagesRoutes);
 if (callsRoutes) app.use('/api', callsRoutes);
 if (contentRoutes) app.use('/api', contentRoutes);
 if (filesRoutes) app.use('/api', filesRoutes);
+if (roadmapRoutes) app.use('/api', roadmapRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

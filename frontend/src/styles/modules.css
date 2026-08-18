@@ -7608,3 +7608,579 @@
     opacity: 1;
   }
 }
+
+/* ─── Premium Interactive Mind Map Generator Workspace ─── */
+.mm-designer-layout {
+  display: flex;
+  flex: 1;
+  background: #f8fafc;
+  border: 1px solid rgba(87, 77, 179, 0.08);
+  border-radius: 16px;
+  overflow: hidden;
+  height: 80vh;
+  min-height: 600px;
+  position: relative;
+}
+
+.mm-designer-layout.maximized {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  height: calc(100vh - 20px) !important;
+  z-index: 99999;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.mm-sidebar-controls {
+  width: 320px;
+  border-right: 1px solid rgba(87, 77, 179, 0.08);
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
+  overflow-y: auto;
+  gap: 1.25rem;
+  z-index: 10;
+}
+
+.mm-tabs-header {
+  display: flex;
+  background: #f1f5f9;
+  padding: 3px;
+  border-radius: 10px;
+  gap: 2px;
+}
+
+.mm-tab-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 0.5rem 0.25rem;
+  font-size: 0.76rem;
+  font-weight: 750;
+  color: #64748b;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.mm-tab-btn.active {
+  background: #ffffff;
+  color: #4f46e5;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+}
+
+.mm-tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.mm-textarea-prompt {
+  font-size: 0.82rem;
+  padding: 0.65rem;
+  line-height: 1.45;
+}
+
+.mm-btn-generate {
+  width: 100%;
+  padding: 0.75rem;
+  font-weight: 750;
+}
+
+.mm-btn-import-syllabus {
+  width: 100%;
+}
+
+.mm-help-text {
+  font-size: 0.72rem;
+  color: #64748b;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.mm-divider {
+  border: 0;
+  border-top: 1px solid rgba(87, 77, 179, 0.08);
+  margin: 0.25rem 0;
+}
+
+.mm-saves-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.mm-save-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #ffffff;
+}
+
+.mm-save-item:hover {
+  border-color: #818cf8;
+  background: #fcfcff;
+}
+
+.mm-save-title {
+  font-size: 0.78rem;
+  font-weight: 750;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 190px;
+}
+
+.mm-save-date {
+  font-size: 0.65rem;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.mm-save-delete {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  transition: all 0.2s;
+}
+
+.mm-save-delete:hover {
+  background: #fee2e2;
+  color: #ef4444;
+}
+
+.mm-design-box h4 {
+  margin: 0 0 0.75rem 0;
+  font-size: 0.78rem;
+  font-weight: 850;
+  color: #1e293b;
+}
+
+.mm-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-bottom: 0.85rem;
+}
+
+.mm-theme-btn {
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  padding: 0.45rem 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #475569;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.mm-theme-btn:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.mm-theme-btn.active {
+  border-color: #4f46e5;
+  background: #e0e7ff;
+  color: #4f46e5;
+}
+
+.mm-layout-toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.72rem;
+  color: #475569;
+  background: #f8fafc;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  margin-bottom: 0.85rem;
+}
+
+.mm-btn-surprise {
+  width: 100%;
+  padding: 0.55rem;
+  font-size: 0.75rem;
+}
+
+.mm-canvas-workspace {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.mm-canvas-empty,
+.mm-canvas-loading {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  background: #f8fafc;
+}
+
+.mm-empty-icon {
+  font-size: 3rem;
+  color: #a5b4fc;
+  margin-bottom: 1rem;
+}
+
+.mm-canvas-empty h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #1e293b;
+  margin-bottom: 0.5rem;
+}
+
+.mm-canvas-empty p {
+  font-size: 0.82rem;
+  color: #64748b;
+  max-width: 440px;
+  line-height: 1.5;
+}
+
+.mm-loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3.5px solid #e2e8f0;
+  border-top-color: #4f46e5;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 1.25rem;
+}
+
+.mm-canvas-loading h3 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #1e293b;
+  margin-bottom: 0.35rem;
+}
+
+.mm-canvas-loading p {
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.mm-active-workspace {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.mm-toolbar-header {
+  padding: 0.85rem 1.25rem;
+  background: #ffffff;
+  border-bottom: 1px solid rgba(87, 77, 179, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.mm-header-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mm-header-toolbar-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 0.25rem;
+}
+
+.mm-toolbar-actions-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mm-toolbar-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mm-toolbar-header h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 850;
+  color: #1e293b;
+}
+
+.mm-toolbar-header p {
+  margin: 2px 0 0 0;
+  font-size: 0.7rem;
+  color: #64748b;
+}
+
+.mm-tool-group {
+  display: flex;
+  align-items: center;
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 2px;
+  gap: 1px;
+}
+
+.mm-tool-btn {
+  border: none;
+  background: transparent;
+  padding: 0.35rem;
+  font-size: 0.95rem;
+  color: #475569;
+  cursor: pointer;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  min-width: 26px;
+  min-height: 26px;
+}
+
+.mm-tool-btn:hover {
+  background: #ffffff;
+  color: #4f46e5;
+}
+
+.mm-tool-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.mm-zoom-indicator {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #475569;
+  padding: 0 0.35rem;
+  min-width: 40px;
+  text-align: center;
+}
+
+.mm-download-dropdown-container {
+  position: relative;
+  display: inline-block;
+}
+
+.mm-download-dropdown-menu {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: 100%;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  padding: 4px;
+  min-width: 130px;
+  z-index: 100;
+}
+
+.mm-download-dropdown-container:hover .mm-download-dropdown-menu {
+  display: block;
+}
+
+.mm-download-dropdown-menu button {
+  display: block;
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #475569;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.mm-download-dropdown-menu button:hover {
+  background: #f1f5f9;
+  color: #4f46e5;
+}
+
+.mm-canvas-area {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  cursor: grab;
+}
+
+.mm-canvas-area:active {
+  cursor: grabbing;
+}
+
+.mm-properties-drawer {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 285px;
+  background: #ffffff;
+  border-left: 1px solid rgba(87, 77, 179, 0.1);
+  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  z-index: 90;
+}
+
+.mm-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid rgba(87, 77, 179, 0.08);
+}
+
+.mm-drawer-header h4 {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 850;
+  color: #0f172a;
+}
+
+.mm-drawer-close {
+  border: none;
+  background: transparent;
+  font-size: 1.25rem;
+  color: #64748b;
+  cursor: pointer;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  border-radius: 4px;
+}
+
+.mm-drawer-close:hover {
+  background: #f1f5f9;
+}
+
+.mm-drawer-content {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  overflow-y: auto;
+}
+
+.mm-drawer-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.mm-connection-creator h5 {
+  margin: 0 0 0.5rem 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.mm-connect-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 0.5rem;
+}
+
+.mm-link-port {
+  fill: #ffffff;
+  stroke: #4f46e5;
+  stroke-width: 1.5;
+  cursor: pointer;
+  transition: all 0.2s;
+  opacity: 0;
+}
+
+.mm-node-group:hover .mm-link-port {
+  opacity: 1;
+}
+
+.mm-link-port:hover {
+  fill: #4f46e5;
+  r: 8;
+}
+
+.mm-edge-click-trap:hover + path {
+  stroke: #ef4444 !important;
+  stroke-width: 4px !important;
+}
+
+.mm-node-group.selected rect,
+.mm-node-group.selected polygon,
+.mm-node-group.selected path,
+.mm-node-group.selected circle {
+  stroke: #4f46e5 !important;
+  stroke-width: 3.5px !important;
+}
+
+.mm-minimap-legend {
+  position: absolute;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0.75rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  pointer-events: auto;
+  z-index: 10;
+}
+
+.mm-legend-title {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #1e293b;
+  margin-bottom: 0.45rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.mm-legend-grid {
+  display: grid;
+  grid-template-columns: repeat(1, 1fr);
+  gap: 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #475569;
+}
+
+.mm-lg-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.mm-lg-dot.root { background: #4f46e5; }
+.mm-lg-dot.branch { background: #818cf8; }
+.mm-lg-dot.leaf { background: #cbd5e1; }
+

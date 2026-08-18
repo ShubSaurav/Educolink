@@ -393,3 +393,14 @@ export async function generateFlowchartAI(prompt, subject, level, token) {
     body: JSON.stringify({ prompt, subject, level }),
   });
 }
+
+export async function generateMindmapAI(prompt, subject, level, token) {
+  return requestJson('/api/ai/mindmap-generate', {
+    method: 'POST',
+    headers: withAuthorization({
+      'Content-Type': 'application/json',
+    }, token),
+    body: JSON.stringify({ prompt, subject, level }),
+  });
+}
+

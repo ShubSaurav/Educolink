@@ -36,10 +36,10 @@
           "totalFocusMinutes": 0,
           "completedTaskCount": 1,
           "sosTodayCount": 0,
-          "lastActiveAt": "2026-08-14T08:30:34.016Z"
+          "lastActiveAt": "2026-08-17T19:51:34.091Z"
         }
       },
-      "updatedAt": "2026-08-14T08:30:34.025Z",
+      "updatedAt": "2026-08-17T19:51:34.301Z",
       "learnerCode": "WKGF2D29",
       "linkedLearnerIds": [],
       "subscription": {
@@ -581,10 +581,10 @@
           "totalFocusMinutes": 0,
           "completedTaskCount": 0,
           "sosTodayCount": 0,
-          "lastActiveAt": "2026-08-16T09:36:34.888Z"
+          "lastActiveAt": "2026-08-18T13:43:49.086Z"
         }
       },
-      "updatedAt": "2026-08-16T09:36:34.900Z",
+      "updatedAt": "2026-08-18T13:43:49.169Z",
       "subscription": {
         "tier": "premium",
         "status": "active",
@@ -1240,6 +1240,4733 @@
       "startedAt": "2026-08-16T09:32:03.960Z",
       "endedAt": null,
       "actualDurationMinutes": null
+    },
+    {
+      "id": "slog_4735444b-47ea-44cc-af3b-688cc650d046",
+      "learnerId": "usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7",
+      "wellwisherId": "usr_fabeb17f-f1cf-4a0d-b5ff-d45050410830",
+      "startedAt": "2026-08-17T12:43:36.053Z",
+      "endedAt": "2026-08-17T12:43:50.733Z",
+      "actualDurationMinutes": 0
+    },
+    {
+      "id": "slog_058a3641-c839-4a67-a3b7-e4e3df253ebf",
+      "learnerId": "usr_d9aad9f4-1f00-42f0-a64f-161997dae914",
+      "wellwisherId": null,
+      "startedAt": "2026-08-18T12:36:08.220Z",
+      "endedAt": null,
+      "actualDurationMinutes": null
+    }
+  ],
+  "roadmaps": [
+    {
+      "userId": "usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7",
+      "goal": "i want to study dsa but i am unable to find a corret way or starategy what to do ",
+      "profile": {
+        "goal": "i want to study dsa but i am unable to find a corret way or starategy what to do ",
+        "currentLevel": "complete beginner",
+        "existingKnowledge": [],
+        "targetOutcome": "",
+        "availableDays": 90,
+        "hoursPerDay": 1.5,
+        "preferredStudyStyle": [
+          "practice",
+          "videos",
+          "theory",
+          "projects"
+        ],
+        "constraints": [
+          "Keep weekends off",
+          "College commitments"
+        ],
+        "schedule": {
+          "Monday": 1.5,
+          "Tuesday": 1.5,
+          "Wednesday": 1.5,
+          "Thursday": 1.5,
+          "Friday": 1.5,
+          "Saturday": 0,
+          "Sunday": 0
+        }
+      },
+      "currentVersion": 1,
+      "feasibilityScore": "🟢 Highly achievable",
+      "totalHours": 135,
+      "title": "DSA Foundations",
+      "difficulty": "Beginner",
+      "phases": [
+        {
+          "id": "phase-1",
+          "title": "Introduction to Programming and Basics",
+          "durationDays": 15,
+          "estimatedHours": 45,
+          "milestones": [
+            {
+              "id": "m1.1",
+              "title": "Programming Fundamentals",
+              "topics": [
+                "Basic syntax",
+                "Data types",
+                "Control structures",
+                "Functions"
+              ],
+              "tasks": [
+                "Complete a beginner's programming course (e.g., Python) using video lectures and hands‑on exercises"
+              ],
+              "estimatedHours": 15,
+              "outcome": "Understand basic programming constructs and be able to write simple programs"
+            }
+          ]
+        },
+        {
+          "id": "phase-2",
+          "title": "Foundations of DSA",
+          "durationDays": 15,
+          "estimatedHours": 45,
+          "milestones": [
+            {
+              "id": "m2.1",
+              "title": "Introduction to DSA",
+              "topics": [
+                "What is DSA",
+                "Why DSA matters",
+                "Basic terminology"
+              ],
+              "tasks": [
+                "Watch introductory videos",
+                "Read a concise chapter on DSA concepts"
+              ],
+              "estimatedHours": 10,
+              "outcome": "Grasp the purpose and high‑level view of data structures and algorithms"
+            },
+            {
+              "id": "m2.2",
+              "title": "Core Data Structures",
+              "topics": [
+                "Arrays",
+                "Linked Lists",
+                "Stacks",
+                "Queues"
+              ],
+              "tasks": [
+                "Implement each structure in code",
+                "Watch tutorial videos for each structure",
+                "Do short theory quizzes"
+              ],
+              "estimatedHours": 15,
+              "outcome": "Implement and use basic linear data structures"
+            },
+            {
+              "id": "m2.3",
+              "title": "Fundamental Algorithms",
+              "topics": [
+                "Sorting (bubble, selection, insertion, merge, quick)",
+                "Searching (linear, binary)"
+              ],
+              "tasks": [
+                "Implement each algorithm",
+                "Analyze time/space complexity on paper",
+                "Watch explanatory videos"
+              ],
+              "estimatedHours": 20,
+              "outcome": "Write, run, and evaluate core sorting and searching algorithms"
+            }
+          ]
+        },
+        {
+          "id": "phase-3",
+          "title": "Practice and Project Phase",
+          "durationDays": 15,
+          "estimatedHours": 45,
+          "milestones": [
+            {
+              "id": "m3.1",
+              "title": "Problem‑Solving Practice",
+              "topics": [
+                "LeetCode Easy/Medium problems",
+                "HackerRank practice sets"
+              ],
+              "tasks": [
+                "Solve at least 30 curated problems covering arrays, linked lists, stacks, queues, sorting and searching",
+                "Write brief solution explanations"
+              ],
+              "estimatedHours": 20,
+              "outcome": "Strengthen algorithmic thinking and apply learned structures"
+            },
+            {
+              "id": "m3.2",
+              "title": "Capstone Mini‑Project",
+              "topics": [
+                "Integrating multiple data structures",
+                "Applying sorting/searching in a real‑world scenario"
+              ],
+              "tasks": [
+                "Design a small application (e.g., a contact manager or simple game leaderboard) that uses arrays, linked lists, and sorting",
+                "Implement the project with video‑guided tutorials",
+                "Document code and reflect on DSA usage"
+              ],
+              "estimatedHours": 25,
+              "outcome": "Demonstrate practical DSA knowledge through a functional project"
+            }
+          ]
+        }
+      ],
+      "dailySchedule": [
+        {
+          "dayIndex": 1,
+          "date": "2026-08-18",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 2,
+          "date": "2026-08-19",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_09e8b77c",
+              "milestoneId": "m1.1",
+              "milestoneTitle": "Programming Fundamentals",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to Programming and Basics",
+              "label": "Complete a beginner's programming course (e.g., Python) using video lectures and hands‑on exercises",
+              "estimatedHours": 15,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            },
+            {
+              "id": "task_09e8b77c",
+              "milestoneId": "m1.1",
+              "milestoneTitle": "Programming Fundamentals",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to Programming and Basics",
+              "label": "Complete a beginner's programming course (e.g., Python) using video lectures and hands‑on exercises",
+              "estimatedHours": 15,
+              "progress": "missed",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 3,
+          "date": "2026-08-20",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_09e8b77c",
+              "milestoneId": "m1.1",
+              "milestoneTitle": "Programming Fundamentals",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to Programming and Basics",
+              "label": "Complete a beginner's programming course (e.g., Python) using video lectures and hands‑on exercises",
+              "estimatedHours": 15,
+              "progress": "missed",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 4,
+          "date": "2026-08-21",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_09e8b77c",
+              "milestoneId": "m1.1",
+              "milestoneTitle": "Programming Fundamentals",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to Programming and Basics",
+              "label": "Complete a beginner's programming course (e.g., Python) using video lectures and hands‑on exercises",
+              "estimatedHours": 15,
+              "progress": "missed",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 5,
+          "date": "2026-08-22",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 6,
+          "date": "2026-08-23",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 7,
+          "date": "2026-08-24",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_09e8b77c",
+              "milestoneId": "m1.1",
+              "milestoneTitle": "Programming Fundamentals",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to Programming and Basics",
+              "label": "Complete a beginner's programming course (e.g., Python) using video lectures and hands‑on exercises",
+              "estimatedHours": 15,
+              "progress": "missed",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 8,
+          "date": "2026-08-25",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_09e8b77c",
+              "milestoneId": "m1.1",
+              "milestoneTitle": "Programming Fundamentals",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to Programming and Basics",
+              "label": "Complete a beginner's programming course (e.g., Python) using video lectures and hands‑on exercises",
+              "estimatedHours": 15,
+              "progress": "missed",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 9,
+          "date": "2026-08-26",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_09e8b77c",
+              "milestoneId": "m1.1",
+              "milestoneTitle": "Programming Fundamentals",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to Programming and Basics",
+              "label": "Complete a beginner's programming course (e.g., Python) using video lectures and hands‑on exercises",
+              "estimatedHours": 15,
+              "progress": "missed",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 10,
+          "date": "2026-08-27",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_09e8b77c",
+              "milestoneId": "m1.1",
+              "milestoneTitle": "Programming Fundamentals",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to Programming and Basics",
+              "label": "Complete a beginner's programming course (e.g., Python) using video lectures and hands‑on exercises",
+              "estimatedHours": 15,
+              "progress": "missed",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 11,
+          "date": "2026-08-28",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_09e8b77c",
+              "milestoneId": "m1.1",
+              "milestoneTitle": "Programming Fundamentals",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to Programming and Basics",
+              "label": "Complete a beginner's programming course (e.g., Python) using video lectures and hands‑on exercises",
+              "estimatedHours": 15,
+              "progress": "missed",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 12,
+          "date": "2026-08-29",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 13,
+          "date": "2026-08-30",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 14,
+          "date": "2026-08-31",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_09e8b77c",
+              "milestoneId": "m1.1",
+              "milestoneTitle": "Programming Fundamentals",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to Programming and Basics",
+              "label": "Complete a beginner's programming course (e.g., Python) using video lectures and hands‑on exercises",
+              "estimatedHours": 15,
+              "progress": "missed",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 15,
+          "date": "2026-09-01",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_8ecb2bdf",
+              "milestoneId": "m2.1",
+              "milestoneTitle": "Introduction to DSA",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Watch introductory videos",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 16,
+          "date": "2026-09-02",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_8ecb2bdf",
+              "milestoneId": "m2.1",
+              "milestoneTitle": "Introduction to DSA",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Watch introductory videos",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 17,
+          "date": "2026-09-03",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_8ecb2bdf",
+              "milestoneId": "m2.1",
+              "milestoneTitle": "Introduction to DSA",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Watch introductory videos",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 18,
+          "date": "2026-09-04",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_8ecb2bdf",
+              "milestoneId": "m2.1",
+              "milestoneTitle": "Introduction to DSA",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Watch introductory videos",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            },
+            {
+              "id": "task_281e2faa",
+              "milestoneId": "m2.1",
+              "milestoneTitle": "Introduction to DSA",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Read a concise chapter on DSA concepts",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1
+            }
+          ]
+        },
+        {
+          "dayIndex": 19,
+          "date": "2026-09-05",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 20,
+          "date": "2026-09-06",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 21,
+          "date": "2026-09-07",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_281e2faa",
+              "milestoneId": "m2.1",
+              "milestoneTitle": "Introduction to DSA",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Read a concise chapter on DSA concepts",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 22,
+          "date": "2026-09-08",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_281e2faa",
+              "milestoneId": "m2.1",
+              "milestoneTitle": "Introduction to DSA",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Read a concise chapter on DSA concepts",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 23,
+          "date": "2026-09-09",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_281e2faa",
+              "milestoneId": "m2.1",
+              "milestoneTitle": "Introduction to DSA",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Read a concise chapter on DSA concepts",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1
+            },
+            {
+              "id": "task_ae8af4bd",
+              "milestoneId": "m2.2",
+              "milestoneTitle": "Core Data Structures",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Implement each structure in code",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 24,
+          "date": "2026-09-10",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ae8af4bd",
+              "milestoneId": "m2.2",
+              "milestoneTitle": "Core Data Structures",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Implement each structure in code",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 25,
+          "date": "2026-09-11",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ae8af4bd",
+              "milestoneId": "m2.2",
+              "milestoneTitle": "Core Data Structures",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Implement each structure in code",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 26,
+          "date": "2026-09-12",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 27,
+          "date": "2026-09-13",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 28,
+          "date": "2026-09-14",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ae8af4bd",
+              "milestoneId": "m2.2",
+              "milestoneTitle": "Core Data Structures",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Implement each structure in code",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 29,
+          "date": "2026-09-15",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_4326db86",
+              "milestoneId": "m2.2",
+              "milestoneTitle": "Core Data Structures",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Watch tutorial videos for each structure",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 30,
+          "date": "2026-09-16",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_4326db86",
+              "milestoneId": "m2.2",
+              "milestoneTitle": "Core Data Structures",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Watch tutorial videos for each structure",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 31,
+          "date": "2026-09-17",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_4326db86",
+              "milestoneId": "m2.2",
+              "milestoneTitle": "Core Data Structures",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Watch tutorial videos for each structure",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 32,
+          "date": "2026-09-18",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_4326db86",
+              "milestoneId": "m2.2",
+              "milestoneTitle": "Core Data Structures",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Watch tutorial videos for each structure",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            },
+            {
+              "id": "task_de4b814c",
+              "milestoneId": "m2.2",
+              "milestoneTitle": "Core Data Structures",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Do short theory quizzes",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1
+            }
+          ]
+        },
+        {
+          "dayIndex": 33,
+          "date": "2026-09-19",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 34,
+          "date": "2026-09-20",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 35,
+          "date": "2026-09-21",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_de4b814c",
+              "milestoneId": "m2.2",
+              "milestoneTitle": "Core Data Structures",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Do short theory quizzes",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 36,
+          "date": "2026-09-22",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_de4b814c",
+              "milestoneId": "m2.2",
+              "milestoneTitle": "Core Data Structures",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Do short theory quizzes",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 37,
+          "date": "2026-09-23",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_de4b814c",
+              "milestoneId": "m2.2",
+              "milestoneTitle": "Core Data Structures",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Do short theory quizzes",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1
+            },
+            {
+              "id": "task_81095b76",
+              "milestoneId": "m2.3",
+              "milestoneTitle": "Fundamental Algorithms",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Implement each algorithm",
+              "estimatedHours": 6.7,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 38,
+          "date": "2026-09-24",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_81095b76",
+              "milestoneId": "m2.3",
+              "milestoneTitle": "Fundamental Algorithms",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Implement each algorithm",
+              "estimatedHours": 6.7,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 39,
+          "date": "2026-09-25",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_81095b76",
+              "milestoneId": "m2.3",
+              "milestoneTitle": "Fundamental Algorithms",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Implement each algorithm",
+              "estimatedHours": 6.7,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 40,
+          "date": "2026-09-26",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 41,
+          "date": "2026-09-27",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 42,
+          "date": "2026-09-28",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_81095b76",
+              "milestoneId": "m2.3",
+              "milestoneTitle": "Fundamental Algorithms",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Implement each algorithm",
+              "estimatedHours": 6.7,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 43,
+          "date": "2026-09-29",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_81095b76",
+              "milestoneId": "m2.3",
+              "milestoneTitle": "Fundamental Algorithms",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Implement each algorithm",
+              "estimatedHours": 6.7,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 44,
+          "date": "2026-09-30",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_81095b76",
+              "milestoneId": "m2.3",
+              "milestoneTitle": "Fundamental Algorithms",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Implement each algorithm",
+              "estimatedHours": 6.7,
+              "progress": "pending",
+              "scheduledHours": 0.20000000000000018
+            },
+            {
+              "id": "task_b959e8aa",
+              "milestoneId": "m2.3",
+              "milestoneTitle": "Fundamental Algorithms",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Analyze time/space complexity on paper",
+              "estimatedHours": 6.7,
+              "progress": "pending",
+              "scheduledHours": 1.2999999999999998
+            }
+          ]
+        },
+        {
+          "dayIndex": 45,
+          "date": "2026-10-01",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_b959e8aa",
+              "milestoneId": "m2.3",
+              "milestoneTitle": "Fundamental Algorithms",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Analyze time/space complexity on paper",
+              "estimatedHours": 6.7,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 46,
+          "date": "2026-10-02",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_b959e8aa",
+              "milestoneId": "m2.3",
+              "milestoneTitle": "Fundamental Algorithms",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Analyze time/space complexity on paper",
+              "estimatedHours": 6.7,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 47,
+          "date": "2026-10-03",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 48,
+          "date": "2026-10-04",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 49,
+          "date": "2026-10-05",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_b959e8aa",
+              "milestoneId": "m2.3",
+              "milestoneTitle": "Fundamental Algorithms",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Analyze time/space complexity on paper",
+              "estimatedHours": 6.7,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 50,
+          "date": "2026-10-06",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_b959e8aa",
+              "milestoneId": "m2.3",
+              "milestoneTitle": "Fundamental Algorithms",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Analyze time/space complexity on paper",
+              "estimatedHours": 6.7,
+              "progress": "pending",
+              "scheduledHours": 0.9000000000000004
+            },
+            {
+              "id": "task_97f3bd27",
+              "milestoneId": "m2.3",
+              "milestoneTitle": "Fundamental Algorithms",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Watch explanatory videos",
+              "estimatedHours": 6.7,
+              "progress": "pending",
+              "scheduledHours": 0.5999999999999996
+            }
+          ]
+        },
+        {
+          "dayIndex": 51,
+          "date": "2026-10-07",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_97f3bd27",
+              "milestoneId": "m2.3",
+              "milestoneTitle": "Fundamental Algorithms",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Watch explanatory videos",
+              "estimatedHours": 6.7,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 52,
+          "date": "2026-10-08",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_97f3bd27",
+              "milestoneId": "m2.3",
+              "milestoneTitle": "Fundamental Algorithms",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Watch explanatory videos",
+              "estimatedHours": 6.7,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 53,
+          "date": "2026-10-09",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_97f3bd27",
+              "milestoneId": "m2.3",
+              "milestoneTitle": "Fundamental Algorithms",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Watch explanatory videos",
+              "estimatedHours": 6.7,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 54,
+          "date": "2026-10-10",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 55,
+          "date": "2026-10-11",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 56,
+          "date": "2026-10-12",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_97f3bd27",
+              "milestoneId": "m2.3",
+              "milestoneTitle": "Fundamental Algorithms",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Watch explanatory videos",
+              "estimatedHours": 6.7,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 57,
+          "date": "2026-10-13",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_97f3bd27",
+              "milestoneId": "m2.3",
+              "milestoneTitle": "Fundamental Algorithms",
+              "phaseId": "phase-2",
+              "phaseTitle": "Foundations of DSA",
+              "label": "Watch explanatory videos",
+              "estimatedHours": 6.7,
+              "progress": "pending",
+              "scheduledHours": 0.10000000000000053
+            },
+            {
+              "id": "task_a3f30bfe",
+              "milestoneId": "m3.1",
+              "milestoneTitle": "Problem‑Solving Practice",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Solve at least 30 curated problems covering arrays, linked lists, stacks, queues, sorting and searching",
+              "estimatedHours": 10,
+              "progress": "pending",
+              "scheduledHours": 1.3999999999999995
+            }
+          ]
+        },
+        {
+          "dayIndex": 58,
+          "date": "2026-10-14",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_a3f30bfe",
+              "milestoneId": "m3.1",
+              "milestoneTitle": "Problem‑Solving Practice",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Solve at least 30 curated problems covering arrays, linked lists, stacks, queues, sorting and searching",
+              "estimatedHours": 10,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 59,
+          "date": "2026-10-15",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_a3f30bfe",
+              "milestoneId": "m3.1",
+              "milestoneTitle": "Problem‑Solving Practice",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Solve at least 30 curated problems covering arrays, linked lists, stacks, queues, sorting and searching",
+              "estimatedHours": 10,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 60,
+          "date": "2026-10-16",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_a3f30bfe",
+              "milestoneId": "m3.1",
+              "milestoneTitle": "Problem‑Solving Practice",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Solve at least 30 curated problems covering arrays, linked lists, stacks, queues, sorting and searching",
+              "estimatedHours": 10,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 61,
+          "date": "2026-10-17",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 62,
+          "date": "2026-10-18",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 63,
+          "date": "2026-10-19",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_a3f30bfe",
+              "milestoneId": "m3.1",
+              "milestoneTitle": "Problem‑Solving Practice",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Solve at least 30 curated problems covering arrays, linked lists, stacks, queues, sorting and searching",
+              "estimatedHours": 10,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 64,
+          "date": "2026-10-20",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_a3f30bfe",
+              "milestoneId": "m3.1",
+              "milestoneTitle": "Problem‑Solving Practice",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Solve at least 30 curated problems covering arrays, linked lists, stacks, queues, sorting and searching",
+              "estimatedHours": 10,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 65,
+          "date": "2026-10-21",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_a3f30bfe",
+              "milestoneId": "m3.1",
+              "milestoneTitle": "Problem‑Solving Practice",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Solve at least 30 curated problems covering arrays, linked lists, stacks, queues, sorting and searching",
+              "estimatedHours": 10,
+              "progress": "pending",
+              "scheduledHours": 1.1000000000000014
+            },
+            {
+              "id": "task_672186d6",
+              "milestoneId": "m3.1",
+              "milestoneTitle": "Problem‑Solving Practice",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Write brief solution explanations",
+              "estimatedHours": 10,
+              "progress": "pending",
+              "scheduledHours": 0.3999999999999986
+            }
+          ]
+        },
+        {
+          "dayIndex": 66,
+          "date": "2026-10-22",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_672186d6",
+              "milestoneId": "m3.1",
+              "milestoneTitle": "Problem‑Solving Practice",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Write brief solution explanations",
+              "estimatedHours": 10,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 67,
+          "date": "2026-10-23",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_672186d6",
+              "milestoneId": "m3.1",
+              "milestoneTitle": "Problem‑Solving Practice",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Write brief solution explanations",
+              "estimatedHours": 10,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 68,
+          "date": "2026-10-24",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 69,
+          "date": "2026-10-25",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 70,
+          "date": "2026-10-26",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_672186d6",
+              "milestoneId": "m3.1",
+              "milestoneTitle": "Problem‑Solving Practice",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Write brief solution explanations",
+              "estimatedHours": 10,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 71,
+          "date": "2026-10-27",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_672186d6",
+              "milestoneId": "m3.1",
+              "milestoneTitle": "Problem‑Solving Practice",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Write brief solution explanations",
+              "estimatedHours": 10,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 72,
+          "date": "2026-10-28",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_672186d6",
+              "milestoneId": "m3.1",
+              "milestoneTitle": "Problem‑Solving Practice",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Write brief solution explanations",
+              "estimatedHours": 10,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 73,
+          "date": "2026-10-29",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_672186d6",
+              "milestoneId": "m3.1",
+              "milestoneTitle": "Problem‑Solving Practice",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Write brief solution explanations",
+              "estimatedHours": 10,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 74,
+          "date": "2026-10-30",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_672186d6",
+              "milestoneId": "m3.1",
+              "milestoneTitle": "Problem‑Solving Practice",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Write brief solution explanations",
+              "estimatedHours": 10,
+              "progress": "pending",
+              "scheduledHours": 0.6000000000000014
+            },
+            {
+              "id": "task_6c843e15",
+              "milestoneId": "m3.2",
+              "milestoneTitle": "Capstone Mini‑Project",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Design a small application (e.g., a contact manager or simple game leaderboard) that uses arrays, linked lists, and sorting",
+              "estimatedHours": 8.3,
+              "progress": "pending",
+              "scheduledHours": 0.8999999999999986
+            }
+          ]
+        },
+        {
+          "dayIndex": 75,
+          "date": "2026-10-31",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 76,
+          "date": "2026-11-01",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 77,
+          "date": "2026-11-02",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_6c843e15",
+              "milestoneId": "m3.2",
+              "milestoneTitle": "Capstone Mini‑Project",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Design a small application (e.g., a contact manager or simple game leaderboard) that uses arrays, linked lists, and sorting",
+              "estimatedHours": 8.3,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 78,
+          "date": "2026-11-03",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_6c843e15",
+              "milestoneId": "m3.2",
+              "milestoneTitle": "Capstone Mini‑Project",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Design a small application (e.g., a contact manager or simple game leaderboard) that uses arrays, linked lists, and sorting",
+              "estimatedHours": 8.3,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 79,
+          "date": "2026-11-04",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_6c843e15",
+              "milestoneId": "m3.2",
+              "milestoneTitle": "Capstone Mini‑Project",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Design a small application (e.g., a contact manager or simple game leaderboard) that uses arrays, linked lists, and sorting",
+              "estimatedHours": 8.3,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 80,
+          "date": "2026-11-05",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_6c843e15",
+              "milestoneId": "m3.2",
+              "milestoneTitle": "Capstone Mini‑Project",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Design a small application (e.g., a contact manager or simple game leaderboard) that uses arrays, linked lists, and sorting",
+              "estimatedHours": 8.3,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 81,
+          "date": "2026-11-06",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_6c843e15",
+              "milestoneId": "m3.2",
+              "milestoneTitle": "Capstone Mini‑Project",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Design a small application (e.g., a contact manager or simple game leaderboard) that uses arrays, linked lists, and sorting",
+              "estimatedHours": 8.3,
+              "progress": "pending",
+              "scheduledHours": 1.4000000000000021
+            },
+            {
+              "id": "task_7802deb3",
+              "milestoneId": "m3.2",
+              "milestoneTitle": "Capstone Mini‑Project",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Implement the project with video‑guided tutorials",
+              "estimatedHours": 8.3,
+              "progress": "pending",
+              "scheduledHours": 0.09999999999999787
+            }
+          ]
+        },
+        {
+          "dayIndex": 82,
+          "date": "2026-11-07",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 83,
+          "date": "2026-11-08",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 84,
+          "date": "2026-11-09",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_7802deb3",
+              "milestoneId": "m3.2",
+              "milestoneTitle": "Capstone Mini‑Project",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Implement the project with video‑guided tutorials",
+              "estimatedHours": 8.3,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 85,
+          "date": "2026-11-10",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_7802deb3",
+              "milestoneId": "m3.2",
+              "milestoneTitle": "Capstone Mini‑Project",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Implement the project with video‑guided tutorials",
+              "estimatedHours": 8.3,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 86,
+          "date": "2026-11-11",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_7802deb3",
+              "milestoneId": "m3.2",
+              "milestoneTitle": "Capstone Mini‑Project",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Implement the project with video‑guided tutorials",
+              "estimatedHours": 8.3,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 87,
+          "date": "2026-11-12",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_7802deb3",
+              "milestoneId": "m3.2",
+              "milestoneTitle": "Capstone Mini‑Project",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Implement the project with video‑guided tutorials",
+              "estimatedHours": 8.3,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 88,
+          "date": "2026-11-13",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_7802deb3",
+              "milestoneId": "m3.2",
+              "milestoneTitle": "Capstone Mini‑Project",
+              "phaseId": "phase-3",
+              "phaseTitle": "Practice and Project Phase",
+              "label": "Implement the project with video‑guided tutorials",
+              "estimatedHours": 8.3,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 89,
+          "date": "2026-11-14",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 90,
+          "date": "2026-11-15",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        }
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "createdAt": "2026-08-18T04:38:58.464Z",
+          "title": "DSA Foundations",
+          "phases": [
+            {
+              "id": "phase-1",
+              "title": "Introduction to Programming and Basics",
+              "durationDays": 15,
+              "estimatedHours": 45,
+              "milestones": [
+                {
+                  "id": "m1.1",
+                  "title": "Programming Fundamentals",
+                  "topics": [
+                    "Basic syntax",
+                    "Data types",
+                    "Control structures",
+                    "Functions"
+                  ],
+                  "tasks": [
+                    "Complete a beginner's programming course (e.g., Python) using video lectures and hands‑on exercises"
+                  ],
+                  "estimatedHours": 15,
+                  "outcome": "Understand basic programming constructs and be able to write simple programs"
+                }
+              ]
+            },
+            {
+              "id": "phase-2",
+              "title": "Foundations of DSA",
+              "durationDays": 15,
+              "estimatedHours": 45,
+              "milestones": [
+                {
+                  "id": "m2.1",
+                  "title": "Introduction to DSA",
+                  "topics": [
+                    "What is DSA",
+                    "Why DSA matters",
+                    "Basic terminology"
+                  ],
+                  "tasks": [
+                    "Watch introductory videos",
+                    "Read a concise chapter on DSA concepts"
+                  ],
+                  "estimatedHours": 10,
+                  "outcome": "Grasp the purpose and high‑level view of data structures and algorithms"
+                },
+                {
+                  "id": "m2.2",
+                  "title": "Core Data Structures",
+                  "topics": [
+                    "Arrays",
+                    "Linked Lists",
+                    "Stacks",
+                    "Queues"
+                  ],
+                  "tasks": [
+                    "Implement each structure in code",
+                    "Watch tutorial videos for each structure",
+                    "Do short theory quizzes"
+                  ],
+                  "estimatedHours": 15,
+                  "outcome": "Implement and use basic linear data structures"
+                },
+                {
+                  "id": "m2.3",
+                  "title": "Fundamental Algorithms",
+                  "topics": [
+                    "Sorting (bubble, selection, insertion, merge, quick)",
+                    "Searching (linear, binary)"
+                  ],
+                  "tasks": [
+                    "Implement each algorithm",
+                    "Analyze time/space complexity on paper",
+                    "Watch explanatory videos"
+                  ],
+                  "estimatedHours": 20,
+                  "outcome": "Write, run, and evaluate core sorting and searching algorithms"
+                }
+              ]
+            },
+            {
+              "id": "phase-3",
+              "title": "Practice and Project Phase",
+              "durationDays": 15,
+              "estimatedHours": 45,
+              "milestones": [
+                {
+                  "id": "m3.1",
+                  "title": "Problem‑Solving Practice",
+                  "topics": [
+                    "LeetCode Easy/Medium problems",
+                    "HackerRank practice sets"
+                  ],
+                  "tasks": [
+                    "Solve at least 30 curated problems covering arrays, linked lists, stacks, queues, sorting and searching",
+                    "Write brief solution explanations"
+                  ],
+                  "estimatedHours": 20,
+                  "outcome": "Strengthen algorithmic thinking and apply learned structures"
+                },
+                {
+                  "id": "m3.2",
+                  "title": "Capstone Mini‑Project",
+                  "topics": [
+                    "Integrating multiple data structures",
+                    "Applying sorting/searching in a real‑world scenario"
+                  ],
+                  "tasks": [
+                    "Design a small application (e.g., a contact manager or simple game leaderboard) that uses arrays, linked lists, and sorting",
+                    "Implement the project with video‑guided tutorials",
+                    "Document code and reflect on DSA usage"
+                  ],
+                  "estimatedHours": 25,
+                  "outcome": "Demonstrate practical DSA knowledge through a functional project"
+                }
+              ]
+            }
+          ],
+          "dailySchedule": [
+            {
+              "dayIndex": 1,
+              "date": "2026-08-18",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_09e8b77c",
+                  "milestoneId": "m1.1",
+                  "milestoneTitle": "Programming Fundamentals",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to Programming and Basics",
+                  "label": "Complete a beginner's programming course (e.g., Python) using video lectures and hands‑on exercises",
+                  "estimatedHours": 15,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 2,
+              "date": "2026-08-19",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_09e8b77c",
+                  "milestoneId": "m1.1",
+                  "milestoneTitle": "Programming Fundamentals",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to Programming and Basics",
+                  "label": "Complete a beginner's programming course (e.g., Python) using video lectures and hands‑on exercises",
+                  "estimatedHours": 15,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 3,
+              "date": "2026-08-20",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_09e8b77c",
+                  "milestoneId": "m1.1",
+                  "milestoneTitle": "Programming Fundamentals",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to Programming and Basics",
+                  "label": "Complete a beginner's programming course (e.g., Python) using video lectures and hands‑on exercises",
+                  "estimatedHours": 15,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 4,
+              "date": "2026-08-21",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_09e8b77c",
+                  "milestoneId": "m1.1",
+                  "milestoneTitle": "Programming Fundamentals",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to Programming and Basics",
+                  "label": "Complete a beginner's programming course (e.g., Python) using video lectures and hands‑on exercises",
+                  "estimatedHours": 15,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 5,
+              "date": "2026-08-22",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 6,
+              "date": "2026-08-23",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 7,
+              "date": "2026-08-24",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_09e8b77c",
+                  "milestoneId": "m1.1",
+                  "milestoneTitle": "Programming Fundamentals",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to Programming and Basics",
+                  "label": "Complete a beginner's programming course (e.g., Python) using video lectures and hands‑on exercises",
+                  "estimatedHours": 15,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 8,
+              "date": "2026-08-25",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_09e8b77c",
+                  "milestoneId": "m1.1",
+                  "milestoneTitle": "Programming Fundamentals",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to Programming and Basics",
+                  "label": "Complete a beginner's programming course (e.g., Python) using video lectures and hands‑on exercises",
+                  "estimatedHours": 15,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 9,
+              "date": "2026-08-26",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_09e8b77c",
+                  "milestoneId": "m1.1",
+                  "milestoneTitle": "Programming Fundamentals",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to Programming and Basics",
+                  "label": "Complete a beginner's programming course (e.g., Python) using video lectures and hands‑on exercises",
+                  "estimatedHours": 15,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 10,
+              "date": "2026-08-27",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_09e8b77c",
+                  "milestoneId": "m1.1",
+                  "milestoneTitle": "Programming Fundamentals",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to Programming and Basics",
+                  "label": "Complete a beginner's programming course (e.g., Python) using video lectures and hands‑on exercises",
+                  "estimatedHours": 15,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 11,
+              "date": "2026-08-28",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_09e8b77c",
+                  "milestoneId": "m1.1",
+                  "milestoneTitle": "Programming Fundamentals",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to Programming and Basics",
+                  "label": "Complete a beginner's programming course (e.g., Python) using video lectures and hands‑on exercises",
+                  "estimatedHours": 15,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 12,
+              "date": "2026-08-29",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 13,
+              "date": "2026-08-30",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 14,
+              "date": "2026-08-31",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_09e8b77c",
+                  "milestoneId": "m1.1",
+                  "milestoneTitle": "Programming Fundamentals",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to Programming and Basics",
+                  "label": "Complete a beginner's programming course (e.g., Python) using video lectures and hands‑on exercises",
+                  "estimatedHours": 15,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 15,
+              "date": "2026-09-01",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_8ecb2bdf",
+                  "milestoneId": "m2.1",
+                  "milestoneTitle": "Introduction to DSA",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Watch introductory videos",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 16,
+              "date": "2026-09-02",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_8ecb2bdf",
+                  "milestoneId": "m2.1",
+                  "milestoneTitle": "Introduction to DSA",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Watch introductory videos",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 17,
+              "date": "2026-09-03",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_8ecb2bdf",
+                  "milestoneId": "m2.1",
+                  "milestoneTitle": "Introduction to DSA",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Watch introductory videos",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 18,
+              "date": "2026-09-04",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_8ecb2bdf",
+                  "milestoneId": "m2.1",
+                  "milestoneTitle": "Introduction to DSA",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Watch introductory videos",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                },
+                {
+                  "id": "task_281e2faa",
+                  "milestoneId": "m2.1",
+                  "milestoneTitle": "Introduction to DSA",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Read a concise chapter on DSA concepts",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                }
+              ]
+            },
+            {
+              "dayIndex": 19,
+              "date": "2026-09-05",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 20,
+              "date": "2026-09-06",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 21,
+              "date": "2026-09-07",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_281e2faa",
+                  "milestoneId": "m2.1",
+                  "milestoneTitle": "Introduction to DSA",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Read a concise chapter on DSA concepts",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 22,
+              "date": "2026-09-08",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_281e2faa",
+                  "milestoneId": "m2.1",
+                  "milestoneTitle": "Introduction to DSA",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Read a concise chapter on DSA concepts",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 23,
+              "date": "2026-09-09",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_281e2faa",
+                  "milestoneId": "m2.1",
+                  "milestoneTitle": "Introduction to DSA",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Read a concise chapter on DSA concepts",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                },
+                {
+                  "id": "task_ae8af4bd",
+                  "milestoneId": "m2.2",
+                  "milestoneTitle": "Core Data Structures",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Implement each structure in code",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 24,
+              "date": "2026-09-10",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ae8af4bd",
+                  "milestoneId": "m2.2",
+                  "milestoneTitle": "Core Data Structures",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Implement each structure in code",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 25,
+              "date": "2026-09-11",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ae8af4bd",
+                  "milestoneId": "m2.2",
+                  "milestoneTitle": "Core Data Structures",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Implement each structure in code",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 26,
+              "date": "2026-09-12",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 27,
+              "date": "2026-09-13",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 28,
+              "date": "2026-09-14",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ae8af4bd",
+                  "milestoneId": "m2.2",
+                  "milestoneTitle": "Core Data Structures",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Implement each structure in code",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 29,
+              "date": "2026-09-15",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_4326db86",
+                  "milestoneId": "m2.2",
+                  "milestoneTitle": "Core Data Structures",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Watch tutorial videos for each structure",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 30,
+              "date": "2026-09-16",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_4326db86",
+                  "milestoneId": "m2.2",
+                  "milestoneTitle": "Core Data Structures",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Watch tutorial videos for each structure",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 31,
+              "date": "2026-09-17",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_4326db86",
+                  "milestoneId": "m2.2",
+                  "milestoneTitle": "Core Data Structures",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Watch tutorial videos for each structure",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 32,
+              "date": "2026-09-18",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_4326db86",
+                  "milestoneId": "m2.2",
+                  "milestoneTitle": "Core Data Structures",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Watch tutorial videos for each structure",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                },
+                {
+                  "id": "task_de4b814c",
+                  "milestoneId": "m2.2",
+                  "milestoneTitle": "Core Data Structures",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Do short theory quizzes",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                }
+              ]
+            },
+            {
+              "dayIndex": 33,
+              "date": "2026-09-19",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 34,
+              "date": "2026-09-20",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 35,
+              "date": "2026-09-21",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_de4b814c",
+                  "milestoneId": "m2.2",
+                  "milestoneTitle": "Core Data Structures",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Do short theory quizzes",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 36,
+              "date": "2026-09-22",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_de4b814c",
+                  "milestoneId": "m2.2",
+                  "milestoneTitle": "Core Data Structures",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Do short theory quizzes",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 37,
+              "date": "2026-09-23",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_de4b814c",
+                  "milestoneId": "m2.2",
+                  "milestoneTitle": "Core Data Structures",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Do short theory quizzes",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                },
+                {
+                  "id": "task_81095b76",
+                  "milestoneId": "m2.3",
+                  "milestoneTitle": "Fundamental Algorithms",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Implement each algorithm",
+                  "estimatedHours": 6.7,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 38,
+              "date": "2026-09-24",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_81095b76",
+                  "milestoneId": "m2.3",
+                  "milestoneTitle": "Fundamental Algorithms",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Implement each algorithm",
+                  "estimatedHours": 6.7,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 39,
+              "date": "2026-09-25",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_81095b76",
+                  "milestoneId": "m2.3",
+                  "milestoneTitle": "Fundamental Algorithms",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Implement each algorithm",
+                  "estimatedHours": 6.7,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 40,
+              "date": "2026-09-26",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 41,
+              "date": "2026-09-27",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 42,
+              "date": "2026-09-28",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_81095b76",
+                  "milestoneId": "m2.3",
+                  "milestoneTitle": "Fundamental Algorithms",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Implement each algorithm",
+                  "estimatedHours": 6.7,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 43,
+              "date": "2026-09-29",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_81095b76",
+                  "milestoneId": "m2.3",
+                  "milestoneTitle": "Fundamental Algorithms",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Implement each algorithm",
+                  "estimatedHours": 6.7,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 44,
+              "date": "2026-09-30",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_81095b76",
+                  "milestoneId": "m2.3",
+                  "milestoneTitle": "Fundamental Algorithms",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Implement each algorithm",
+                  "estimatedHours": 6.7,
+                  "progress": "pending",
+                  "scheduledHours": 0.20000000000000018
+                },
+                {
+                  "id": "task_b959e8aa",
+                  "milestoneId": "m2.3",
+                  "milestoneTitle": "Fundamental Algorithms",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Analyze time/space complexity on paper",
+                  "estimatedHours": 6.7,
+                  "progress": "pending",
+                  "scheduledHours": 1.2999999999999998
+                }
+              ]
+            },
+            {
+              "dayIndex": 45,
+              "date": "2026-10-01",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_b959e8aa",
+                  "milestoneId": "m2.3",
+                  "milestoneTitle": "Fundamental Algorithms",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Analyze time/space complexity on paper",
+                  "estimatedHours": 6.7,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 46,
+              "date": "2026-10-02",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_b959e8aa",
+                  "milestoneId": "m2.3",
+                  "milestoneTitle": "Fundamental Algorithms",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Analyze time/space complexity on paper",
+                  "estimatedHours": 6.7,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 47,
+              "date": "2026-10-03",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 48,
+              "date": "2026-10-04",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 49,
+              "date": "2026-10-05",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_b959e8aa",
+                  "milestoneId": "m2.3",
+                  "milestoneTitle": "Fundamental Algorithms",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Analyze time/space complexity on paper",
+                  "estimatedHours": 6.7,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 50,
+              "date": "2026-10-06",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_b959e8aa",
+                  "milestoneId": "m2.3",
+                  "milestoneTitle": "Fundamental Algorithms",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Analyze time/space complexity on paper",
+                  "estimatedHours": 6.7,
+                  "progress": "pending",
+                  "scheduledHours": 0.9000000000000004
+                },
+                {
+                  "id": "task_97f3bd27",
+                  "milestoneId": "m2.3",
+                  "milestoneTitle": "Fundamental Algorithms",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Watch explanatory videos",
+                  "estimatedHours": 6.7,
+                  "progress": "pending",
+                  "scheduledHours": 0.5999999999999996
+                }
+              ]
+            },
+            {
+              "dayIndex": 51,
+              "date": "2026-10-07",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_97f3bd27",
+                  "milestoneId": "m2.3",
+                  "milestoneTitle": "Fundamental Algorithms",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Watch explanatory videos",
+                  "estimatedHours": 6.7,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 52,
+              "date": "2026-10-08",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_97f3bd27",
+                  "milestoneId": "m2.3",
+                  "milestoneTitle": "Fundamental Algorithms",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Watch explanatory videos",
+                  "estimatedHours": 6.7,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 53,
+              "date": "2026-10-09",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_97f3bd27",
+                  "milestoneId": "m2.3",
+                  "milestoneTitle": "Fundamental Algorithms",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Watch explanatory videos",
+                  "estimatedHours": 6.7,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 54,
+              "date": "2026-10-10",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 55,
+              "date": "2026-10-11",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 56,
+              "date": "2026-10-12",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_97f3bd27",
+                  "milestoneId": "m2.3",
+                  "milestoneTitle": "Fundamental Algorithms",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Watch explanatory videos",
+                  "estimatedHours": 6.7,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 57,
+              "date": "2026-10-13",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_97f3bd27",
+                  "milestoneId": "m2.3",
+                  "milestoneTitle": "Fundamental Algorithms",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "Foundations of DSA",
+                  "label": "Watch explanatory videos",
+                  "estimatedHours": 6.7,
+                  "progress": "pending",
+                  "scheduledHours": 0.10000000000000053
+                },
+                {
+                  "id": "task_a3f30bfe",
+                  "milestoneId": "m3.1",
+                  "milestoneTitle": "Problem‑Solving Practice",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Solve at least 30 curated problems covering arrays, linked lists, stacks, queues, sorting and searching",
+                  "estimatedHours": 10,
+                  "progress": "pending",
+                  "scheduledHours": 1.3999999999999995
+                }
+              ]
+            },
+            {
+              "dayIndex": 58,
+              "date": "2026-10-14",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_a3f30bfe",
+                  "milestoneId": "m3.1",
+                  "milestoneTitle": "Problem‑Solving Practice",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Solve at least 30 curated problems covering arrays, linked lists, stacks, queues, sorting and searching",
+                  "estimatedHours": 10,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 59,
+              "date": "2026-10-15",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_a3f30bfe",
+                  "milestoneId": "m3.1",
+                  "milestoneTitle": "Problem‑Solving Practice",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Solve at least 30 curated problems covering arrays, linked lists, stacks, queues, sorting and searching",
+                  "estimatedHours": 10,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 60,
+              "date": "2026-10-16",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_a3f30bfe",
+                  "milestoneId": "m3.1",
+                  "milestoneTitle": "Problem‑Solving Practice",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Solve at least 30 curated problems covering arrays, linked lists, stacks, queues, sorting and searching",
+                  "estimatedHours": 10,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 61,
+              "date": "2026-10-17",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 62,
+              "date": "2026-10-18",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 63,
+              "date": "2026-10-19",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_a3f30bfe",
+                  "milestoneId": "m3.1",
+                  "milestoneTitle": "Problem‑Solving Practice",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Solve at least 30 curated problems covering arrays, linked lists, stacks, queues, sorting and searching",
+                  "estimatedHours": 10,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 64,
+              "date": "2026-10-20",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_a3f30bfe",
+                  "milestoneId": "m3.1",
+                  "milestoneTitle": "Problem‑Solving Practice",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Solve at least 30 curated problems covering arrays, linked lists, stacks, queues, sorting and searching",
+                  "estimatedHours": 10,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 65,
+              "date": "2026-10-21",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_a3f30bfe",
+                  "milestoneId": "m3.1",
+                  "milestoneTitle": "Problem‑Solving Practice",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Solve at least 30 curated problems covering arrays, linked lists, stacks, queues, sorting and searching",
+                  "estimatedHours": 10,
+                  "progress": "pending",
+                  "scheduledHours": 1.1000000000000014
+                },
+                {
+                  "id": "task_672186d6",
+                  "milestoneId": "m3.1",
+                  "milestoneTitle": "Problem‑Solving Practice",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Write brief solution explanations",
+                  "estimatedHours": 10,
+                  "progress": "pending",
+                  "scheduledHours": 0.3999999999999986
+                }
+              ]
+            },
+            {
+              "dayIndex": 66,
+              "date": "2026-10-22",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_672186d6",
+                  "milestoneId": "m3.1",
+                  "milestoneTitle": "Problem‑Solving Practice",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Write brief solution explanations",
+                  "estimatedHours": 10,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 67,
+              "date": "2026-10-23",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_672186d6",
+                  "milestoneId": "m3.1",
+                  "milestoneTitle": "Problem‑Solving Practice",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Write brief solution explanations",
+                  "estimatedHours": 10,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 68,
+              "date": "2026-10-24",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 69,
+              "date": "2026-10-25",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 70,
+              "date": "2026-10-26",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_672186d6",
+                  "milestoneId": "m3.1",
+                  "milestoneTitle": "Problem‑Solving Practice",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Write brief solution explanations",
+                  "estimatedHours": 10,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 71,
+              "date": "2026-10-27",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_672186d6",
+                  "milestoneId": "m3.1",
+                  "milestoneTitle": "Problem‑Solving Practice",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Write brief solution explanations",
+                  "estimatedHours": 10,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 72,
+              "date": "2026-10-28",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_672186d6",
+                  "milestoneId": "m3.1",
+                  "milestoneTitle": "Problem‑Solving Practice",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Write brief solution explanations",
+                  "estimatedHours": 10,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 73,
+              "date": "2026-10-29",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_672186d6",
+                  "milestoneId": "m3.1",
+                  "milestoneTitle": "Problem‑Solving Practice",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Write brief solution explanations",
+                  "estimatedHours": 10,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 74,
+              "date": "2026-10-30",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_672186d6",
+                  "milestoneId": "m3.1",
+                  "milestoneTitle": "Problem‑Solving Practice",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Write brief solution explanations",
+                  "estimatedHours": 10,
+                  "progress": "pending",
+                  "scheduledHours": 0.6000000000000014
+                },
+                {
+                  "id": "task_6c843e15",
+                  "milestoneId": "m3.2",
+                  "milestoneTitle": "Capstone Mini‑Project",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Design a small application (e.g., a contact manager or simple game leaderboard) that uses arrays, linked lists, and sorting",
+                  "estimatedHours": 8.3,
+                  "progress": "pending",
+                  "scheduledHours": 0.8999999999999986
+                }
+              ]
+            },
+            {
+              "dayIndex": 75,
+              "date": "2026-10-31",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 76,
+              "date": "2026-11-01",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 77,
+              "date": "2026-11-02",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_6c843e15",
+                  "milestoneId": "m3.2",
+                  "milestoneTitle": "Capstone Mini‑Project",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Design a small application (e.g., a contact manager or simple game leaderboard) that uses arrays, linked lists, and sorting",
+                  "estimatedHours": 8.3,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 78,
+              "date": "2026-11-03",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_6c843e15",
+                  "milestoneId": "m3.2",
+                  "milestoneTitle": "Capstone Mini‑Project",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Design a small application (e.g., a contact manager or simple game leaderboard) that uses arrays, linked lists, and sorting",
+                  "estimatedHours": 8.3,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 79,
+              "date": "2026-11-04",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_6c843e15",
+                  "milestoneId": "m3.2",
+                  "milestoneTitle": "Capstone Mini‑Project",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Design a small application (e.g., a contact manager or simple game leaderboard) that uses arrays, linked lists, and sorting",
+                  "estimatedHours": 8.3,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 80,
+              "date": "2026-11-05",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_6c843e15",
+                  "milestoneId": "m3.2",
+                  "milestoneTitle": "Capstone Mini‑Project",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Design a small application (e.g., a contact manager or simple game leaderboard) that uses arrays, linked lists, and sorting",
+                  "estimatedHours": 8.3,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 81,
+              "date": "2026-11-06",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_6c843e15",
+                  "milestoneId": "m3.2",
+                  "milestoneTitle": "Capstone Mini‑Project",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Design a small application (e.g., a contact manager or simple game leaderboard) that uses arrays, linked lists, and sorting",
+                  "estimatedHours": 8.3,
+                  "progress": "pending",
+                  "scheduledHours": 1.4000000000000021
+                },
+                {
+                  "id": "task_7802deb3",
+                  "milestoneId": "m3.2",
+                  "milestoneTitle": "Capstone Mini‑Project",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Implement the project with video‑guided tutorials",
+                  "estimatedHours": 8.3,
+                  "progress": "pending",
+                  "scheduledHours": 0.09999999999999787
+                }
+              ]
+            },
+            {
+              "dayIndex": 82,
+              "date": "2026-11-07",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 83,
+              "date": "2026-11-08",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 84,
+              "date": "2026-11-09",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_7802deb3",
+                  "milestoneId": "m3.2",
+                  "milestoneTitle": "Capstone Mini‑Project",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Implement the project with video‑guided tutorials",
+                  "estimatedHours": 8.3,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 85,
+              "date": "2026-11-10",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_7802deb3",
+                  "milestoneId": "m3.2",
+                  "milestoneTitle": "Capstone Mini‑Project",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Implement the project with video‑guided tutorials",
+                  "estimatedHours": 8.3,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 86,
+              "date": "2026-11-11",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_7802deb3",
+                  "milestoneId": "m3.2",
+                  "milestoneTitle": "Capstone Mini‑Project",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Implement the project with video‑guided tutorials",
+                  "estimatedHours": 8.3,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 87,
+              "date": "2026-11-12",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_7802deb3",
+                  "milestoneId": "m3.2",
+                  "milestoneTitle": "Capstone Mini‑Project",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Implement the project with video‑guided tutorials",
+                  "estimatedHours": 8.3,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 88,
+              "date": "2026-11-13",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_7802deb3",
+                  "milestoneId": "m3.2",
+                  "milestoneTitle": "Capstone Mini‑Project",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Practice and Project Phase",
+                  "label": "Implement the project with video‑guided tutorials",
+                  "estimatedHours": 8.3,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 89,
+              "date": "2026-11-14",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 90,
+              "date": "2026-11-15",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            }
+          ]
+        }
+      ],
+      "updatedAt": "2026-08-18T04:41:28.021Z",
+      "createdAt": "2026-08-18T04:38:58.464Z"
+    },
+    {
+      "userId": "usr_d9aad9f4-1f00-42f0-a64f-161997dae914",
+      "goal": "React foundations",
+      "profile": {
+        "goal": "React foundations",
+        "currentLevel": "intermediate",
+        "existingKnowledge": [
+          "basic JS",
+          "HTML",
+          "CSS"
+        ],
+        "targetOutcome": "",
+        "availableDays": 30,
+        "hoursPerDay": 1,
+        "preferredStudyStyle": [],
+        "constraints": [
+          "Keep weekends off"
+        ],
+        "schedule": {
+          "Monday": 1.5,
+          "Tuesday": 1.5,
+          "Wednesday": 1.5,
+          "Thursday": 1.5,
+          "Friday": 1.5,
+          "Saturday": 0,
+          "Sunday": 0
+        }
+      },
+      "currentVersion": 1,
+      "feasibilityScore": "🟢 Highly achievable",
+      "totalHours": 30,
+      "title": "React Foundations",
+      "difficulty": "Beginner",
+      "phases": [
+        {
+          "id": "phase-1",
+          "title": "Introduction to React and Components",
+          "durationDays": 3,
+          "estimatedHours": 10,
+          "milestones": [
+            {
+              "id": "m1",
+              "title": "Introduction to React",
+              "topics": [
+                "React Introduction",
+                "Components"
+              ],
+              "tasks": [
+                "Create a simple React app",
+                "Understand JSX"
+              ],
+              "estimatedHours": 5,
+              "outcome": "Understand basic React setup and components"
+            },
+            {
+              "id": "m2",
+              "title": "Components and JSX",
+              "topics": [
+                "Components",
+                "JSX"
+              ],
+              "tasks": [
+                "Build a simple component",
+                "Understand JSX syntax"
+              ],
+              "estimatedHours": 5,
+              "outcome": "Create and understand React components"
+            }
+          ]
+        },
+        {
+          "id": "phase-2",
+          "title": "State Management and Props",
+          "durationDays": 3,
+          "estimatedHours": 10,
+          "milestones": [
+            {
+              "id": "m3",
+              "title": "State and Props",
+              "topics": [
+                "State Management",
+                "Props"
+              ],
+              "tasks": [
+                "Build a counter app",
+                "Practice prop drilling"
+              ],
+              "estimatedHours": 5,
+              "outcome": "Manage component state and pass data via props"
+            },
+            {
+              "id": "m4",
+              "title": "Conditional Rendering & Lists",
+              "topics": [
+                "Conditional Rendering",
+                "Lists and Keys"
+              ],
+              "tasks": [
+                "Create a dynamic list",
+                "Implement conditional UI"
+              ],
+              "estimatedHours": 5,
+              "outcome": "Render UI conditionally and handle collections"
+            }
+          ]
+        },
+        {
+          "id": "phase-3",
+          "title": "React Hooks and Small Projects",
+          "durationDays": 4,
+          "estimatedHours": 10,
+          "milestones": [
+            {
+              "id": "m5",
+              "title": "React Hooks",
+              "topics": [
+                "useState",
+                "useEffect"
+              ],
+              "tasks": [
+                "Build a simple form with state",
+                "Add side‑effects with useEffect"
+              ],
+              "estimatedHours": 5,
+              "outcome": "Use hooks for stateful functional components"
+            },
+            {
+              "id": "m6",
+              "title": "Mini Project – To‑Do List",
+              "topics": [
+                "Project Development",
+                "Component Composition"
+              ],
+              "tasks": [
+                "Design and implement a to‑do list app",
+                "Deploy locally"
+              ],
+              "estimatedHours": 5,
+              "outcome": "Apply core React concepts in a complete, functional app"
+            }
+          ]
+        }
+      ],
+      "dailySchedule": [
+        {
+          "dayIndex": 1,
+          "date": "2026-08-18",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_d16c24eb",
+              "milestoneId": "m1",
+              "milestoneTitle": "Introduction to React",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to React and Components",
+              "label": "Create a simple React app",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 2,
+          "date": "2026-08-19",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_d16c24eb",
+              "milestoneId": "m1",
+              "milestoneTitle": "Introduction to React",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to React and Components",
+              "label": "Create a simple React app",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1
+            },
+            {
+              "id": "task_df6c0a00",
+              "milestoneId": "m1",
+              "milestoneTitle": "Introduction to React",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to React and Components",
+              "label": "Understand JSX",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 3,
+          "date": "2026-08-20",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_df6c0a00",
+              "milestoneId": "m1",
+              "milestoneTitle": "Introduction to React",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to React and Components",
+              "label": "Understand JSX",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 4,
+          "date": "2026-08-21",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_df6c0a00",
+              "milestoneId": "m1",
+              "milestoneTitle": "Introduction to React",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to React and Components",
+              "label": "Understand JSX",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            },
+            {
+              "id": "task_e8460173",
+              "milestoneId": "m2",
+              "milestoneTitle": "Components and JSX",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to React and Components",
+              "label": "Build a simple component",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1
+            }
+          ]
+        },
+        {
+          "dayIndex": 5,
+          "date": "2026-08-22",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 6,
+          "date": "2026-08-23",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 7,
+          "date": "2026-08-24",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_e8460173",
+              "milestoneId": "m2",
+              "milestoneTitle": "Components and JSX",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to React and Components",
+              "label": "Build a simple component",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 8,
+          "date": "2026-08-25",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_bc0f915a",
+              "milestoneId": "m2",
+              "milestoneTitle": "Components and JSX",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to React and Components",
+              "label": "Understand JSX syntax",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 9,
+          "date": "2026-08-26",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_bc0f915a",
+              "milestoneId": "m2",
+              "milestoneTitle": "Components and JSX",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to React and Components",
+              "label": "Understand JSX syntax",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1
+            },
+            {
+              "id": "task_df7caec9",
+              "milestoneId": "m3",
+              "milestoneTitle": "State and Props",
+              "phaseId": "phase-2",
+              "phaseTitle": "State Management and Props",
+              "label": "Build a counter app",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 10,
+          "date": "2026-08-27",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_df7caec9",
+              "milestoneId": "m3",
+              "milestoneTitle": "State and Props",
+              "phaseId": "phase-2",
+              "phaseTitle": "State Management and Props",
+              "label": "Build a counter app",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 11,
+          "date": "2026-08-28",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_df7caec9",
+              "milestoneId": "m3",
+              "milestoneTitle": "State and Props",
+              "phaseId": "phase-2",
+              "phaseTitle": "State Management and Props",
+              "label": "Build a counter app",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            },
+            {
+              "id": "task_b44e461b",
+              "milestoneId": "m3",
+              "milestoneTitle": "State and Props",
+              "phaseId": "phase-2",
+              "phaseTitle": "State Management and Props",
+              "label": "Practice prop drilling",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1
+            }
+          ]
+        },
+        {
+          "dayIndex": 12,
+          "date": "2026-08-29",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 13,
+          "date": "2026-08-30",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 14,
+          "date": "2026-08-31",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_b44e461b",
+              "milestoneId": "m3",
+              "milestoneTitle": "State and Props",
+              "phaseId": "phase-2",
+              "phaseTitle": "State Management and Props",
+              "label": "Practice prop drilling",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 15,
+          "date": "2026-09-01",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_68d0f2f7",
+              "milestoneId": "m4",
+              "milestoneTitle": "Conditional Rendering & Lists",
+              "phaseId": "phase-2",
+              "phaseTitle": "State Management and Props",
+              "label": "Create a dynamic list",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 16,
+          "date": "2026-09-02",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_68d0f2f7",
+              "milestoneId": "m4",
+              "milestoneTitle": "Conditional Rendering & Lists",
+              "phaseId": "phase-2",
+              "phaseTitle": "State Management and Props",
+              "label": "Create a dynamic list",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1
+            },
+            {
+              "id": "task_702ac24f",
+              "milestoneId": "m4",
+              "milestoneTitle": "Conditional Rendering & Lists",
+              "phaseId": "phase-2",
+              "phaseTitle": "State Management and Props",
+              "label": "Implement conditional UI",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 17,
+          "date": "2026-09-03",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_702ac24f",
+              "milestoneId": "m4",
+              "milestoneTitle": "Conditional Rendering & Lists",
+              "phaseId": "phase-2",
+              "phaseTitle": "State Management and Props",
+              "label": "Implement conditional UI",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 18,
+          "date": "2026-09-04",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_702ac24f",
+              "milestoneId": "m4",
+              "milestoneTitle": "Conditional Rendering & Lists",
+              "phaseId": "phase-2",
+              "phaseTitle": "State Management and Props",
+              "label": "Implement conditional UI",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            },
+            {
+              "id": "task_6fdf9410",
+              "milestoneId": "m5",
+              "milestoneTitle": "React Hooks",
+              "phaseId": "phase-3",
+              "phaseTitle": "React Hooks and Small Projects",
+              "label": "Build a simple form with state",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1
+            }
+          ]
+        },
+        {
+          "dayIndex": 19,
+          "date": "2026-09-05",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 20,
+          "date": "2026-09-06",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 21,
+          "date": "2026-09-07",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_6fdf9410",
+              "milestoneId": "m5",
+              "milestoneTitle": "React Hooks",
+              "phaseId": "phase-3",
+              "phaseTitle": "React Hooks and Small Projects",
+              "label": "Build a simple form with state",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 22,
+          "date": "2026-09-08",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_f885545d",
+              "milestoneId": "m5",
+              "milestoneTitle": "React Hooks",
+              "phaseId": "phase-3",
+              "phaseTitle": "React Hooks and Small Projects",
+              "label": "Add side‑effects with useEffect",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 23,
+          "date": "2026-09-09",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_f885545d",
+              "milestoneId": "m5",
+              "milestoneTitle": "React Hooks",
+              "phaseId": "phase-3",
+              "phaseTitle": "React Hooks and Small Projects",
+              "label": "Add side‑effects with useEffect",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1
+            },
+            {
+              "id": "task_d5ea30aa",
+              "milestoneId": "m6",
+              "milestoneTitle": "Mini Project – To‑Do List",
+              "phaseId": "phase-3",
+              "phaseTitle": "React Hooks and Small Projects",
+              "label": "Design and implement a to‑do list app",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 24,
+          "date": "2026-09-10",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_d5ea30aa",
+              "milestoneId": "m6",
+              "milestoneTitle": "Mini Project – To‑Do List",
+              "phaseId": "phase-3",
+              "phaseTitle": "React Hooks and Small Projects",
+              "label": "Design and implement a to‑do list app",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 25,
+          "date": "2026-09-11",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_d5ea30aa",
+              "milestoneId": "m6",
+              "milestoneTitle": "Mini Project – To‑Do List",
+              "phaseId": "phase-3",
+              "phaseTitle": "React Hooks and Small Projects",
+              "label": "Design and implement a to‑do list app",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            },
+            {
+              "id": "task_5fe2f7f9",
+              "milestoneId": "m6",
+              "milestoneTitle": "Mini Project – To‑Do List",
+              "phaseId": "phase-3",
+              "phaseTitle": "React Hooks and Small Projects",
+              "label": "Deploy locally",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1
+            }
+          ]
+        },
+        {
+          "dayIndex": 26,
+          "date": "2026-09-12",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 27,
+          "date": "2026-09-13",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 0,
+          "tasks": [],
+          "isRestDay": true
+        },
+        {
+          "dayIndex": 28,
+          "date": "2026-09-14",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_5fe2f7f9",
+              "milestoneId": "m6",
+              "milestoneTitle": "Mini Project – To‑Do List",
+              "phaseId": "phase-3",
+              "phaseTitle": "React Hooks and Small Projects",
+              "label": "Deploy locally",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 29,
+          "date": "2026-09-15",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 30,
+          "date": "2026-09-16",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        }
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "createdAt": "2026-08-18T12:51:28.293Z",
+          "title": "React Foundations",
+          "phases": [
+            {
+              "id": "phase-1",
+              "title": "Introduction to React and Components",
+              "durationDays": 3,
+              "estimatedHours": 10,
+              "milestones": [
+                {
+                  "id": "m1",
+                  "title": "Introduction to React",
+                  "topics": [
+                    "React Introduction",
+                    "Components"
+                  ],
+                  "tasks": [
+                    "Create a simple React app",
+                    "Understand JSX"
+                  ],
+                  "estimatedHours": 5,
+                  "outcome": "Understand basic React setup and components"
+                },
+                {
+                  "id": "m2",
+                  "title": "Components and JSX",
+                  "topics": [
+                    "Components",
+                    "JSX"
+                  ],
+                  "tasks": [
+                    "Build a simple component",
+                    "Understand JSX syntax"
+                  ],
+                  "estimatedHours": 5,
+                  "outcome": "Create and understand React components"
+                }
+              ]
+            },
+            {
+              "id": "phase-2",
+              "title": "State Management and Props",
+              "durationDays": 3,
+              "estimatedHours": 10,
+              "milestones": [
+                {
+                  "id": "m3",
+                  "title": "State and Props",
+                  "topics": [
+                    "State Management",
+                    "Props"
+                  ],
+                  "tasks": [
+                    "Build a counter app",
+                    "Practice prop drilling"
+                  ],
+                  "estimatedHours": 5,
+                  "outcome": "Manage component state and pass data via props"
+                },
+                {
+                  "id": "m4",
+                  "title": "Conditional Rendering & Lists",
+                  "topics": [
+                    "Conditional Rendering",
+                    "Lists and Keys"
+                  ],
+                  "tasks": [
+                    "Create a dynamic list",
+                    "Implement conditional UI"
+                  ],
+                  "estimatedHours": 5,
+                  "outcome": "Render UI conditionally and handle collections"
+                }
+              ]
+            },
+            {
+              "id": "phase-3",
+              "title": "React Hooks and Small Projects",
+              "durationDays": 4,
+              "estimatedHours": 10,
+              "milestones": [
+                {
+                  "id": "m5",
+                  "title": "React Hooks",
+                  "topics": [
+                    "useState",
+                    "useEffect"
+                  ],
+                  "tasks": [
+                    "Build a simple form with state",
+                    "Add side‑effects with useEffect"
+                  ],
+                  "estimatedHours": 5,
+                  "outcome": "Use hooks for stateful functional components"
+                },
+                {
+                  "id": "m6",
+                  "title": "Mini Project – To‑Do List",
+                  "topics": [
+                    "Project Development",
+                    "Component Composition"
+                  ],
+                  "tasks": [
+                    "Design and implement a to‑do list app",
+                    "Deploy locally"
+                  ],
+                  "estimatedHours": 5,
+                  "outcome": "Apply core React concepts in a complete, functional app"
+                }
+              ]
+            }
+          ],
+          "dailySchedule": [
+            {
+              "dayIndex": 1,
+              "date": "2026-08-18",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_d16c24eb",
+                  "milestoneId": "m1",
+                  "milestoneTitle": "Introduction to React",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to React and Components",
+                  "label": "Create a simple React app",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 2,
+              "date": "2026-08-19",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_d16c24eb",
+                  "milestoneId": "m1",
+                  "milestoneTitle": "Introduction to React",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to React and Components",
+                  "label": "Create a simple React app",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                },
+                {
+                  "id": "task_df6c0a00",
+                  "milestoneId": "m1",
+                  "milestoneTitle": "Introduction to React",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to React and Components",
+                  "label": "Understand JSX",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 3,
+              "date": "2026-08-20",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_df6c0a00",
+                  "milestoneId": "m1",
+                  "milestoneTitle": "Introduction to React",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to React and Components",
+                  "label": "Understand JSX",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 4,
+              "date": "2026-08-21",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_df6c0a00",
+                  "milestoneId": "m1",
+                  "milestoneTitle": "Introduction to React",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to React and Components",
+                  "label": "Understand JSX",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                },
+                {
+                  "id": "task_e8460173",
+                  "milestoneId": "m2",
+                  "milestoneTitle": "Components and JSX",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to React and Components",
+                  "label": "Build a simple component",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                }
+              ]
+            },
+            {
+              "dayIndex": 5,
+              "date": "2026-08-22",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 6,
+              "date": "2026-08-23",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 7,
+              "date": "2026-08-24",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_e8460173",
+                  "milestoneId": "m2",
+                  "milestoneTitle": "Components and JSX",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to React and Components",
+                  "label": "Build a simple component",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 8,
+              "date": "2026-08-25",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_bc0f915a",
+                  "milestoneId": "m2",
+                  "milestoneTitle": "Components and JSX",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to React and Components",
+                  "label": "Understand JSX syntax",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 9,
+              "date": "2026-08-26",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_bc0f915a",
+                  "milestoneId": "m2",
+                  "milestoneTitle": "Components and JSX",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to React and Components",
+                  "label": "Understand JSX syntax",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                },
+                {
+                  "id": "task_df7caec9",
+                  "milestoneId": "m3",
+                  "milestoneTitle": "State and Props",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "State Management and Props",
+                  "label": "Build a counter app",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 10,
+              "date": "2026-08-27",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_df7caec9",
+                  "milestoneId": "m3",
+                  "milestoneTitle": "State and Props",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "State Management and Props",
+                  "label": "Build a counter app",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 11,
+              "date": "2026-08-28",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_df7caec9",
+                  "milestoneId": "m3",
+                  "milestoneTitle": "State and Props",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "State Management and Props",
+                  "label": "Build a counter app",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                },
+                {
+                  "id": "task_b44e461b",
+                  "milestoneId": "m3",
+                  "milestoneTitle": "State and Props",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "State Management and Props",
+                  "label": "Practice prop drilling",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                }
+              ]
+            },
+            {
+              "dayIndex": 12,
+              "date": "2026-08-29",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 13,
+              "date": "2026-08-30",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 14,
+              "date": "2026-08-31",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_b44e461b",
+                  "milestoneId": "m3",
+                  "milestoneTitle": "State and Props",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "State Management and Props",
+                  "label": "Practice prop drilling",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 15,
+              "date": "2026-09-01",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_68d0f2f7",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Conditional Rendering & Lists",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "State Management and Props",
+                  "label": "Create a dynamic list",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 16,
+              "date": "2026-09-02",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_68d0f2f7",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Conditional Rendering & Lists",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "State Management and Props",
+                  "label": "Create a dynamic list",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                },
+                {
+                  "id": "task_702ac24f",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Conditional Rendering & Lists",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "State Management and Props",
+                  "label": "Implement conditional UI",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 17,
+              "date": "2026-09-03",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_702ac24f",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Conditional Rendering & Lists",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "State Management and Props",
+                  "label": "Implement conditional UI",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 18,
+              "date": "2026-09-04",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_702ac24f",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Conditional Rendering & Lists",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "State Management and Props",
+                  "label": "Implement conditional UI",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                },
+                {
+                  "id": "task_6fdf9410",
+                  "milestoneId": "m5",
+                  "milestoneTitle": "React Hooks",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "React Hooks and Small Projects",
+                  "label": "Build a simple form with state",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                }
+              ]
+            },
+            {
+              "dayIndex": 19,
+              "date": "2026-09-05",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 20,
+              "date": "2026-09-06",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 21,
+              "date": "2026-09-07",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_6fdf9410",
+                  "milestoneId": "m5",
+                  "milestoneTitle": "React Hooks",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "React Hooks and Small Projects",
+                  "label": "Build a simple form with state",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 22,
+              "date": "2026-09-08",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_f885545d",
+                  "milestoneId": "m5",
+                  "milestoneTitle": "React Hooks",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "React Hooks and Small Projects",
+                  "label": "Add side‑effects with useEffect",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 23,
+              "date": "2026-09-09",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_f885545d",
+                  "milestoneId": "m5",
+                  "milestoneTitle": "React Hooks",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "React Hooks and Small Projects",
+                  "label": "Add side‑effects with useEffect",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                },
+                {
+                  "id": "task_d5ea30aa",
+                  "milestoneId": "m6",
+                  "milestoneTitle": "Mini Project – To‑Do List",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "React Hooks and Small Projects",
+                  "label": "Design and implement a to‑do list app",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 24,
+              "date": "2026-09-10",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_d5ea30aa",
+                  "milestoneId": "m6",
+                  "milestoneTitle": "Mini Project – To‑Do List",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "React Hooks and Small Projects",
+                  "label": "Design and implement a to‑do list app",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 25,
+              "date": "2026-09-11",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_d5ea30aa",
+                  "milestoneId": "m6",
+                  "milestoneTitle": "Mini Project – To‑Do List",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "React Hooks and Small Projects",
+                  "label": "Design and implement a to‑do list app",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                },
+                {
+                  "id": "task_5fe2f7f9",
+                  "milestoneId": "m6",
+                  "milestoneTitle": "Mini Project – To‑Do List",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "React Hooks and Small Projects",
+                  "label": "Deploy locally",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                }
+              ]
+            },
+            {
+              "dayIndex": 26,
+              "date": "2026-09-12",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 27,
+              "date": "2026-09-13",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 0,
+              "tasks": [],
+              "isRestDay": true
+            },
+            {
+              "dayIndex": 28,
+              "date": "2026-09-14",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_5fe2f7f9",
+                  "milestoneId": "m6",
+                  "milestoneTitle": "Mini Project – To‑Do List",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "React Hooks and Small Projects",
+                  "label": "Deploy locally",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 29,
+              "date": "2026-09-15",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 30,
+              "date": "2026-09-16",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            }
+          ]
+        }
+      ],
+      "updatedAt": "2026-08-18T12:51:28.293Z",
+      "createdAt": "2026-08-18T12:51:28.293Z"
     }
   ]
 }

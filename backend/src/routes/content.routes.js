@@ -310,7 +310,7 @@ router.post('/ai/ask/stream', requireAuth, requirePremium, async (req, res) => {
 
   const apiKey = String(process.env.GROK_API_KEY || process.env.GROQ_API_KEY || '').trim();
   if (!apiKey) return res.status(500).json({ message: 'GROK_API_KEY is not configured in backend environment.' });
-  const modelName = String(process.env.GROK_MODEL || 'llama-3.3-70b-versatile').trim();
+  const modelName = String(process.env.GROK_MODEL || 'groq/compound').trim();
 
   const systemInstruction = mode === 'plan' 
     ? `You are EducoAssist, an academic planner specialized in ${subject}. Target level: ${level}. Write in ${outputLanguage}. Use simple words, short sentences. Markdown headings on own lines.`
@@ -384,7 +384,7 @@ router.post('/ai/ask', requireAuth, requirePremium, async (req, res) => {
 
   const apiKey = String(process.env.GROK_API_KEY || process.env.GROQ_API_KEY || '').trim();
   if (!apiKey) return res.status(500).json({ message: 'GROK_API_KEY is not configured in backend environment.' });
-  const modelName = String(process.env.GROK_MODEL || 'llama-3.3-70b-versatile').trim();
+  const modelName = String(process.env.GROK_MODEL || 'groq/compound').trim();
 
   const languageInstruction = outputLanguage === 'hindi' ? 'Write the response in Hindi.' : outputLanguage === 'hinglish' ? 'Write in Hinglish using simple student-friendly wording.' : 'Write in clear English.';
   const answerPattern = responseStyle === 'structured' ? 'Use short headings and bullet points.' : 'Use a concise paragraph format.';
@@ -467,7 +467,7 @@ router.post('/ai/syllabus-analyze', requireAuth, requirePremium, syllabusUpload.
   
   const apiKey = String(process.env.GROK_API_KEY || process.env.GROQ_API_KEY || '').trim();
   if (!apiKey) return res.status(500).json({ message: 'GROK_API_KEY missing' });
-  const modelName = String(process.env.GROK_MODEL || 'llama-3.3-70b-versatile').trim();
+  const modelName = String(process.env.GROK_MODEL || 'groq/compound').trim();
 
   let extractedText = '';
   try {
@@ -528,7 +528,7 @@ router.post('/ai/flowchart-generate', requireAuth, requirePremium, async (req, r
 
   const apiKey = String(process.env.GROK_API_KEY || process.env.GROQ_API_KEY || '').trim();
   if (!apiKey) return res.status(500).json({ message: 'GROK_API_KEY is not configured in backend environment.' });
-  const modelName = String(process.env.GROK_MODEL || 'llama-3.3-70b-versatile').trim();
+  const modelName = String(process.env.GROK_MODEL || 'groq/compound').trim();
 
   const systemInstruction = `You are a professional systems engineer and flowchart architect.
 Your task is to analyze the user's process description and return a logically correct flowchart representation in raw JSON format.
@@ -563,7 +563,7 @@ Strict Guidelines:
 2. CRITICAL: Every single 'decision' node MUST have exactly two outgoing edges (branches): one labeled "Yes" and one labeled "No". You cannot leave a decision node with only one path.
 3. If a decision branch fails (e.g. "No" on "Is Light Available?"), connect it to a separate recovery process node or directly to the 'end' node.
 4. Do NOT output a single straight sequential line of decisions. Make sure all "No" branches are explicitly created and connected to their respective outcomes.
-5. Do NOT wrap in explanation text. Return ONLY the raw JSON object matching the schema.`;
+5. Return ONLY a valid, parsable JSON object matching the schema. DO NOT wrap the JSON in markdown code blocks (such as \`\`\`json or \`\`\`). Start your response directly with the open curly brace { and end it with the closing curly brace }.`;
 
   try {
     const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -577,13 +577,14 @@ Strict Guidelines:
         response_format: { type: "json_object" },
         messages: [
           { role: 'system', content: systemInstruction },
-          { role: 'user', content: `Process: ${userPrompt}\nSubject: ${subject}\nLevel: ${level}` }
+          { role: 'user', content: `Generate a valid flowchart JSON object for the following input:\nProcess: ${userPrompt}\nSubject: ${subject}\nLevel: ${level}\n\nYou must output a valid JSON object matching the requested schema. Ensure the response contains ONLY the valid JSON.` }
         ]
       })
     });
 
     if (!response.ok) {
       const err = await response.json();
+      console.error("Groq API Error Details (Flowchart):", JSON.stringify(err, null, 2));
       throw new Error(err.error?.message || 'Grok API error');
     }
 
@@ -672,6 +673,161 @@ Strict Guidelines:
     return res.status(502).json({ message: error?.message || 'Flowchart generation failed.' });
   }
 });
+
+router.post('/ai/mindmap-generate', requireAuth, requirePremium, async (req, res) => {
+  const userPrompt = String(req.body?.prompt || '').trim();
+  const subject = String(req.body?.subject || 'General').trim();
+  const level = String(req.body?.level || 'college').trim();
+
+  if (!userPrompt) return res.status(400).json({ message: 'Prompt is required' });
+
+  const apiKey = String(process.env.GROK_API_KEY || process.env.GROQ_API_KEY || '').trim();
+  if (!apiKey) return res.status(500).json({ message: 'GROK_API_KEY is not configured in backend environment.' });
+  const modelName = String(process.env.GROK_MODEL || 'groq/compound').trim();
+
+  const systemInstruction = `You are a professional knowledge mapper and mind map architect.
+Your task is to analyze the user's topic/syllabus/request and return a logically structured hierarchical mind map representation in raw JSON format.
+
+Supported Node Types:
+- root (The central core topic of the mind map. Exactly one node of type 'root' must exist)
+- branch (Main categories or chapters branching off directly from the root)
+- leaf (Detailed key tasks, concepts, or sub-topics branching off from branches or parent leaves)
+
+JSON Schema structure:
+{
+  "title": "String title of the mind map",
+  "description": "String description of the mind map",
+  "nodes": [
+    { "id": "unique_id_string", "type": "root|branch|leaf", "label": "Short, clear text label" }
+  ],
+  "edges": [
+    { "id": "edge_id_string", "source": "source_node_id", "target": "target_node_id" }
+  ]
+}
+
+Strict Guidelines:
+1. Every mind map must have exactly one 'root' node.
+2. Branches must connect directly to the 'root' node.
+3. Leaves must connect to their corresponding parent 'branch' or 'leaf' nodes to form a clean hierarchical tree structure. Do not create cycles or loops.
+4. Keep node labels short, concise, and highly educational (under 8 words per label).
+5. Generate around 5-8 branches, and 2-4 leaves per branch to make it comprehensive but digestible.
+6. Return ONLY a valid, parsable JSON object matching the schema. DO NOT wrap the JSON in markdown code blocks (such as \`\`\`json or \`\`\`). Start your response directly with the open curly brace { and end it with the closing curly brace }.`;
+
+  try {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: modelName,
+        response_format: { type: "json_object" },
+        messages: [
+          { role: 'system', content: systemInstruction },
+          { role: 'user', content: `Generate a valid mind map JSON object for the following input:\nTopic/Prompt: ${userPrompt}\nSubject: ${subject}\nLevel: ${level}\n\nYou must output a valid JSON object matching the requested schema. Ensure the response contains ONLY the valid JSON.` }
+        ]
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      console.error("Groq API Error Details:", JSON.stringify(err, null, 2));
+      throw new Error(err.error?.message || 'Grok API error');
+    }
+
+    const data = await response.json();
+    const rawContent = data.choices?.[0]?.message?.content || '{}';
+
+    let mindmapData;
+    try {
+      mindmapData = JSON.parse(rawContent);
+    } catch (e) {
+      const jsonMatch = rawContent.match(/```json?\s*([\s\S]*?)\s*```/i);
+      if (jsonMatch?.[1]) {
+        mindmapData = JSON.parse(jsonMatch[1]);
+      } else {
+        throw new Error('Failed to parse mindmap JSON from LLM: ' + rawContent);
+      }
+    }
+
+    if (!mindmapData.title) mindmapData.title = 'Mind Map: ' + subject;
+    if (!mindmapData.description) mindmapData.description = 'Generated mind map';
+    if (!Array.isArray(mindmapData.nodes)) mindmapData.nodes = [];
+    if (!Array.isArray(mindmapData.edges)) mindmapData.edges = [];
+
+    const validTypes = ['root', 'branch', 'leaf'];
+    const nodeIds = new Set();
+
+    mindmapData.nodes = mindmapData.nodes.map((n, idx) => {
+      let id = String(n.id || `n_${idx}`).trim();
+      let type = String(n.type || 'leaf').toLowerCase().trim();
+      let label = String(n.label || `Node ${idx + 1}`).trim();
+
+      if (!validTypes.includes(type)) type = 'leaf';
+      nodeIds.add(id);
+
+      return { id, type, label };
+    });
+
+    // Ensure we have exactly one root
+    let rootNode = mindmapData.nodes.find(n => n.type === 'root');
+    if (!rootNode) {
+      if (mindmapData.nodes.length > 0) {
+        mindmapData.nodes[0].type = 'root';
+        rootNode = mindmapData.nodes[0];
+      } else {
+        const rootId = 'root_' + Date.now();
+        rootNode = { id: rootId, type: 'root', label: subject };
+        mindmapData.nodes.unshift(rootNode);
+        nodeIds.add(rootId);
+      }
+    }
+
+    // Ensure multiple roots are demoted to branch
+    let rootFound = false;
+    mindmapData.nodes.forEach(n => {
+      if (n.type === 'root') {
+        if (!rootFound) {
+          rootFound = true;
+        } else {
+          n.type = 'branch';
+        }
+      }
+    });
+
+    mindmapData.edges = mindmapData.edges
+      .map((e, idx) => {
+        let id = String(e.id || `e_${idx}`).trim();
+        let source = String(e.source || '').trim();
+        let target = String(e.target || '').trim();
+        return { id, source, target };
+      })
+      .filter(e => nodeIds.has(e.source) && nodeIds.has(e.target));
+
+    // Connect orphans
+    const connectedIds = new Set();
+    mindmapData.edges.forEach(e => connectedIds.add(e.target));
+
+    mindmapData.nodes.forEach(n => {
+      if (n.type !== 'root' && !connectedIds.has(n.id)) {
+        if (n.type === 'branch') {
+          mindmapData.edges.push({ id: `e_root_${n.id}`, source: rootNode.id, target: n.id });
+        } else {
+          const branch = mindmapData.nodes.find(bn => bn.type === 'branch');
+          const parentId = branch ? branch.id : rootNode.id;
+          mindmapData.edges.push({ id: `e_parent_${n.id}`, source: parentId, target: n.id });
+        }
+      }
+    });
+
+    return res.json({ mindmap: mindmapData, model: modelName, provider: 'groq' });
+  } catch (error) {
+    console.error('Mindmap Generator error:', error);
+    return res.status(502).json({ message: error?.message || 'Mindmap generation failed.' });
+  }
+});
+
 
 // ─── Lecture Zone helpers ────────────────────────────────────────────────────
 
