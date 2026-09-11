@@ -2,6 +2,7 @@ import { Router } from 'express';
 import multer from 'multer';
 import { PDFParse } from 'pdf-parse';
 import { requireAuth, requirePremium } from '../middleware/auth.js';
+import { askAI, streamAI } from '../lib/ai.js';
 import {
   modules,
   breakZoneActivities,
@@ -308,10 +309,6 @@ router.post('/ai/ask/stream', requireAuth, requirePremium, async (req, res) => {
   
   if (!prompt) return res.status(400).json({ message: 'Prompt is required.' });
 
-  const apiKey = String(process.env.GROK_API_KEY || process.env.GROQ_API_KEY || '').trim();
-  if (!apiKey) return res.status(500).json({ message: 'GROK_API_KEY is not configured in backend environment.' });
-  const modelName = String(process.env.GROK_MODEL || 'groq/compound').trim();
-
   const systemInstruction = mode === 'plan' 
     ? `You are EducoAssist, an academic planner specialized in ${subject}. Target level: ${level}. Write in ${outputLanguage}. Use simple words, short sentences. Markdown headings on own lines.`
     : `You are EducoAssist, an expert ${subject} tutor for ${level} learners. Write in ${outputLanguage}. Use simple words. Markdown headings on own lines.`;
@@ -320,53 +317,12 @@ router.post('/ai/ask/stream', requireAuth, requirePremium, async (req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
   res.setHeader('Connection', 'keep-alive');
 
-  try {
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: modelName,
-        messages: [
-          { role: 'system', content: systemInstruction },
-          { role: 'user', content: prompt }
-        ],
-        stream: true
-      })
-    });
-
-    if (!response.ok) {
-      const err = await response.json();
-      throw new Error(err.error?.message || 'Grok API error');
-    }
-
-    const decoder = new TextDecoder("utf-8");
-    for await (const chunk of response.body) {
-      const decoded = decoder.decode(chunk);
-      const lines = decoded.split('\n');
-      for (const line of lines) {
-        if (line.startsWith('data: ') && line !== 'data: [DONE]') {
-          try {
-            const data = JSON.parse(line.slice(6));
-            const text = data.choices[0]?.delta?.content || '';
-            if (text) {
-              res.write(`data: ${JSON.stringify({ chunk: text })}\n\n`);
-            }
-          } catch (e) {
-            // ignore JSON parse errors on incomplete chunks
-          }
-        }
-      }
-    }
-
-    res.write('data: [DONE]\n\n');
-    res.end();
-  } catch (err) {
-    res.write(`data: ${JSON.stringify({ error: err?.message || 'Grok error' })}\n\n`);
-    res.end();
-  }
+  await streamAI({
+    systemInstruction,
+    userPrompt: prompt,
+    messages: req.body.messages,
+    res
+  });
 });
 
 router.post('/ai/ask', requireAuth, requirePremium, async (req, res) => {
@@ -381,10 +337,6 @@ router.post('/ai/ask', requireAuth, requirePremium, async (req, res) => {
   const isPlanMode = mode === 'plan';
 
   if (!prompt) return res.status(400).json({ message: 'Prompt is required.' });
-
-  const apiKey = String(process.env.GROK_API_KEY || process.env.GROQ_API_KEY || '').trim();
-  if (!apiKey) return res.status(500).json({ message: 'GROK_API_KEY is not configured in backend environment.' });
-  const modelName = String(process.env.GROK_MODEL || 'groq/compound').trim();
 
   const languageInstruction = outputLanguage === 'hindi' ? 'Write the response in Hindi.' : outputLanguage === 'hinglish' ? 'Write in Hinglish using simple student-friendly wording.' : 'Write in clear English.';
   const answerPattern = responseStyle === 'structured' ? 'Use short headings and bullet points.' : 'Use a concise paragraph format.';
@@ -423,40 +375,22 @@ Keep responses detailed but conversational, encouraging follow-up questions.`;
   }
 
   try {
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: modelName,
-        messages: req.body.messages && Array.isArray(req.body.messages)
-          ? [
-              { role: 'system', content: systemInstruction },
-              ...req.body.messages.map(m => ({
-                role: m.sender === 'user' ? 'user' : 'assistant',
-                content: m.text
-              }))
-            ]
-          : [
-              { role: 'system', content: systemInstruction },
-              { role: 'user', content: prompt }
-            ]
-      })
+    const aiRes = await askAI({
+      systemInstruction,
+      userPrompt: prompt,
+      messages: req.body.messages,
+      temperature: 0.5
     });
-    
-    if (!response.ok) {
-      const err = await response.json();
-      throw new Error(err.error?.message || 'Grok API error');
-    }
 
-    const data = await response.json();
-    const rawAnswer = data.choices?.[0]?.message?.content || 'No response generated.';
+    const rawAnswer = String(aiRes.content || aiRes);
     const formattedAnswer = formatAssistAnswer(rawAnswer);
-    return res.json({ answer: clampAnswer(formattedAnswer, mode === 'chat' ? 800 : isPlanMode ? 400 : 300), model: modelName, provider: 'groq' });
+    return res.json({
+      answer: clampAnswer(formattedAnswer, mode === 'chat' ? 800 : isPlanMode ? 400 : 300),
+      model: aiRes.model || 'multi-model',
+      provider: aiRes.provider || 'ai'
+    });
   } catch (err) {
-    return res.status(502).json({ message: err?.message || 'Unable to reach Grok API.' });
+    return res.status(502).json({ message: err?.message || 'Unable to reach AI service.' });
   }
 });
 
@@ -464,10 +398,6 @@ router.post('/ai/syllabus-analyze', requireAuth, requirePremium, syllabusUpload.
   if (!req.file) return res.status(400).json({ message: 'File is required' });
   const subject = String(req.body?.subject || 'General').trim();
   const level = String(req.body?.level || 'college').trim();
-  
-  const apiKey = String(process.env.GROK_API_KEY || process.env.GROQ_API_KEY || '').trim();
-  if (!apiKey) return res.status(500).json({ message: 'GROK_API_KEY missing' });
-  const modelName = String(process.env.GROK_MODEL || 'groq/compound').trim();
 
   let extractedText = '';
   try {
@@ -490,30 +420,21 @@ router.post('/ai/syllabus-analyze', requireAuth, requirePremium, syllabusUpload.
   const userPrompt = `Analyze this syllabus and generate roadmap + priorities:\n\n${extractedText.slice(0, 12000)}`;
 
   try {
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: modelName,
-        messages: [
-          { role: 'system', content: systemInstruction },
-          { role: 'user', content: userPrompt }
-        ]
-      })
+    const aiRes = await askAI({
+      systemInstruction,
+      userPrompt,
+      temperature: 0.3
     });
-    
-    if (!response.ok) {
-      const err = await response.json();
-      throw new Error(err.error?.message || 'Grok API error');
-    }
 
-    const data = await response.json();
-    const rawAnswer = data.choices?.[0]?.message?.content || 'No response generated.';
+    const rawAnswer = String(aiRes.content || aiRes);
     const answer = formatAssistAnswer(rawAnswer);
-    return res.json({ answer, model: modelName, provider: 'groq', extractedChars: extractedText.length, fileName: req.file.originalname });
+    return res.json({
+      answer,
+      model: aiRes.model || 'multi-model',
+      provider: aiRes.provider || 'ai',
+      extractedChars: extractedText.length,
+      fileName: req.file.originalname
+    });
   } catch (error) {
     return res.status(502).json({ message: error?.message || 'Syllabus analysis failed.' });
   }
@@ -525,10 +446,6 @@ router.post('/ai/flowchart-generate', requireAuth, requirePremium, async (req, r
   const level = String(req.body?.level || 'college').trim();
 
   if (!userPrompt) return res.status(400).json({ message: 'Prompt is required' });
-
-  const apiKey = String(process.env.GROK_API_KEY || process.env.GROQ_API_KEY || '').trim();
-  if (!apiKey) return res.status(500).json({ message: 'GROK_API_KEY is not configured in backend environment.' });
-  const modelName = String(process.env.GROK_MODEL || 'groq/compound').trim();
 
   const systemInstruction = `You are a professional systems engineer and flowchart architect.
 Your task is to analyze the user's process description and return a logically correct flowchart representation in raw JSON format.
@@ -566,40 +483,25 @@ Strict Guidelines:
 5. Return ONLY a valid, parsable JSON object matching the schema. DO NOT wrap the JSON in markdown code blocks (such as \`\`\`json or \`\`\`). Start your response directly with the open curly brace { and end it with the closing curly brace }.`;
 
   try {
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: modelName,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: 'system', content: systemInstruction },
-          { role: 'user', content: `Generate a valid flowchart JSON object for the following input:\nProcess: ${userPrompt}\nSubject: ${subject}\nLevel: ${level}\n\nYou must output a valid JSON object matching the requested schema. Ensure the response contains ONLY the valid JSON.` }
-        ]
-      })
+    const aiRes = await askAI({
+      systemInstruction,
+      userPrompt: `Generate a valid flowchart JSON object for the following input:\nProcess: ${userPrompt}\nSubject: ${subject}\nLevel: ${level}\n\nYou must output a valid JSON object matching the requested schema. Ensure the response contains ONLY the valid JSON.`,
+      jsonMode: true,
+      temperature: 0.2
     });
 
-    if (!response.ok) {
-      const err = await response.json();
-      console.error("Groq API Error Details (Flowchart):", JSON.stringify(err, null, 2));
-      throw new Error(err.error?.message || 'Grok API error');
-    }
-
-    const data = await response.json();
-    const rawContent = data.choices?.[0]?.message?.content || '{}';
-
-    let flowchartData;
-    try {
-      flowchartData = JSON.parse(rawContent);
-    } catch (e) {
-      const jsonMatch = rawContent.match(/```json?\s*([\s\S]*?)\s*```/i);
-      if (jsonMatch?.[1]) {
-        flowchartData = JSON.parse(jsonMatch[1]);
-      } else {
-        throw new Error('Failed to parse flowchart JSON from LLM: ' + rawContent);
+    let flowchartData = aiRes.data;
+    if (!flowchartData) {
+      const rawContent = String(aiRes.content || aiRes);
+      try {
+        flowchartData = JSON.parse(rawContent);
+      } catch (e) {
+        const jsonMatch = rawContent.match(/```json?\s*([\s\S]*?)\s*```/i);
+        if (jsonMatch?.[1]) {
+          flowchartData = JSON.parse(jsonMatch[1]);
+        } else {
+          throw new Error('Failed to parse flowchart JSON from LLM: ' + rawContent);
+        }
       }
     }
 
@@ -667,7 +569,7 @@ Strict Guidelines:
       })
       .filter(e => nodeIds.has(e.source) && nodeIds.has(e.target));
 
-    return res.json({ flowchart: flowchartData, model: modelName, provider: 'groq' });
+    return res.json({ flowchart: flowchartData, model: aiRes.model || 'multi-model', provider: aiRes.provider || 'ai' });
   } catch (error) {
     console.error('Flowchart Generator error:', error);
     return res.status(502).json({ message: error?.message || 'Flowchart generation failed.' });
@@ -680,10 +582,6 @@ router.post('/ai/mindmap-generate', requireAuth, requirePremium, async (req, res
   const level = String(req.body?.level || 'college').trim();
 
   if (!userPrompt) return res.status(400).json({ message: 'Prompt is required' });
-
-  const apiKey = String(process.env.GROK_API_KEY || process.env.GROQ_API_KEY || '').trim();
-  if (!apiKey) return res.status(500).json({ message: 'GROK_API_KEY is not configured in backend environment.' });
-  const modelName = String(process.env.GROK_MODEL || 'groq/compound').trim();
 
   const systemInstruction = `You are a professional knowledge mapper and mind map architect.
 Your task is to analyze the user's topic/syllabus/request and return a logically structured hierarchical mind map representation in raw JSON format.
@@ -714,40 +612,25 @@ Strict Guidelines:
 6. Return ONLY a valid, parsable JSON object matching the schema. DO NOT wrap the JSON in markdown code blocks (such as \`\`\`json or \`\`\`). Start your response directly with the open curly brace { and end it with the closing curly brace }.`;
 
   try {
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: modelName,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: 'system', content: systemInstruction },
-          { role: 'user', content: `Generate a valid mind map JSON object for the following input:\nTopic/Prompt: ${userPrompt}\nSubject: ${subject}\nLevel: ${level}\n\nYou must output a valid JSON object matching the requested schema. Ensure the response contains ONLY the valid JSON.` }
-        ]
-      })
+    const aiRes = await askAI({
+      systemInstruction,
+      userPrompt: `Generate a valid mind map JSON object for the following input:\nTopic/Prompt: ${userPrompt}\nSubject: ${subject}\nLevel: ${level}\n\nYou must output a valid JSON object matching the requested schema. Ensure the response contains ONLY the valid JSON.`,
+      jsonMode: true,
+      temperature: 0.2
     });
 
-    if (!response.ok) {
-      const err = await response.json();
-      console.error("Groq API Error Details:", JSON.stringify(err, null, 2));
-      throw new Error(err.error?.message || 'Grok API error');
-    }
-
-    const data = await response.json();
-    const rawContent = data.choices?.[0]?.message?.content || '{}';
-
-    let mindmapData;
-    try {
-      mindmapData = JSON.parse(rawContent);
-    } catch (e) {
-      const jsonMatch = rawContent.match(/```json?\s*([\s\S]*?)\s*```/i);
-      if (jsonMatch?.[1]) {
-        mindmapData = JSON.parse(jsonMatch[1]);
-      } else {
-        throw new Error('Failed to parse mindmap JSON from LLM: ' + rawContent);
+    let mindmapData = aiRes.data;
+    if (!mindmapData) {
+      const rawContent = String(aiRes.content || aiRes);
+      try {
+        mindmapData = JSON.parse(rawContent);
+      } catch (e) {
+        const jsonMatch = rawContent.match(/```json?\s*([\s\S]*?)\s*```/i);
+        if (jsonMatch?.[1]) {
+          mindmapData = JSON.parse(jsonMatch[1]);
+        } else {
+          throw new Error('Failed to parse mindmap JSON from LLM: ' + rawContent);
+        }
       }
     }
 
@@ -821,7 +704,7 @@ Strict Guidelines:
       }
     });
 
-    return res.json({ mindmap: mindmapData, model: modelName, provider: 'groq' });
+    return res.json({ mindmap: mindmapData, model: aiRes.model || 'multi-model', provider: aiRes.provider || 'ai' });
   } catch (error) {
     console.error('Mindmap Generator error:', error);
     return res.status(502).json({ message: error?.message || 'Mindmap generation failed.' });

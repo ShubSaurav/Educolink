@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.js';
 import { findRoadmapByUserId, upsertRoadmap, findRoadmapById, listRoadmapsByUserId } from '../lib/db.js';
 import { randomUUID } from 'crypto';
+import { askAI } from '../lib/ai.js';
 
 const router = Router();
 
@@ -246,6 +247,40 @@ router.post('/roadmap/re-design/:id', requireAuth, async (req, res) => {
   }
 });
 
+// DELETE /api/roadmap/:id -> Delete a specific roadmap or draft
+router.delete('/roadmap/:id', requireAuth, async (req, res) => {
+  try {
+    const userId = req.auth.userId;
+    const { id } = req.params;
+    
+    // Fall back to import if needed
+    const { getRoadmapsCollection, isMongoConfigured, loadDb, saveDb } = await import('../lib/db.js');
+
+    if (isMongoConfigured()) {
+      const roadmaps = await getRoadmapsCollection();
+      if (roadmaps) {
+        const result = await roadmaps.deleteOne({ id, userId });
+        if (result.deletedCount === 0) {
+          return res.status(404).json({ message: "Roadmap not found." });
+        }
+        return res.json({ success: true, message: "Roadmap deleted successfully." });
+      }
+    }
+
+    const db = await loadDb();
+    const idx = db.roadmaps.findIndex(r => r.id === id && r.userId === userId);
+    if (idx === -1) {
+      return res.status(404).json({ message: "Roadmap not found." });
+    }
+    db.roadmaps.splice(idx, 1);
+    await saveDb();
+    return res.json({ success: true, message: "Roadmap deleted successfully." });
+  } catch (error) {
+    console.error("DELETE /api/roadmap/:id error:", error);
+    return res.status(500).json({ message: "Failed to delete roadmap." });
+  }
+});
+
 // POST /api/roadmap/save-draft -> Saves onboarding questionnaire draft and chat history
 router.post('/roadmap/save-draft', requireAuth, async (req, res) => {
   try {
@@ -289,12 +324,6 @@ router.post('/roadmap/generate', requireAuth, async (req, res) => {
     }
 
     const { totalHours, feasibilityScore, baselineNeeded } = calculateFeasibility(profile);
-    const apiKey = String(process.env.GROK_API_KEY || '').trim();
-    const modelName = String(process.env.GROK_MODEL || 'groq/compound').trim();
-
-    if (!apiKey) {
-      return res.status(500).json({ message: "GROK_API_KEY is not configured in backend environment." });
-    }
 
     // AI Planning prompt
     const systemInstruction = `You are a learning planner mentor.
@@ -340,44 +369,32 @@ Preferred Study Style: ${JSON.stringify(profile.preferredStudyStyle || ['practic
 
 If the total study hours (${totalHours}h) is less than the typical hours needed (${baselineNeeded}h), adjust the scope to be realistic (e.g. foundation-level instead of full mastery).`;
 
-    // Fetch roadmap structure from Groq
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: modelName,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: 'system', content: systemInstruction },
-          { role: 'user', content: userPrompt }
-        ]
-      })
-    });
-
-    if (!response.ok) {
-      const err = await response.json();
-      console.error("Roadmap generation Groq failure:", err);
-      return res.status(500).json({ message: err.error?.message || "Failed to generate roadmap from AI." });
+    let rawContent = '{}';
+    try {
+      rawContent = await askAI({
+        systemInstruction,
+        userPrompt,
+        jsonMode: true
+      });
+    } catch (err) {
+      console.error("Roadmap generation AI failure:", err);
+      return res.status(500).json({ message: err.message || "Failed to generate roadmap from AI." });
     }
-
-    const data = await response.json();
-    const rawContent = data.choices?.[0]?.message?.content || '{}';
     
     // Parse generated roadmap structure
-    let roadmapStructure;
-    try {
-      roadmapStructure = JSON.parse(rawContent);
-    } catch (e) {
-      console.error("Roadmap parsing failed, clean match attempt:", rawContent);
-      const cleanContent = rawContent.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
-      const jsonMatch = cleanContent.match(/```json?\s*([\s\S]*?)\s*```/i);
-      if (jsonMatch?.[1]) {
-        roadmapStructure = JSON.parse(jsonMatch[1]);
-      } else {
-        throw new Error("Failed to parse JSON from AI: " + cleanContent);
+    let roadmapStructure = rawContent.data;
+    if (!roadmapStructure) {
+      try {
+        roadmapStructure = JSON.parse(rawContent);
+      } catch (e) {
+        console.error("Roadmap parsing failed, clean match attempt:", rawContent);
+        const cleanContent = rawContent.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+        const jsonMatch = cleanContent.match(/```json?\s*([\s\S]*?)\s*```/i);
+        if (jsonMatch?.[1]) {
+          roadmapStructure = JSON.parse(jsonMatch[1]);
+        } else {
+          throw new Error("Failed to parse JSON from AI: " + cleanContent);
+        }
       }
     }
 
@@ -426,13 +443,6 @@ router.post('/roadmap/revise', requireAuth, async (req, res) => {
       return res.status(404).json({ message: "No active roadmap found to revise." });
     }
 
-    const apiKey = String(process.env.GROK_API_KEY || '').trim();
-    const modelName = String(process.env.GROK_MODEL || 'groq/compound').trim();
-
-    if (!apiKey) {
-      return res.status(500).json({ message: "GROK_API_KEY is not configured in backend environment." });
-    }
-
     const systemInstruction = `You are a learning planner mentor.
 Your task is to revise an existing learning roadmap JSON based on user feedback.
 Do not completely replace the topics unless asked, instead redistribute tasks, change focus, or adjust the pace.
@@ -463,50 +473,55 @@ JSON Schema format:
 
 Only return the raw JSON object. Do not include markdown code block syntax.`;
 
+    // Prune existing roadmap structure to keep token usage small and prevent entity limits
+    const prunedPhases = (existing.phases || []).map(p => ({
+      id: p.id,
+      title: p.title,
+      durationDays: p.durationDays,
+      estimatedHours: p.estimatedHours,
+      milestones: (p.milestones || []).map(m => ({
+        id: m.id,
+        title: m.title,
+        topics: (m.topics || []).slice(0, 10),
+        tasks: (m.tasks || []).slice(0, 10),
+        estimatedHours: m.estimatedHours,
+        outcome: m.outcome
+      }))
+    }));
+
     const userPrompt = `Existing Roadmap:
-${JSON.stringify({ title: existing.title, difficulty: existing.difficulty, phases: existing.phases })}
+${JSON.stringify({ title: existing.title, difficulty: existing.difficulty, phases: prunedPhases })}
 
 User Feedback:
-"${feedback}"
+"${feedback.slice(0, 5000)}"
 
 Please output the revised phases matching the JSON schema.`;
 
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: modelName,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: 'system', content: systemInstruction },
-          { role: 'user', content: userPrompt }
-        ]
-      })
-    });
-
-    if (!response.ok) {
-      const err = await response.json();
-      console.error("Roadmap revision Groq failure:", err);
-      return res.status(500).json({ message: "Failed to revise roadmap using AI." });
+    let rawContent = '{}';
+    try {
+      rawContent = await askAI({
+        systemInstruction,
+        userPrompt,
+        jsonMode: true
+      });
+    } catch (err) {
+      console.error("Roadmap revision AI failure:", err);
+      return res.status(500).json({ message: err.message || "Failed to revise roadmap using AI." });
     }
 
-    const data = await response.json();
-    const rawContent = data.choices?.[0]?.message?.content || '{}';
-
-    let revisedStructure;
-    try {
-      revisedStructure = JSON.parse(rawContent);
-    } catch (e) {
-      console.error("Revision parsing failed, cleaning match attempt:", rawContent);
-      const cleanContent = rawContent.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
-      const jsonMatch = cleanContent.match(/```json?\s*([\s\S]*?)\s*```/i);
-      if (jsonMatch?.[1]) {
-        revisedStructure = JSON.parse(jsonMatch[1]);
-      } else {
-        throw new Error("Failed to parse JSON from AI revision: " + cleanContent);
+    let revisedStructure = rawContent.data;
+    if (!revisedStructure) {
+      try {
+        revisedStructure = JSON.parse(rawContent);
+      } catch (e) {
+        console.error("Revision parsing failed, cleaning match attempt:", rawContent);
+        const cleanContent = rawContent.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+        const jsonMatch = cleanContent.match(/```json?\s*([\s\S]*?)\s*```/i);
+        if (jsonMatch?.[1]) {
+          revisedStructure = JSON.parse(jsonMatch[1]);
+        } else {
+          throw new Error("Failed to parse JSON from AI revision: " + cleanContent);
+        }
       }
     }
 
@@ -631,13 +646,6 @@ router.post('/roadmap/chat', requireAuth, async (req, res) => {
     }
 
     const existing = await findRoadmapByUserId(userId);
-    const apiKey = String(process.env.GROK_API_KEY || '').trim();
-    const modelName = String(process.env.GROK_MODEL || 'groq/compound').trim();
-
-    if (!apiKey) {
-      return res.status(500).json({ message: "GROK_API_KEY is not configured in backend environment." });
-    }
-
     const contextRoadmap = existing 
       ? `Active Roadmap Title: "${existing.title}"
 Difficulty: ${existing.difficulty}
@@ -656,29 +664,17 @@ Guidelines:
 2. If the user mentions confusion (e.g. "I don't understand recursion"), provide a simpler explanation, analogy, or sample exercise.
 3. Be conversational, direct, and supportive. Use simple text markdown.`;
 
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: modelName,
-        messages: [
-          { role: 'system', content: systemInstruction },
-          { role: 'user', content: message }
-        ]
-      })
-    });
-
-    if (!response.ok) {
-      const err = await response.json();
-      console.error("Roadmap chat Groq failure:", err);
+    let reply = "I'm listening. How can I help you with your learning goals today?";
+    try {
+      reply = await askAI({
+        systemInstruction,
+        userPrompt: message,
+        jsonMode: false
+      });
+    } catch (err) {
+      console.error("Roadmap chat AI failure:", err);
       return res.status(500).json({ message: "Failed to fetch response from AI Mentor." });
     }
-
-    const data = await response.json();
-    let reply = data.choices?.[0]?.message?.content || "I'm listening. How can I help you with your learning goals today?";
     
     // Clean thinking block if present
     reply = reply.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();

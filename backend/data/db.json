@@ -36,10 +36,10 @@
           "totalFocusMinutes": 0,
           "completedTaskCount": 1,
           "sosTodayCount": 0,
-          "lastActiveAt": "2026-08-17T19:51:34.091Z"
+          "lastActiveAt": "2026-08-18T17:50:06.946Z"
         }
       },
-      "updatedAt": "2026-08-17T19:51:34.301Z",
+      "updatedAt": "2026-08-18T17:50:06.978Z",
       "learnerCode": "WKGF2D29",
       "linkedLearnerIds": [],
       "subscription": {
@@ -1256,6 +1256,14 @@
       "startedAt": "2026-08-18T12:36:08.220Z",
       "endedAt": null,
       "actualDurationMinutes": null
+    },
+    {
+      "id": "slog_9e9e543c-7679-4602-8a8f-c00ed20ab2cb",
+      "learnerId": "usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7",
+      "wellwisherId": "usr_fabeb17f-f1cf-4a0d-b5ff-d45050410830",
+      "startedAt": "2026-08-18T17:50:07.004Z",
+      "endedAt": "2026-08-18T17:50:16.437Z",
+      "actualDurationMinutes": 0
     }
   ],
   "roadmaps": [
@@ -4606,8 +4614,10 @@
           ]
         }
       ],
-      "updatedAt": "2026-08-18T04:41:28.021Z",
-      "createdAt": "2026-08-18T04:38:58.464Z"
+      "updatedAt": "2026-08-18T18:33:27.237Z",
+      "createdAt": "2026-08-18T04:38:58.464Z",
+      "id": "legacy_usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7",
+      "isFinalized": true
     },
     {
       "userId": "usr_d9aad9f4-1f00-42f0-a64f-161997dae914",
@@ -5967,6 +5977,3933 @@
       ],
       "updatedAt": "2026-08-18T12:51:28.293Z",
       "createdAt": "2026-08-18T12:51:28.293Z"
+    },
+    {
+      "id": "roadmap_hc3yjowk5",
+      "userId": "usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7",
+      "goal": "i want to learn about the ui ux designing ",
+      "profile": {
+        "goal": "i want to learn about the ui ux designing ",
+        "currentLevel": "complete beginner",
+        "existingKnowledge": [],
+        "targetOutcome": "",
+        "availableDays": 120,
+        "hoursPerDay": 1,
+        "preferredStudyStyle": [
+          "practice",
+          "projects",
+          "videos",
+          "theory"
+        ],
+        "constraints": [
+          "College commitments"
+        ],
+        "schedule": {
+          "Monday": 1.5,
+          "Tuesday": 1.5,
+          "Wednesday": 1.5,
+          "Thursday": 1.5,
+          "Friday": 1.5,
+          "Saturday": 1.5,
+          "Sunday": 1.5
+        },
+        "id": "roadmap_hc3yjowk5"
+      },
+      "roadmapChatHistory": [
+        {
+          "role": "assistant",
+          "content": "👋 Hello! I am your AI Learning Mentor. I can design a completely personalized study plan for you. What would you like to learn today?"
+        }
+      ],
+      "roadmapOnboardingStep": 6,
+      "isDraft": true,
+      "isFinalized": true,
+      "title": "UI/UX Foundations",
+      "updatedAt": "2026-08-18T18:32:57.867Z",
+      "createdAt": "2026-08-18T17:51:05.243Z",
+      "currentVersion": 1,
+      "feasibilityScore": "🟢 Highly achievable",
+      "totalHours": 120,
+      "difficulty": "Beginner",
+      "phases": [
+        {
+          "id": "phase-1",
+          "title": "Introduction to UI/UX Design",
+          "durationDays": 7,
+          "estimatedHours": 10,
+          "milestones": [
+            {
+              "id": "m1",
+              "title": "Basics of UI/UX",
+              "topics": [
+                "Introduction to UI/UX",
+                "Design Process"
+              ],
+              "tasks": [
+                "Watch introductory videos on UI/UX",
+                "Complete a beginner's course on UI/UX"
+              ],
+              "estimatedHours": 10,
+              "outcome": "Understand the fundamentals of UI/UX design"
+            }
+          ]
+        },
+        {
+          "id": "phase-2",
+          "title": "User Research and Design Principles",
+          "durationDays": 7,
+          "estimatedHours": 10,
+          "milestones": [
+            {
+              "id": "m2",
+              "title": "User Research and Design Principles",
+              "topics": [
+                "User Research",
+                "Design Principles"
+              ],
+              "tasks": [
+                "Learn about user personas",
+                "Study design principles"
+              ],
+              "estimatedHours": 10,
+              "outcome": "Apply user research and design principles"
+            }
+          ]
+        },
+        {
+          "id": "phase-3",
+          "title": "Wireframing and Prototyping",
+          "durationDays": 7,
+          "estimatedHours": 10,
+          "milestones": [
+            {
+              "id": "m3",
+              "title": "Wireframing and Prototyping",
+              "topics": [
+                "Wireframing",
+                "Prototyping"
+              ],
+              "tasks": [
+                "Create wireframes using a tool",
+                "Build a simple prototype"
+              ],
+              "estimatedHours": 10,
+              "outcome": "Create basic wireframes and prototypes"
+            }
+          ]
+        },
+        {
+          "id": "phase-4",
+          "title": "Practical UI/UX Project",
+          "durationDays": 63,
+          "estimatedHours": 90,
+          "milestones": [
+            {
+              "id": "m4",
+              "title": "Apply UI/UX Concepts",
+              "topics": [
+                "Applying UI/UX concepts to a project"
+              ],
+              "tasks": [
+                "Design a simple application or website using UI/UX principles",
+                "Iterate based on usability testing",
+                "Document design decisions"
+              ],
+              "estimatedHours": 90,
+              "outcome": "Demonstrate ability to apply UI/UX fundamentals in a real‑world project"
+            }
+          ]
+        }
+      ],
+      "dailySchedule": [
+        {
+          "dayIndex": 1,
+          "date": "2026-08-18",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_63f1f227",
+              "milestoneId": "m1",
+              "milestoneTitle": "Basics of UI/UX",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to UI/UX Design",
+              "label": "Watch introductory videos on UI/UX",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 2,
+          "date": "2026-08-19",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_63f1f227",
+              "milestoneId": "m1",
+              "milestoneTitle": "Basics of UI/UX",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to UI/UX Design",
+              "label": "Watch introductory videos on UI/UX",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 3,
+          "date": "2026-08-20",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_63f1f227",
+              "milestoneId": "m1",
+              "milestoneTitle": "Basics of UI/UX",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to UI/UX Design",
+              "label": "Watch introductory videos on UI/UX",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 4,
+          "date": "2026-08-21",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_63f1f227",
+              "milestoneId": "m1",
+              "milestoneTitle": "Basics of UI/UX",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to UI/UX Design",
+              "label": "Watch introductory videos on UI/UX",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            },
+            {
+              "id": "task_78c3e8c1",
+              "milestoneId": "m1",
+              "milestoneTitle": "Basics of UI/UX",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to UI/UX Design",
+              "label": "Complete a beginner's course on UI/UX",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1
+            }
+          ]
+        },
+        {
+          "dayIndex": 5,
+          "date": "2026-08-22",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_78c3e8c1",
+              "milestoneId": "m1",
+              "milestoneTitle": "Basics of UI/UX",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to UI/UX Design",
+              "label": "Complete a beginner's course on UI/UX",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 6,
+          "date": "2026-08-23",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_78c3e8c1",
+              "milestoneId": "m1",
+              "milestoneTitle": "Basics of UI/UX",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to UI/UX Design",
+              "label": "Complete a beginner's course on UI/UX",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 7,
+          "date": "2026-08-24",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_78c3e8c1",
+              "milestoneId": "m1",
+              "milestoneTitle": "Basics of UI/UX",
+              "phaseId": "phase-1",
+              "phaseTitle": "Introduction to UI/UX Design",
+              "label": "Complete a beginner's course on UI/UX",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1
+            },
+            {
+              "id": "task_1d06310d",
+              "milestoneId": "m2",
+              "milestoneTitle": "User Research and Design Principles",
+              "phaseId": "phase-2",
+              "phaseTitle": "User Research and Design Principles",
+              "label": "Learn about user personas",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 8,
+          "date": "2026-08-25",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_1d06310d",
+              "milestoneId": "m2",
+              "milestoneTitle": "User Research and Design Principles",
+              "phaseId": "phase-2",
+              "phaseTitle": "User Research and Design Principles",
+              "label": "Learn about user personas",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 9,
+          "date": "2026-08-26",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_1d06310d",
+              "milestoneId": "m2",
+              "milestoneTitle": "User Research and Design Principles",
+              "phaseId": "phase-2",
+              "phaseTitle": "User Research and Design Principles",
+              "label": "Learn about user personas",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 10,
+          "date": "2026-08-27",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_1d06310d",
+              "milestoneId": "m2",
+              "milestoneTitle": "User Research and Design Principles",
+              "phaseId": "phase-2",
+              "phaseTitle": "User Research and Design Principles",
+              "label": "Learn about user personas",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 11,
+          "date": "2026-08-28",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c5dbdcd2",
+              "milestoneId": "m2",
+              "milestoneTitle": "User Research and Design Principles",
+              "phaseId": "phase-2",
+              "phaseTitle": "User Research and Design Principles",
+              "label": "Study design principles",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 12,
+          "date": "2026-08-29",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c5dbdcd2",
+              "milestoneId": "m2",
+              "milestoneTitle": "User Research and Design Principles",
+              "phaseId": "phase-2",
+              "phaseTitle": "User Research and Design Principles",
+              "label": "Study design principles",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 13,
+          "date": "2026-08-30",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c5dbdcd2",
+              "milestoneId": "m2",
+              "milestoneTitle": "User Research and Design Principles",
+              "phaseId": "phase-2",
+              "phaseTitle": "User Research and Design Principles",
+              "label": "Study design principles",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 14,
+          "date": "2026-08-31",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c5dbdcd2",
+              "milestoneId": "m2",
+              "milestoneTitle": "User Research and Design Principles",
+              "phaseId": "phase-2",
+              "phaseTitle": "User Research and Design Principles",
+              "label": "Study design principles",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            },
+            {
+              "id": "task_a383485c",
+              "milestoneId": "m3",
+              "milestoneTitle": "Wireframing and Prototyping",
+              "phaseId": "phase-3",
+              "phaseTitle": "Wireframing and Prototyping",
+              "label": "Create wireframes using a tool",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1
+            }
+          ]
+        },
+        {
+          "dayIndex": 15,
+          "date": "2026-09-01",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_a383485c",
+              "milestoneId": "m3",
+              "milestoneTitle": "Wireframing and Prototyping",
+              "phaseId": "phase-3",
+              "phaseTitle": "Wireframing and Prototyping",
+              "label": "Create wireframes using a tool",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 16,
+          "date": "2026-09-02",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_a383485c",
+              "milestoneId": "m3",
+              "milestoneTitle": "Wireframing and Prototyping",
+              "phaseId": "phase-3",
+              "phaseTitle": "Wireframing and Prototyping",
+              "label": "Create wireframes using a tool",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 17,
+          "date": "2026-09-03",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_a383485c",
+              "milestoneId": "m3",
+              "milestoneTitle": "Wireframing and Prototyping",
+              "phaseId": "phase-3",
+              "phaseTitle": "Wireframing and Prototyping",
+              "label": "Create wireframes using a tool",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1
+            },
+            {
+              "id": "task_88b712fe",
+              "milestoneId": "m3",
+              "milestoneTitle": "Wireframing and Prototyping",
+              "phaseId": "phase-3",
+              "phaseTitle": "Wireframing and Prototyping",
+              "label": "Build a simple prototype",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 18,
+          "date": "2026-09-04",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_88b712fe",
+              "milestoneId": "m3",
+              "milestoneTitle": "Wireframing and Prototyping",
+              "phaseId": "phase-3",
+              "phaseTitle": "Wireframing and Prototyping",
+              "label": "Build a simple prototype",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 19,
+          "date": "2026-09-05",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_88b712fe",
+              "milestoneId": "m3",
+              "milestoneTitle": "Wireframing and Prototyping",
+              "phaseId": "phase-3",
+              "phaseTitle": "Wireframing and Prototyping",
+              "label": "Build a simple prototype",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 20,
+          "date": "2026-09-06",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_88b712fe",
+              "milestoneId": "m3",
+              "milestoneTitle": "Wireframing and Prototyping",
+              "phaseId": "phase-3",
+              "phaseTitle": "Wireframing and Prototyping",
+              "label": "Build a simple prototype",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 21,
+          "date": "2026-09-07",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c2771fa3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Design a simple application or website using UI/UX principles",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 22,
+          "date": "2026-09-08",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c2771fa3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Design a simple application or website using UI/UX principles",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 23,
+          "date": "2026-09-09",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c2771fa3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Design a simple application or website using UI/UX principles",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 24,
+          "date": "2026-09-10",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c2771fa3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Design a simple application or website using UI/UX principles",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 25,
+          "date": "2026-09-11",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c2771fa3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Design a simple application or website using UI/UX principles",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 26,
+          "date": "2026-09-12",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c2771fa3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Design a simple application or website using UI/UX principles",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 27,
+          "date": "2026-09-13",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c2771fa3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Design a simple application or website using UI/UX principles",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 28,
+          "date": "2026-09-14",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c2771fa3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Design a simple application or website using UI/UX principles",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 29,
+          "date": "2026-09-15",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c2771fa3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Design a simple application or website using UI/UX principles",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 30,
+          "date": "2026-09-16",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c2771fa3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Design a simple application or website using UI/UX principles",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 31,
+          "date": "2026-09-17",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c2771fa3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Design a simple application or website using UI/UX principles",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 32,
+          "date": "2026-09-18",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c2771fa3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Design a simple application or website using UI/UX principles",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 33,
+          "date": "2026-09-19",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c2771fa3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Design a simple application or website using UI/UX principles",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 34,
+          "date": "2026-09-20",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c2771fa3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Design a simple application or website using UI/UX principles",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 35,
+          "date": "2026-09-21",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c2771fa3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Design a simple application or website using UI/UX principles",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 36,
+          "date": "2026-09-22",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c2771fa3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Design a simple application or website using UI/UX principles",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 37,
+          "date": "2026-09-23",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c2771fa3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Design a simple application or website using UI/UX principles",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 38,
+          "date": "2026-09-24",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c2771fa3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Design a simple application or website using UI/UX principles",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 39,
+          "date": "2026-09-25",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c2771fa3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Design a simple application or website using UI/UX principles",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 40,
+          "date": "2026-09-26",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_c2771fa3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Design a simple application or website using UI/UX principles",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 41,
+          "date": "2026-09-27",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ff3856e4",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Iterate based on usability testing",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 42,
+          "date": "2026-09-28",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ff3856e4",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Iterate based on usability testing",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 43,
+          "date": "2026-09-29",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ff3856e4",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Iterate based on usability testing",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 44,
+          "date": "2026-09-30",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ff3856e4",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Iterate based on usability testing",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 45,
+          "date": "2026-10-01",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ff3856e4",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Iterate based on usability testing",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 46,
+          "date": "2026-10-02",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ff3856e4",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Iterate based on usability testing",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 47,
+          "date": "2026-10-03",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ff3856e4",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Iterate based on usability testing",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 48,
+          "date": "2026-10-04",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ff3856e4",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Iterate based on usability testing",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 49,
+          "date": "2026-10-05",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ff3856e4",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Iterate based on usability testing",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 50,
+          "date": "2026-10-06",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ff3856e4",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Iterate based on usability testing",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 51,
+          "date": "2026-10-07",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ff3856e4",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Iterate based on usability testing",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 52,
+          "date": "2026-10-08",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ff3856e4",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Iterate based on usability testing",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 53,
+          "date": "2026-10-09",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ff3856e4",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Iterate based on usability testing",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 54,
+          "date": "2026-10-10",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ff3856e4",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Iterate based on usability testing",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 55,
+          "date": "2026-10-11",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ff3856e4",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Iterate based on usability testing",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 56,
+          "date": "2026-10-12",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ff3856e4",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Iterate based on usability testing",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 57,
+          "date": "2026-10-13",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ff3856e4",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Iterate based on usability testing",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 58,
+          "date": "2026-10-14",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ff3856e4",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Iterate based on usability testing",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 59,
+          "date": "2026-10-15",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ff3856e4",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Iterate based on usability testing",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 60,
+          "date": "2026-10-16",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_ff3856e4",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Iterate based on usability testing",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 61,
+          "date": "2026-10-17",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_963fee49",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Document design decisions",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 62,
+          "date": "2026-10-18",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_963fee49",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Document design decisions",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 63,
+          "date": "2026-10-19",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_963fee49",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Document design decisions",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 64,
+          "date": "2026-10-20",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_963fee49",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Document design decisions",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 65,
+          "date": "2026-10-21",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_963fee49",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Document design decisions",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 66,
+          "date": "2026-10-22",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_963fee49",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Document design decisions",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 67,
+          "date": "2026-10-23",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_963fee49",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Document design decisions",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 68,
+          "date": "2026-10-24",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_963fee49",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Document design decisions",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 69,
+          "date": "2026-10-25",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_963fee49",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Document design decisions",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 70,
+          "date": "2026-10-26",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_963fee49",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Document design decisions",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 71,
+          "date": "2026-10-27",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_963fee49",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Document design decisions",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 72,
+          "date": "2026-10-28",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_963fee49",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Document design decisions",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 73,
+          "date": "2026-10-29",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_963fee49",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Document design decisions",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 74,
+          "date": "2026-10-30",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_963fee49",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Document design decisions",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 75,
+          "date": "2026-10-31",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_963fee49",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Document design decisions",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 76,
+          "date": "2026-11-01",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_963fee49",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Document design decisions",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 77,
+          "date": "2026-11-02",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_963fee49",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Document design decisions",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 78,
+          "date": "2026-11-03",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_963fee49",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Document design decisions",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 79,
+          "date": "2026-11-04",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_963fee49",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Document design decisions",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 80,
+          "date": "2026-11-05",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": [
+            {
+              "id": "task_963fee49",
+              "milestoneId": "m4",
+              "milestoneTitle": "Apply UI/UX Concepts",
+              "phaseId": "phase-4",
+              "phaseTitle": "Practical UI/UX Project",
+              "label": "Document design decisions",
+              "estimatedHours": 30,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 81,
+          "date": "2026-11-06",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 82,
+          "date": "2026-11-07",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 83,
+          "date": "2026-11-08",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 84,
+          "date": "2026-11-09",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 85,
+          "date": "2026-11-10",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 86,
+          "date": "2026-11-11",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 87,
+          "date": "2026-11-12",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 88,
+          "date": "2026-11-13",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 89,
+          "date": "2026-11-14",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 90,
+          "date": "2026-11-15",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 91,
+          "date": "2026-11-16",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 92,
+          "date": "2026-11-17",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 93,
+          "date": "2026-11-18",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 94,
+          "date": "2026-11-19",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 95,
+          "date": "2026-11-20",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 96,
+          "date": "2026-11-21",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 97,
+          "date": "2026-11-22",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 98,
+          "date": "2026-11-23",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 99,
+          "date": "2026-11-24",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 100,
+          "date": "2026-11-25",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 101,
+          "date": "2026-11-26",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 102,
+          "date": "2026-11-27",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 103,
+          "date": "2026-11-28",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 104,
+          "date": "2026-11-29",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 105,
+          "date": "2026-11-30",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 106,
+          "date": "2026-12-01",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 107,
+          "date": "2026-12-02",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 108,
+          "date": "2026-12-03",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 109,
+          "date": "2026-12-04",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 110,
+          "date": "2026-12-05",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 111,
+          "date": "2026-12-06",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 112,
+          "date": "2026-12-07",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 113,
+          "date": "2026-12-08",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 114,
+          "date": "2026-12-09",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 115,
+          "date": "2026-12-10",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 116,
+          "date": "2026-12-11",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 117,
+          "date": "2026-12-12",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 118,
+          "date": "2026-12-13",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 119,
+          "date": "2026-12-14",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        },
+        {
+          "dayIndex": 120,
+          "date": "2026-12-15",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 1.5,
+          "tasks": []
+        }
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "createdAt": "2026-08-18T18:32:37.224Z",
+          "title": "UI/UX Foundations",
+          "phases": [
+            {
+              "id": "phase-1",
+              "title": "Introduction to UI/UX Design",
+              "durationDays": 7,
+              "estimatedHours": 10,
+              "milestones": [
+                {
+                  "id": "m1",
+                  "title": "Basics of UI/UX",
+                  "topics": [
+                    "Introduction to UI/UX",
+                    "Design Process"
+                  ],
+                  "tasks": [
+                    "Watch introductory videos on UI/UX",
+                    "Complete a beginner's course on UI/UX"
+                  ],
+                  "estimatedHours": 10,
+                  "outcome": "Understand the fundamentals of UI/UX design"
+                }
+              ]
+            },
+            {
+              "id": "phase-2",
+              "title": "User Research and Design Principles",
+              "durationDays": 7,
+              "estimatedHours": 10,
+              "milestones": [
+                {
+                  "id": "m2",
+                  "title": "User Research and Design Principles",
+                  "topics": [
+                    "User Research",
+                    "Design Principles"
+                  ],
+                  "tasks": [
+                    "Learn about user personas",
+                    "Study design principles"
+                  ],
+                  "estimatedHours": 10,
+                  "outcome": "Apply user research and design principles"
+                }
+              ]
+            },
+            {
+              "id": "phase-3",
+              "title": "Wireframing and Prototyping",
+              "durationDays": 7,
+              "estimatedHours": 10,
+              "milestones": [
+                {
+                  "id": "m3",
+                  "title": "Wireframing and Prototyping",
+                  "topics": [
+                    "Wireframing",
+                    "Prototyping"
+                  ],
+                  "tasks": [
+                    "Create wireframes using a tool",
+                    "Build a simple prototype"
+                  ],
+                  "estimatedHours": 10,
+                  "outcome": "Create basic wireframes and prototypes"
+                }
+              ]
+            },
+            {
+              "id": "phase-4",
+              "title": "Practical UI/UX Project",
+              "durationDays": 63,
+              "estimatedHours": 90,
+              "milestones": [
+                {
+                  "id": "m4",
+                  "title": "Apply UI/UX Concepts",
+                  "topics": [
+                    "Applying UI/UX concepts to a project"
+                  ],
+                  "tasks": [
+                    "Design a simple application or website using UI/UX principles",
+                    "Iterate based on usability testing",
+                    "Document design decisions"
+                  ],
+                  "estimatedHours": 90,
+                  "outcome": "Demonstrate ability to apply UI/UX fundamentals in a real‑world project"
+                }
+              ]
+            }
+          ],
+          "dailySchedule": [
+            {
+              "dayIndex": 1,
+              "date": "2026-08-18",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_63f1f227",
+                  "milestoneId": "m1",
+                  "milestoneTitle": "Basics of UI/UX",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to UI/UX Design",
+                  "label": "Watch introductory videos on UI/UX",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 2,
+              "date": "2026-08-19",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_63f1f227",
+                  "milestoneId": "m1",
+                  "milestoneTitle": "Basics of UI/UX",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to UI/UX Design",
+                  "label": "Watch introductory videos on UI/UX",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 3,
+              "date": "2026-08-20",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_63f1f227",
+                  "milestoneId": "m1",
+                  "milestoneTitle": "Basics of UI/UX",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to UI/UX Design",
+                  "label": "Watch introductory videos on UI/UX",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 4,
+              "date": "2026-08-21",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_63f1f227",
+                  "milestoneId": "m1",
+                  "milestoneTitle": "Basics of UI/UX",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to UI/UX Design",
+                  "label": "Watch introductory videos on UI/UX",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                },
+                {
+                  "id": "task_78c3e8c1",
+                  "milestoneId": "m1",
+                  "milestoneTitle": "Basics of UI/UX",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to UI/UX Design",
+                  "label": "Complete a beginner's course on UI/UX",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                }
+              ]
+            },
+            {
+              "dayIndex": 5,
+              "date": "2026-08-22",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_78c3e8c1",
+                  "milestoneId": "m1",
+                  "milestoneTitle": "Basics of UI/UX",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to UI/UX Design",
+                  "label": "Complete a beginner's course on UI/UX",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 6,
+              "date": "2026-08-23",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_78c3e8c1",
+                  "milestoneId": "m1",
+                  "milestoneTitle": "Basics of UI/UX",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to UI/UX Design",
+                  "label": "Complete a beginner's course on UI/UX",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 7,
+              "date": "2026-08-24",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_78c3e8c1",
+                  "milestoneId": "m1",
+                  "milestoneTitle": "Basics of UI/UX",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Introduction to UI/UX Design",
+                  "label": "Complete a beginner's course on UI/UX",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                },
+                {
+                  "id": "task_1d06310d",
+                  "milestoneId": "m2",
+                  "milestoneTitle": "User Research and Design Principles",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "User Research and Design Principles",
+                  "label": "Learn about user personas",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 8,
+              "date": "2026-08-25",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_1d06310d",
+                  "milestoneId": "m2",
+                  "milestoneTitle": "User Research and Design Principles",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "User Research and Design Principles",
+                  "label": "Learn about user personas",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 9,
+              "date": "2026-08-26",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_1d06310d",
+                  "milestoneId": "m2",
+                  "milestoneTitle": "User Research and Design Principles",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "User Research and Design Principles",
+                  "label": "Learn about user personas",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 10,
+              "date": "2026-08-27",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_1d06310d",
+                  "milestoneId": "m2",
+                  "milestoneTitle": "User Research and Design Principles",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "User Research and Design Principles",
+                  "label": "Learn about user personas",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 11,
+              "date": "2026-08-28",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c5dbdcd2",
+                  "milestoneId": "m2",
+                  "milestoneTitle": "User Research and Design Principles",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "User Research and Design Principles",
+                  "label": "Study design principles",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 12,
+              "date": "2026-08-29",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c5dbdcd2",
+                  "milestoneId": "m2",
+                  "milestoneTitle": "User Research and Design Principles",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "User Research and Design Principles",
+                  "label": "Study design principles",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 13,
+              "date": "2026-08-30",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c5dbdcd2",
+                  "milestoneId": "m2",
+                  "milestoneTitle": "User Research and Design Principles",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "User Research and Design Principles",
+                  "label": "Study design principles",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 14,
+              "date": "2026-08-31",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c5dbdcd2",
+                  "milestoneId": "m2",
+                  "milestoneTitle": "User Research and Design Principles",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "User Research and Design Principles",
+                  "label": "Study design principles",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                },
+                {
+                  "id": "task_a383485c",
+                  "milestoneId": "m3",
+                  "milestoneTitle": "Wireframing and Prototyping",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Wireframing and Prototyping",
+                  "label": "Create wireframes using a tool",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                }
+              ]
+            },
+            {
+              "dayIndex": 15,
+              "date": "2026-09-01",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_a383485c",
+                  "milestoneId": "m3",
+                  "milestoneTitle": "Wireframing and Prototyping",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Wireframing and Prototyping",
+                  "label": "Create wireframes using a tool",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 16,
+              "date": "2026-09-02",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_a383485c",
+                  "milestoneId": "m3",
+                  "milestoneTitle": "Wireframing and Prototyping",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Wireframing and Prototyping",
+                  "label": "Create wireframes using a tool",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 17,
+              "date": "2026-09-03",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_a383485c",
+                  "milestoneId": "m3",
+                  "milestoneTitle": "Wireframing and Prototyping",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Wireframing and Prototyping",
+                  "label": "Create wireframes using a tool",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                },
+                {
+                  "id": "task_88b712fe",
+                  "milestoneId": "m3",
+                  "milestoneTitle": "Wireframing and Prototyping",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Wireframing and Prototyping",
+                  "label": "Build a simple prototype",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 18,
+              "date": "2026-09-04",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_88b712fe",
+                  "milestoneId": "m3",
+                  "milestoneTitle": "Wireframing and Prototyping",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Wireframing and Prototyping",
+                  "label": "Build a simple prototype",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 19,
+              "date": "2026-09-05",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_88b712fe",
+                  "milestoneId": "m3",
+                  "milestoneTitle": "Wireframing and Prototyping",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Wireframing and Prototyping",
+                  "label": "Build a simple prototype",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 20,
+              "date": "2026-09-06",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_88b712fe",
+                  "milestoneId": "m3",
+                  "milestoneTitle": "Wireframing and Prototyping",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Wireframing and Prototyping",
+                  "label": "Build a simple prototype",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 21,
+              "date": "2026-09-07",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c2771fa3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Design a simple application or website using UI/UX principles",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 22,
+              "date": "2026-09-08",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c2771fa3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Design a simple application or website using UI/UX principles",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 23,
+              "date": "2026-09-09",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c2771fa3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Design a simple application or website using UI/UX principles",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 24,
+              "date": "2026-09-10",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c2771fa3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Design a simple application or website using UI/UX principles",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 25,
+              "date": "2026-09-11",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c2771fa3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Design a simple application or website using UI/UX principles",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 26,
+              "date": "2026-09-12",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c2771fa3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Design a simple application or website using UI/UX principles",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 27,
+              "date": "2026-09-13",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c2771fa3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Design a simple application or website using UI/UX principles",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 28,
+              "date": "2026-09-14",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c2771fa3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Design a simple application or website using UI/UX principles",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 29,
+              "date": "2026-09-15",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c2771fa3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Design a simple application or website using UI/UX principles",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 30,
+              "date": "2026-09-16",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c2771fa3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Design a simple application or website using UI/UX principles",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 31,
+              "date": "2026-09-17",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c2771fa3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Design a simple application or website using UI/UX principles",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 32,
+              "date": "2026-09-18",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c2771fa3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Design a simple application or website using UI/UX principles",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 33,
+              "date": "2026-09-19",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c2771fa3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Design a simple application or website using UI/UX principles",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 34,
+              "date": "2026-09-20",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c2771fa3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Design a simple application or website using UI/UX principles",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 35,
+              "date": "2026-09-21",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c2771fa3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Design a simple application or website using UI/UX principles",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 36,
+              "date": "2026-09-22",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c2771fa3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Design a simple application or website using UI/UX principles",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 37,
+              "date": "2026-09-23",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c2771fa3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Design a simple application or website using UI/UX principles",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 38,
+              "date": "2026-09-24",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c2771fa3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Design a simple application or website using UI/UX principles",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 39,
+              "date": "2026-09-25",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c2771fa3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Design a simple application or website using UI/UX principles",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 40,
+              "date": "2026-09-26",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_c2771fa3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Design a simple application or website using UI/UX principles",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 41,
+              "date": "2026-09-27",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ff3856e4",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Iterate based on usability testing",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 42,
+              "date": "2026-09-28",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ff3856e4",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Iterate based on usability testing",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 43,
+              "date": "2026-09-29",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ff3856e4",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Iterate based on usability testing",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 44,
+              "date": "2026-09-30",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ff3856e4",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Iterate based on usability testing",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 45,
+              "date": "2026-10-01",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ff3856e4",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Iterate based on usability testing",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 46,
+              "date": "2026-10-02",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ff3856e4",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Iterate based on usability testing",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 47,
+              "date": "2026-10-03",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ff3856e4",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Iterate based on usability testing",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 48,
+              "date": "2026-10-04",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ff3856e4",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Iterate based on usability testing",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 49,
+              "date": "2026-10-05",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ff3856e4",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Iterate based on usability testing",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 50,
+              "date": "2026-10-06",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ff3856e4",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Iterate based on usability testing",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 51,
+              "date": "2026-10-07",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ff3856e4",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Iterate based on usability testing",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 52,
+              "date": "2026-10-08",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ff3856e4",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Iterate based on usability testing",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 53,
+              "date": "2026-10-09",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ff3856e4",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Iterate based on usability testing",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 54,
+              "date": "2026-10-10",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ff3856e4",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Iterate based on usability testing",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 55,
+              "date": "2026-10-11",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ff3856e4",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Iterate based on usability testing",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 56,
+              "date": "2026-10-12",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ff3856e4",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Iterate based on usability testing",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 57,
+              "date": "2026-10-13",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ff3856e4",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Iterate based on usability testing",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 58,
+              "date": "2026-10-14",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ff3856e4",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Iterate based on usability testing",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 59,
+              "date": "2026-10-15",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ff3856e4",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Iterate based on usability testing",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 60,
+              "date": "2026-10-16",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_ff3856e4",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Iterate based on usability testing",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 61,
+              "date": "2026-10-17",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_963fee49",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Document design decisions",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 62,
+              "date": "2026-10-18",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_963fee49",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Document design decisions",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 63,
+              "date": "2026-10-19",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_963fee49",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Document design decisions",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 64,
+              "date": "2026-10-20",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_963fee49",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Document design decisions",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 65,
+              "date": "2026-10-21",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_963fee49",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Document design decisions",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 66,
+              "date": "2026-10-22",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_963fee49",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Document design decisions",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 67,
+              "date": "2026-10-23",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_963fee49",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Document design decisions",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 68,
+              "date": "2026-10-24",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_963fee49",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Document design decisions",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 69,
+              "date": "2026-10-25",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_963fee49",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Document design decisions",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 70,
+              "date": "2026-10-26",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_963fee49",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Document design decisions",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 71,
+              "date": "2026-10-27",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_963fee49",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Document design decisions",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 72,
+              "date": "2026-10-28",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_963fee49",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Document design decisions",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 73,
+              "date": "2026-10-29",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_963fee49",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Document design decisions",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 74,
+              "date": "2026-10-30",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_963fee49",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Document design decisions",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 75,
+              "date": "2026-10-31",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_963fee49",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Document design decisions",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 76,
+              "date": "2026-11-01",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_963fee49",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Document design decisions",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 77,
+              "date": "2026-11-02",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_963fee49",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Document design decisions",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 78,
+              "date": "2026-11-03",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_963fee49",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Document design decisions",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 79,
+              "date": "2026-11-04",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_963fee49",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Document design decisions",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 80,
+              "date": "2026-11-05",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": [
+                {
+                  "id": "task_963fee49",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Apply UI/UX Concepts",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Practical UI/UX Project",
+                  "label": "Document design decisions",
+                  "estimatedHours": 30,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 81,
+              "date": "2026-11-06",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 82,
+              "date": "2026-11-07",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 83,
+              "date": "2026-11-08",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 84,
+              "date": "2026-11-09",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 85,
+              "date": "2026-11-10",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 86,
+              "date": "2026-11-11",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 87,
+              "date": "2026-11-12",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 88,
+              "date": "2026-11-13",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 89,
+              "date": "2026-11-14",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 90,
+              "date": "2026-11-15",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 91,
+              "date": "2026-11-16",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 92,
+              "date": "2026-11-17",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 93,
+              "date": "2026-11-18",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 94,
+              "date": "2026-11-19",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 95,
+              "date": "2026-11-20",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 96,
+              "date": "2026-11-21",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 97,
+              "date": "2026-11-22",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 98,
+              "date": "2026-11-23",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 99,
+              "date": "2026-11-24",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 100,
+              "date": "2026-11-25",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 101,
+              "date": "2026-11-26",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 102,
+              "date": "2026-11-27",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 103,
+              "date": "2026-11-28",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 104,
+              "date": "2026-11-29",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 105,
+              "date": "2026-11-30",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 106,
+              "date": "2026-12-01",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 107,
+              "date": "2026-12-02",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 108,
+              "date": "2026-12-03",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 109,
+              "date": "2026-12-04",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 110,
+              "date": "2026-12-05",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 111,
+              "date": "2026-12-06",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 112,
+              "date": "2026-12-07",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 113,
+              "date": "2026-12-08",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 114,
+              "date": "2026-12-09",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 115,
+              "date": "2026-12-10",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 116,
+              "date": "2026-12-11",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 117,
+              "date": "2026-12-12",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 118,
+              "date": "2026-12-13",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 119,
+              "date": "2026-12-14",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            },
+            {
+              "dayIndex": 120,
+              "date": "2026-12-15",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 1.5,
+              "tasks": []
+            }
+          ]
+        }
+      ]
     }
   ]
 }

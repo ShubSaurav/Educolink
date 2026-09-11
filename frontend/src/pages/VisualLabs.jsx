@@ -379,6 +379,28 @@ export default function VisualLabs() {
       setFinalizeLoading(false);
     }
   };
+  const deleteRoadmap = async (roadmapId) => {
+    try {
+      const token = localStorage.getItem('token') || '';
+      const res = await fetch(`http://localhost:5001/api/roadmap/${roadmapId}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) {
+        showToast('Roadmap deleted successfully.', 'success');
+        if (activeRoadmap && activeRoadmap.id === roadmapId) {
+          setActiveRoadmap(null);
+        }
+        fetchAllRoadmaps();
+      } else {
+        const err = await res.json();
+        showToast(err.message || 'Failed to delete roadmap.', 'error');
+      }
+    } catch (e) {
+      console.error(e);
+      showToast('Failed to delete roadmap.', 'error');
+    }
+  };
   const saveOnboardingDraft = async (stepOverride, profileOverride, chatHistoryOverride) => {
     try {
       const token = localStorage.getItem('token') || '';
@@ -3638,6 +3660,70 @@ export default function VisualLabs() {
 
         {activeLab === 'roadmap' && (
           <>
+            {/* STUNNING GLASSMORPHIC LOADING OVERLAY FOR ROADMAP GENERATION */}
+            {roadmapLoading && (
+              <div style={{
+                position: 'fixed',
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                background: 'rgba(15, 23, 42, 0.65)',
+                backdropFilter: 'blur(12px)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                zIndex: 100000,
+                flexDirection: 'column',
+                color: '#ffffff'
+              }}>
+                <div style={{
+                  background: 'rgba(255, 255, 255, 0.1)',
+                  padding: '2.5rem 3rem',
+                  borderRadius: '24px',
+                  border: '1px solid rgba(255, 255, 255, 0.2)',
+                  textAlign: 'center',
+                  maxWidth: '480px',
+                  width: '90%',
+                  boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '1.25rem'
+                }}>
+                  {/* Rotating spinner */}
+                  <div style={{
+                    width: '64px',
+                    height: '64px',
+                    borderRadius: '50%',
+                    border: '5px solid rgba(255, 255, 255, 0.1)',
+                    borderTop: '5px solid #ffffff',
+                    animation: 'spin 1s linear infinite'
+                  }} />
+                  
+                  <h3 style={{ margin: 0, fontSize: '1.45rem', fontWeight: '800', letterSpacing: '-0.02em', textShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+                    Generating Learning Path...
+                  </h3>
+                  
+                  {/* Phase Loader text */}
+                  <div style={{
+                    fontSize: '0.85rem',
+                    color: 'rgba(255, 255, 255, 0.9)',
+                    background: 'rgba(255, 255, 255, 0.15)',
+                    padding: '6px 14px',
+                    borderRadius: '20px',
+                    fontWeight: '600',
+                    border: '1px solid rgba(255, 255, 255, 0.1)'
+                  }}>
+                    🔄 {mindmapLoadingPhase || 'Analyzing learning profile...'}
+                  </div>
+
+                  <p style={{ margin: 0, fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.65)', lineHeight: '1.5' }}>
+                    Tip: The AI Mentor is creating a highly structured daily calendar by resolving prerequisite topics. This takes around 15-20 seconds.
+                  </p>
+                </div>
+              </div>
+            )}
             <div 
             className="visual-roadmap-layout" 
             style={{ 
@@ -4343,21 +4429,7 @@ export default function VisualLabs() {
                         </button>
                       )}
 
-                      {/* Switch Roadmap Selector */}
-                      {allRoadmaps.length > 1 && (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <span style={{ fontSize: '0.75rem', fontWeight: '600', color: '#64748b' }}>Path:</span>
-                          <select
-                            style={{ fontSize: '0.75rem', padding: '4px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontWeight: 'bold', color: '#1e293b', background: '#fff', maxWidth: '160px' }}
-                            value={activeRoadmap.id}
-                            onChange={(e) => activateRoadmap(e.target.value)}
-                          >
-                            {allRoadmaps.map(r => (
-                              <option key={r.id} value={r.id}>{r.title}</option>
-                            ))}
-                          </select>
-                        </div>
-                      )}
+
 
                       {/* Version history loader */}
                       <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -4450,35 +4522,68 @@ export default function VisualLabs() {
 
                     {/* VIEW: DAILY */}
                     {roadmapView === 'daily' && (
-                      <div style={{ display: 'grid', gridTemplateColumns: '200px 1fr', gap: '1.25rem' }}>
-                        {/* Days list sidebar */}
-                        <div style={{ background: '#ffffff', borderRadius: '12px', border: '1px solid #cbd5e1', padding: '0.75rem', display: 'flex', flexDirection: 'column', gap: '4px', maxHeight: '420px', overflowY: 'auto' }}>
-                          {activeRoadmap.dailySchedule.map(day => (
-                            <button
-                              key={day.dayIndex}
-                              onClick={() => setSelectedDailyDayIndex(day.dayIndex)}
-                              style={{
-                                textAlign: 'left',
-                                padding: '8px 12px',
-                                borderRadius: '8px',
-                                border: 'none',
-                                cursor: 'pointer',
-                                fontSize: '0.75rem',
-                                fontWeight: 'bold',
-                                background: selectedDailyDayIndex === day.dayIndex ? '#e0e7ff' : 'transparent',
-                                color: selectedDailyDayIndex === day.dayIndex ? '#4f46e5' : '#475569',
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: 'center'
-                              }}
-                            >
-                              <span>Day {day.dayIndex}</span>
-                              <span style={{ fontSize: '0.65rem', opacity: 0.8 }}>
-                                {day.isRestDay ? 'Rest' : `${day.hoursLimit}h`}
-                              </span>
-                            </button>
-                          ))}
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                        
+                        {/* Instruction Alert for Usability */}
+                        <div style={{
+                          background: '#f0effb',
+                          border: '1px solid rgba(87, 77, 179, 0.15)',
+                          borderRadius: '10px',
+                          padding: '10px 14px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '8px',
+                          fontSize: '0.75rem',
+                          color: '#574db3',
+                          lineHeight: '1.4'
+                        }}>
+                          <span>💡</span>
+                          <span><strong>Study Tracker:</strong> Select a day from the left sidebar to view its tasks. Track your progress by clicking <strong>Done</strong>, <strong>Partial</strong>, or <strong>Missed</strong> on each task card. Your metrics update automatically!</span>
                         </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: '220px 1fr', gap: '1.25rem' }}>
+                          {/* Days list sidebar */}
+                          <div style={{ background: '#ffffff', borderRadius: '12px', border: '1px solid #cbd5e1', padding: '0.75rem', display: 'flex', flexDirection: 'column', gap: '4px', maxHeight: '420px', overflowY: 'auto' }}>
+                            {activeRoadmap.dailySchedule.map(day => {
+                              const getDayProgressSummary = (d) => {
+                                if (d.isRestDay) return 'Rest';
+                                const total = d.tasks.length;
+                                const done = d.tasks.filter(t => t.progress === 'completed').length;
+                                if (total === 0) return ' caught up';
+                                if (done === total) return '✅';
+                                return `${done}/${total}`;
+                              };
+                              const isSel = selectedDailyDayIndex === day.dayIndex;
+                              return (
+                                <button
+                                  key={day.dayIndex}
+                                  onClick={() => setSelectedDailyDayIndex(day.dayIndex)}
+                                  style={{
+                                    textAlign: 'left',
+                                    padding: '8px 12px',
+                                    borderRadius: '8px',
+                                    border: 'none',
+                                    cursor: 'pointer',
+                                    fontSize: '0.75rem',
+                                    fontWeight: 'bold',
+                                    background: isSel ? '#f0effb' : 'transparent',
+                                    color: isSel ? '#574db3' : '#475569',
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    borderLeft: isSel ? '3px solid #574db3' : '3px solid transparent',
+                                    paddingLeft: isSel ? '9px' : '12px',
+                                    transition: 'all 0.15s'
+                                  }}
+                                >
+                                  <span>Day {day.dayIndex}</span>
+                                  <span style={{ fontSize: '0.65rem', fontWeight: 'bold', color: isSel ? '#574db3' : '#64748b' }}>
+                                    {getDayProgressSummary(day)}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
 
                         {/* Day Schedule Panel details */}
                         <div style={{ background: '#ffffff', borderRadius: '12px', border: '1px solid #cbd5e1', padding: '1.25rem' }}>
@@ -4493,7 +4598,7 @@ export default function VisualLabs() {
                                     <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: '#1e293b' }}>Day {dayPlan.dayIndex}: Tasks & Targets</h4>
                                     <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Date: {dayPlan.date} ({dayPlan.dayOfWeek})</span>
                                   </div>
-                                  <span style={{ fontSize: '0.75rem', fontWeight: 'bold', background: dayPlan.isRestDay ? '#f1f5f9' : '#e0e7ff', color: dayPlan.isRestDay ? '#475569' : '#4f46e5', padding: '4px 10px', borderRadius: '20px' }}>
+                                  <span style={{ fontSize: '0.75rem', fontWeight: 'bold', background: dayPlan.isRestDay ? '#f1f5f9' : '#f0effb', color: dayPlan.isRestDay ? '#475569' : '#574db3', padding: '4px 10px', borderRadius: '20px' }}>
                                     {dayPlan.isRestDay ? 'Buffer / Rest Day' : `Study: ${dayPlan.hoursLimit} Hours`}
                                   </span>
                                 </div>
@@ -4553,7 +4658,8 @@ export default function VisualLabs() {
                           })()}
                         </div>
                       </div>
-                    )}
+                    </div>
+                  )}
 
                     {/* VIEW: PROGRESS */}
                     {roadmapView === 'progress' && (
@@ -4649,126 +4755,200 @@ export default function VisualLabs() {
 
                     {/* VIEW: HISTORY */}
                     {roadmapView === 'history' && (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                        
-                        {/* Section 1: Finalized / Complete Paths */}
-                        <div style={{ background: '#ffffff', borderRadius: '12px', border: '1px solid #cbd5e1', padding: '1.5rem' }}>
-                          <h4 style={{ margin: '0 0 1rem 0', fontSize: '0.95rem', color: '#1e293b', fontWeight: '800', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            🔒 Finalized Learning Paths ({allRoadmaps.filter(r => !r.isDraft).length})
-                          </h4>
-                          
-                          {allRoadmaps.filter(r => !r.isDraft).length === 0 ? (
-                            <div style={{ textAlign: 'center', padding: '2rem 1rem', color: '#64748b', fontSize: '0.8rem', fontStyle: 'italic' }}>
-                              No finalized roadmaps found. Build and finalize a plan to lock it in!
-                            </div>
-                          ) : (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                              {allRoadmaps.filter(r => !r.isDraft).map(r => {
-                                let totalT = 0;
-                                let completedT = 0;
-                                if (r.dailySchedule && Array.isArray(r.dailySchedule)) {
-                                  r.dailySchedule.forEach(day => {
-                                    if (day.tasks && Array.isArray(day.tasks)) {
-                                      day.tasks.forEach(t => {
-                                        totalT++;
-                                        if (t.progress === 'completed') completedT++;
-                                      });
-                                    }
-                                  });
-                                }
-                                const pct = totalT > 0 ? Math.round((completedT / totalT) * 100) : 0;
-                                const isActive = activeRoadmap && activeRoadmap.id === r.id;
-
-                                return (
-                                  <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', borderRadius: '10px', border: '1px solid #cbd5e1', background: isActive ? '#f0effb' : '#f8fafc', borderLeft: `4px solid ${isActive ? '#574db3' : '#cbd5e1'}` }}>
-                                    <div style={{ flex: 1 }}>
-                                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                                        <h5 style={{ margin: 0, fontSize: '0.85rem', fontWeight: '800', color: '#1e293b' }}>{r.title}</h5>
-                                        {r.isFinalized && <span style={{ fontSize: '0.6rem', background: '#d1fae5', color: '#065f46', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold' }}>Locked</span>}
-                                      </div>
-                                      <p style={{ margin: '0 0 6px 0', fontSize: '0.75rem', color: '#64748b' }}>Goal: <strong>{r.goal}</strong> • {r.profile?.availableDays} Days ({completedT}/{totalT} tasks done)</p>
-                                      
-                                      {/* progress mini-bar */}
-                                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', maxWidth: '300px' }}>
-                                        <div style={{ flex: 1, height: '6px', background: '#e2e8f0', borderRadius: '3px', overflow: 'hidden' }}>
-                                          <div style={{ height: '100%', background: '#574db3', width: `${pct}%` }} />
-                                        </div>
-                                        <span style={{ fontSize: '0.7rem', fontWeight: 'bold', color: '#574db3' }}>{pct}%</span>
-                                      </div>
-                                    </div>
-
-                                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                                      {!isActive && (
-                                        <button 
-                                          onClick={() => activateRoadmap(r.id)}
-                                          className="btn-secondary btn-small"
-                                          style={{ fontSize: '0.7rem', padding: '5px 10px', borderRadius: '6px', cursor: 'pointer', background: '#ffffff', border: '1px solid #cbd5e1' }}
-                                        >
-                                          Activate Path
-                                        </button>
-                                      )}
-                                      {r.isFinalized && (
-                                        <button 
-                                          onClick={() => {
-                                            setActiveRoadmap(r);
-                                            setShowRedesignModal(true);
-                                          }}
-                                          className="btn-secondary btn-small"
-                                          style={{ fontSize: '0.7rem', padding: '5px 10px', borderRadius: '6px', cursor: 'pointer', background: '#ffffff', border: '1px solid #cbd5e1' }}
-                                        >
-                                          🔄 Re-design
-                                        </button>
-                                      )}
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', height: '100%', overflowY: 'auto', paddingRight: '4px' }}>
+                        {/* Header */}
+                        <div style={{ borderBottom: '1px solid #e2e8f0', paddingBottom: '0.75rem' }}>
+                          <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '800', color: '#1e293b', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            🗺️ Road Map Overview
+                          </h3>
+                          <p style={{ margin: '4px 0 0 0', fontSize: '0.75rem', color: '#64748b' }}>
+                            Start a new chat to build a new path, or open a previous mentoring session below.
+                          </p>
                         </div>
 
-                        {/* Section 2: Drafts & Incomplete Onboarding Sessions */}
-                        <div style={{ background: '#ffffff', borderRadius: '12px', border: '1px solid #cbd5e1', padding: '1.5rem' }}>
-                          <h4 style={{ margin: '0 0 1rem 0', fontSize: '0.95rem', color: '#1e293b', fontWeight: '800', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            📝 In-Progress Drafts & Onboarding Sessions ({allRoadmaps.filter(r => r.isDraft).length})
-                          </h4>
+                        {/* Unified List of Cards */}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
                           
-                          {allRoadmaps.filter(r => r.isDraft).length === 0 ? (
-                            <div style={{ textAlign: 'center', padding: '2rem 1rem', color: '#64748b', fontSize: '0.8rem', fontStyle: 'italic' }}>
-                              No in-progress draft sessions found.
+                          {/* ➕ NEW CHAT CARD */}
+                          <div 
+                            onClick={() => {
+                              setShowNewRoadmapModal(true);
+                            }}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '1rem',
+                              padding: '1.25rem',
+                              borderRadius: '12px',
+                              border: '2px dashed #574db3',
+                              background: 'rgba(87, 77, 179, 0.02)',
+                              cursor: 'pointer',
+                              transition: 'all 0.2s',
+                              boxShadow: '0 4px 12px rgba(87, 77, 179, 0.03)'
+                            }}
+                            className="history-new-chat-card"
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.background = 'rgba(87, 77, 179, 0.06)';
+                              e.currentTarget.style.borderColor = '#574db3';
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.background = 'rgba(87, 77, 179, 0.02)';
+                              e.currentTarget.style.borderColor = '#574db3';
+                            }}
+                          >
+                            <div style={{ width: '42px', height: '42px', borderRadius: '50%', background: '#574db3', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.4rem', flexShrink: 0 }}>
+                              💬
+                            </div>
+                            <div style={{ flex: 1 }}>
+                              <h5 style={{ margin: '0 0 2px 0', fontSize: '0.85rem', fontWeight: '800', color: '#574db3' }}>Start New Chat / Roadmap</h5>
+                              <p style={{ margin: 0, fontSize: '0.72rem', color: '#64748b' }}>
+                                Answer the mentor's onboarding questions to build a brand new learning path.
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* 📚 OLD CHATS / HISTORY SESSIONS LIST */}
+                          {allRoadmaps.length === 0 ? (
+                            <div style={{ textAlign: 'center', padding: '3rem 1rem', color: '#64748b', fontSize: '0.8rem', fontStyle: 'italic', background: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+                              No previous learning paths or chat sessions found. Start a new chat above to begin!
                             </div>
                           ) : (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                              {allRoadmaps.filter(r => r.isDraft).map(r => (
-                                <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', borderRadius: '10px', border: '1px solid #e2e8f0', background: '#f8fafc' }}>
-                                  <div>
-                                    <h5 style={{ margin: '0 0 4px 0', fontSize: '0.85rem', fontWeight: '800', color: '#1e293b' }}>{r.goal || 'Untitled Learning Session'}</h5>
-                                    <p style={{ margin: 0, fontSize: '0.75rem', color: '#64748b' }}>
-                                      Last active: {new Date(r.updatedAt).toLocaleString()} • Completed questions: <strong>{r.roadmapOnboardingStep} of 6</strong>
+                            allRoadmaps.map(r => {
+                              const isActive = activeRoadmap && activeRoadmap.id === r.id;
+                              
+                              // Calculate task stats if finalized
+                              let totalT = 0;
+                              let completedT = 0;
+                              if (!r.isDraft && r.dailySchedule && Array.isArray(r.dailySchedule)) {
+                                r.dailySchedule.forEach(day => {
+                                  if (day.tasks && Array.isArray(day.tasks)) {
+                                    day.tasks.forEach(t => {
+                                      totalT++;
+                                      if (t.progress === 'completed') completedT++;
+                                    });
+                                  }
+                                });
+                              }
+                              const pct = totalT > 0 ? Math.round((completedT / totalT) * 100) : 0;
+
+                              return (
+                                <div 
+                                  key={r.id} 
+                                  style={{
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    padding: '1rem 1.25rem',
+                                    borderRadius: '12px',
+                                    border: isActive ? '2px solid #574db3' : '1px solid #cbd5e1',
+                                    background: isActive ? '#f0effb' : '#ffffff',
+                                    boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                                    transition: 'all 0.2s',
+                                    cursor: 'pointer'
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    if (!isActive) e.currentTarget.style.borderColor = '#574db3';
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    if (!isActive) e.currentTarget.style.borderColor = '#cbd5e1';
+                                  }}
+                                  onClick={() => {
+                                    if (r.isDraft) {
+                                      // Resume onboarding session
+                                      setActiveRoadmap(null);
+                                      setRoadmapProfile(r.profile);
+                                      setRoadmapChatHistory(r.roadmapChatHistory || []);
+                                      setRoadmapOnboardingStep(r.roadmapOnboardingStep || 0);
+                                      setRoadmapView('onboarding');
+                                      showToast('Resumed your onboarding session! 📝', 'info');
+                                    } else {
+                                      // Load finalized roadmap
+                                      activateRoadmap(r.id);
+                                      setRoadmapView('overview');
+                                    }
+                                  }}
+                                >
+                                  <div style={{ flex: 1, marginRight: '1rem' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                                      <h5 style={{ margin: 0, fontSize: '0.85rem', fontWeight: '800', color: '#1e293b' }}>
+                                        {r.isDraft ? (r.goal || 'Untitled Learning Session') : r.title}
+                                      </h5>
+                                      
+                                      {/* Status tag */}
+                                      {r.isDraft ? (
+                                        <span style={{ fontSize: '0.6rem', background: '#fef3c7', color: '#d97706', padding: '2px 8px', borderRadius: '4px', fontWeight: 'bold' }}>
+                                          Draft (Step {r.roadmapOnboardingStep || 0}/6)
+                                        </span>
+                                      ) : (
+                                        <span style={{ fontSize: '0.6rem', background: '#d1fae5', color: '#065f46', padding: '2px 8px', borderRadius: '4px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                                          Locked {pct > 0 && `• ${pct}%`}
+                                        </span>
+                                      )}
+                                    </div>
+
+                                    <p style={{ margin: 0, fontSize: '0.72rem', color: '#64748b', lineHeight: '1.4' }}>
+                                      {r.isDraft ? (
+                                        `In-progress onboarding chat • Last active ${new Date(r.updatedAt).toLocaleDateString()}`
+                                      ) : (
+                                        `Goal: ${r.goal} • ${r.profile?.availableDays || 0} Days (${completedT}/${totalT} tasks completed)`
+                                      )}
                                     </p>
                                   </div>
 
-                                  <button 
-                                    onClick={() => {
-                                      // Resume Onboarding Session:
-                                      setActiveRoadmap(null); // Clear active roadmap display
-                                      setRoadmapProfile(r.profile); // Load draft profile data
-                                      setRoadmapChatHistory(r.roadmapChatHistory || []); // Load chat state
-                                      setRoadmapOnboardingStep(r.roadmapOnboardingStep || 0); // Load current step
-                                      setRoadmapView('onboarding'); // Switch workspace to onboarding!
-                                      showToast('Resumed your onboarding session! 📝', 'info');
-                                    }}
-                                    className="btn-primary btn-small"
-                                    style={{ fontSize: '0.7rem', padding: '6px 12px', borderRadius: '6px', background: '#574db3', borderColor: '#574db3', color: '#ffffff', cursor: 'pointer' }}
-                                  >
-                                    Resume Onboarding
-                                  </button>
+                                  {/* Action buttons (Delete and redesign options) */}
+                                  <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }} onClick={(e) => e.stopPropagation()}>
+                                    {/* Re-design action for finalized plans */}
+                                    {!r.isDraft && r.isFinalized && (
+                                      <button 
+                                        onClick={() => {
+                                          setActiveRoadmap(r);
+                                          setShowRedesignModal(true);
+                                        }}
+                                        className="btn-secondary btn-small"
+                                        style={{ fontSize: '0.7rem', padding: '4px 8px', borderRadius: '6px', cursor: 'pointer', background: '#ffffff', border: '1px solid #cbd5e1' }}
+                                      >
+                                        🔄 Re-design
+                                      </button>
+                                    )}
+                                    
+                                    {/* Trash button to delete */}
+                                    <button
+                                      onClick={() => {
+                                        if (window.confirm('Are you sure you want to delete this learning path history? This cannot be undone.')) {
+                                          deleteRoadmap(r.id);
+                                        }
+                                      }}
+                                      style={{
+                                        border: 'none',
+                                        background: 'none',
+                                        padding: '6px',
+                                        borderRadius: '6px',
+                                        color: '#94a3b8',
+                                        cursor: 'pointer',
+                                        transition: 'all 0.2s',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center'
+                                      }}
+                                      onMouseEnter={(e) => {
+                                        e.currentTarget.style.color = '#ef4444';
+                                        e.currentTarget.style.background = '#fee2e2';
+                                      }}
+                                      onMouseLeave={(e) => {
+                                        e.currentTarget.style.color = '#94a3b8';
+                                        e.currentTarget.style.background = 'none';
+                                      }}
+                                      title="Delete Session"
+                                    >
+                                      🗑️
+                                    </button>
+                                  </div>
                                 </div>
-                              ))}
-                            </div>
+                              );
+                            })
                           )}
-                        </div>
 
+                        </div>
                       </div>
                     )}
                   </div>
