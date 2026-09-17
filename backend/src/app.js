@@ -12,6 +12,7 @@ let wellwisherRoutes;
 let messagesRoutes;
 let callsRoutes;
 let roadmapRoutes;
+let livekitRoutes;
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -38,7 +39,15 @@ app.use(
 
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
-app.use('/uploads', express.static(path.resolve(__dirname, '../uploads')));
+app.use(
+  '/uploads',
+  (req, res, next) => {
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    next();
+  },
+  express.static(path.resolve(__dirname, '../uploads')),
+);
 
 app.get('/', (_req, res) => {
   return res.json({
@@ -91,6 +100,8 @@ try {
   console.log('Imported files.routes');
   roadmapRoutes = (await import('./routes/roadmap.routes.js')).default;
   console.log('Imported roadmap.routes');
+  livekitRoutes = (await import('./routes/livekit.routes.js')).default;
+  console.log('Imported livekit.routes');
 } catch (e) {
   console.error('Error importing routes:', e && e.stack ? e.stack : e);
 }
@@ -105,6 +116,7 @@ if (callsRoutes) app.use('/api', callsRoutes);
 if (contentRoutes) app.use('/api', contentRoutes);
 if (filesRoutes) app.use('/api', filesRoutes);
 if (roadmapRoutes) app.use('/api', roadmapRoutes);
+if (livekitRoutes) app.use('/api/livekit', livekitRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

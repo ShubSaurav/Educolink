@@ -8,6 +8,7 @@ import {
   IoColorPaletteOutline, IoMoonSharp, IoBarChartOutline,
   IoCheckmarkSharp, IoTrophyOutline, IoSparklesOutline, IoCloseOutline,
   IoTrashOutline, IoClipboardOutline, IoChatbubblesOutline, IoSendOutline,
+  IoCalendarOutline,
 } from 'react-icons/io5';
 import {
   GradientMesh, FloatingParticles, AnimatedGradientBg,
@@ -27,8 +28,9 @@ const quotes = [
 
 const modules = [
   { id: 'workspace', path: '/workspace', title: 'Smart Workspace', icon: <IoBriefcaseOutline />, features: ['Custom study websites', 'All-in-one workspace'], className: 'workspace' },
+  { id: 'planner', path: '/study-planner', title: 'AI Study Planner', icon: <IoCalendarOutline />, features: ['Daily smart timetable', 'Adaptive rescheduling'], className: 'ai' },
   { id: 'notes', path: '/notes', title: 'Notes Hub', icon: <IoDocumentTextOutline />, features: ['Digital notes organizer', 'Document scanner'], className: 'notes' },
-  { id: 'ai', path: '/educoassist', title: 'EducoAssist', icon: <IoRocketOutline />, features: ['AI-powered assistance', 'Study plan generator'], className: 'ai' },
+  { id: 'ai', path: '/educoassist', title: 'EducoAssist', icon: <IoRocketOutline />, features: ['AI-powered assistance', 'Exam tutoring mentor'], className: 'ai' },
   { id: 'study', path: '/study-room', title: 'Collab Room', icon: <IoPeopleOutline />, features: ['Video study room', 'Collaborative whiteboard'], className: 'study' },
   { id: 'lecture', path: '/lectures', title: 'Lecture Zone', icon: <IoPlayCircleOutline />, features: ['Video lectures', 'AI lecture summarizer'], className: 'lecture' },
   { id: 'visual', path: '/visual-labs', title: 'Visual Lab', icon: <IoColorPaletteOutline />, features: ['Flowchart maker', 'Mind map generator'], className: 'visual' },

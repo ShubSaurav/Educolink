@@ -356,3 +356,40 @@ export async function upsertRoadmap(roadmap) {
   await saveDb();
   return normalizedRoadmap;
 }
+
+export async function deleteRoadmapById(id, userId) {
+  if (isMongoConfigured()) {
+    try {
+      const roadmaps = await getRoadmapsCollection();
+      if (roadmaps) {
+        let result = await roadmaps.deleteOne({ id: String(id), userId: String(userId) });
+        if (result.deletedCount === 0 && String(id).startsWith('legacy_')) {
+          result = await roadmaps.deleteOne({ userId: String(userId) });
+        }
+        if (result.deletedCount === 0) {
+          result = await roadmaps.deleteOne({ id: String(id) });
+        }
+        return result.deletedCount > 0;
+      }
+    } catch (err) {
+      console.error("deleteRoadmapById mongo error:", err);
+      // Fall through to local file fallback
+    }
+  }
+
+  const db = await loadDb();
+  let idx = db.roadmaps.findIndex(r => 
+    (r.id === String(id) || (!r.id && String(id) === 'legacy_' + r.userId)) && 
+    String(r.userId) === String(userId)
+  );
+  if (idx === -1) {
+    idx = db.roadmaps.findIndex(r => r.id === String(id));
+  }
+  if (idx === -1) {
+    return false;
+  }
+  db.roadmaps.splice(idx, 1);
+  await saveDb();
+  return true;
+}
+

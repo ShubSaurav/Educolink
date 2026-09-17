@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { 
   IoHomeOutline, IoHome,
   IoRocketOutline, IoRocket,
+  IoCalendarOutline, IoCalendar,
   IoDocumentTextOutline, IoDocumentText,
   IoPeopleOutline, IoPeople,
   IoSparklesOutline, IoSparkles,
@@ -17,6 +18,7 @@ import {
 
 const learnerNavItems = [
   { path: '/', label: 'Home', icon: IoHomeOutline, activeIcon: IoHome },
+  { path: '/study-planner', label: 'Study Planner', icon: IoCalendarOutline, activeIcon: IoCalendar },
   { path: '/educoassist', label: 'EducoAssist', icon: IoRocketOutline, activeIcon: IoRocket },
   { path: '/notes', label: 'Notes Hub', icon: IoDocumentTextOutline, activeIcon: IoDocumentText },
   { path: '/study-room', label: 'Collab Room', icon: IoPeopleOutline, activeIcon: IoPeople },

@@ -56,13 +56,15 @@ export async function listUploadedFiles() {
   return Array.isArray(data?.files) ? data.files : [];
 }
 
-export async function uploadFile(file) {
+export async function uploadFile(file, folder = 'My Uploads', title = '') {
   if (!(file instanceof File)) {
     throw new Error('Please select a valid file.');
   }
 
   const formData = new FormData();
   formData.append('file', file);
+  if (folder) formData.append('folder', folder);
+  if (title) formData.append('title', title);
 
   const response = await fetch(`${API_BASE_URL}/api/files/upload`, {
     method: 'POST',
@@ -81,6 +83,24 @@ export async function uploadFile(file) {
   }
 
   return data?.file;
+}
+
+export async function saveAiGeneratedNote({ title, markdown, pdfBlob }) {
+  const safeName = (title || 'AI_Lecture_Notes')
+    .replace(/[^a-zA-Z0-9_-]+/g, '_')
+    .slice(0, 45);
+
+  const pdfFile = new File([pdfBlob], `${safeName}_Notes.pdf`, {
+    type: 'application/pdf',
+  });
+
+  return uploadFile(pdfFile, 'AI Generated Notes', title || 'Alex Lecture Notes');
+}
+
+export async function deleteUploadedFile(filename) {
+  return requestJson(`/api/files/${encodeURIComponent(filename)}`, {
+    method: 'DELETE',
+  });
 }
 
 export async function askEducoAssist(prompt, options = 'chat') {
@@ -403,4 +423,190 @@ export async function generateMindmapAI(prompt, subject, level, token) {
     body: JSON.stringify({ prompt, subject, level }),
   });
 }
+
+export async function getLiveKitStatus() {
+  return requestJson('/api/livekit/status');
+}
+
+export async function getLiveKitToken(roomName = 'alex-classroom', participantName = 'Student', token) {
+  return requestJson('/api/livekit/token', {
+    method: 'POST',
+    headers: withAuthorization({
+      'Content-Type': 'application/json',
+    }, token),
+    body: JSON.stringify({ roomName, participantName }),
+  });
+}
+
+// ============================================
+// AI STUDY PLANNER / ROADMAP APIs
+// ============================================
+
+export async function getActiveRoadmap(token) {
+  return requestJson('/api/roadmap', {
+    headers: withAuthorization({}, token),
+  });
+}
+
+export async function listRoadmaps(token) {
+  return requestJson('/api/roadmap/list', {
+    headers: withAuthorization({}, token),
+  });
+}
+
+export async function activateRoadmap(id, token) {
+  return requestJson(`/api/roadmap/activate/${id}`, {
+    method: 'POST',
+    headers: withAuthorization({}, token),
+  });
+}
+
+export async function finalizeRoadmap(id, token) {
+  return requestJson(`/api/roadmap/finalize/${id}`, {
+    method: 'POST',
+    headers: withAuthorization({}, token),
+  });
+}
+
+export async function redesignRoadmap(id, token) {
+  return requestJson(`/api/roadmap/re-design/${id}`, {
+    method: 'POST',
+    headers: withAuthorization({}, token),
+  });
+}
+
+export async function deleteRoadmap(id, token) {
+  return requestJson(`/api/roadmap/${id}`, {
+    method: 'DELETE',
+    headers: withAuthorization({}, token),
+  });
+}
+
+export async function generateRoadmap(profile, token) {
+  return requestJson('/api/roadmap/generate', {
+    method: 'POST',
+    headers: withAuthorization({
+      'Content-Type': 'application/json',
+    }, token),
+    body: JSON.stringify({ profile }),
+  });
+}
+
+export async function generateRoadmapFromSyllabus(data, token) {
+  if (data instanceof FormData) {
+    return requestJson('/api/roadmap/from-syllabus', {
+      method: 'POST',
+      headers: withAuthorization({}, token),
+      body: data,
+    });
+  }
+  return requestJson('/api/roadmap/from-syllabus', {
+    method: 'POST',
+    headers: withAuthorization({
+      'Content-Type': 'application/json',
+    }, token),
+    body: JSON.stringify(data),
+  });
+}
+
+export async function reviseRoadmap(feedback, token) {
+  return requestJson('/api/roadmap/revise', {
+    method: 'POST',
+    headers: withAuthorization({
+      'Content-Type': 'application/json',
+    }, token),
+    body: JSON.stringify({ feedback }),
+  });
+}
+
+export async function updateRoadmapProgress(taskId, progress, token) {
+  return requestJson('/api/roadmap/progress', {
+    method: 'POST',
+    headers: withAuthorization({
+      'Content-Type': 'application/json',
+    }, token),
+    body: JSON.stringify({ taskId, progress }),
+  });
+}
+
+export async function rebalanceRoadmap(token) {
+  return requestJson('/api/roadmap/rebalance', {
+    method: 'POST',
+    headers: withAuthorization({}, token),
+  });
+}
+
+export async function addCustomRoadmapTask(dayIndex, label, estimatedHours = 1, token) {
+  return requestJson('/api/roadmap/custom-task', {
+    method: 'POST',
+    headers: withAuthorization({
+      'Content-Type': 'application/json',
+    }, token),
+    body: JSON.stringify({ dayIndex, label, estimatedHours }),
+  });
+}
+
+export async function generateMilestoneStudyAids(milestoneData, token) {
+  return requestJson('/api/roadmap/milestone-study-aids', {
+    method: 'POST',
+    headers: withAuthorization({
+      'Content-Type': 'application/json',
+    }, token),
+    body: JSON.stringify(milestoneData),
+  });
+}
+
+export async function getRoadmapDetail(id, token) {
+  return requestJson(`/api/roadmap/detail/${id}`, {
+    headers: withAuthorization({}, token),
+  });
+}
+
+export async function chatWithRoadmapMentor(message, token) {
+  return requestJson('/api/roadmap/chat', {
+    method: 'POST',
+    headers: withAuthorization({
+      'Content-Type': 'application/json',
+    }, token),
+    body: JSON.stringify({ message }),
+  });
+}
+
+export async function chatWithStudyArchitect(payload, token) {
+  return requestJson('/api/roadmap/architect-chat', {
+    method: 'POST',
+    headers: withAuthorization({
+      'Content-Type': 'application/json',
+    }, token),
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function finalizeRoadmapFromChat(payload, token) {
+  return requestJson('/api/roadmap/finalize-from-chat', {
+    method: 'POST',
+    headers: withAuthorization({
+      'Content-Type': 'application/json',
+    }, token),
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getRoadmapVersions(token) {
+  return requestJson('/api/roadmap/versions', {
+    headers: withAuthorization({}, token),
+  });
+}
+
+export async function restoreRoadmapVersion(version, token) {
+  return requestJson('/api/roadmap/restore-version', {
+    method: 'POST',
+    headers: withAuthorization({
+      'Content-Type': 'application/json',
+    }, token),
+    body: JSON.stringify({ version }),
+  });
+}
+
+
 

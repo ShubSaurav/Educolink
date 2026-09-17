@@ -33,7 +33,7 @@ import {
 } from 'react-icons/io5';
 import { jsPDF } from 'jspdf';
 import { FloatingParticles, GradientMesh } from '../components/SVGBackgrounds/SVGBackgrounds';
-import { analyzeSyllabus, generateFlowchartAI, generateMindmapAI } from '../services/api';
+import { analyzeSyllabus, generateFlowchartAI, generateMindmapAI, API_BASE_URL } from '../services/api';
 import {
   buildSyllabusVisualModel,
   downloadSvgAsset,
@@ -282,7 +282,7 @@ export default function VisualLabs() {
   const fetchAllRoadmaps = async () => {
     try {
       const token = localStorage.getItem('token') || '';
-      const res = await fetch('http://localhost:5001/api/roadmap/list', {
+      const res = await fetch(`${API_BASE_URL}/api/roadmap/list`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -298,7 +298,7 @@ export default function VisualLabs() {
     try {
       setRoadmapLoading(true);
       const token = localStorage.getItem('token') || '';
-      const res = await fetch(`http://localhost:5001/api/roadmap/activate/${roadmapId}`, {
+      const res = await fetch(`${API_BASE_URL}/api/roadmap/activate/${roadmapId}`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -327,7 +327,7 @@ export default function VisualLabs() {
       }
       setFinalizeLoading(true);
       const token = localStorage.getItem('token') || '';
-      const res = await fetch(`http://localhost:5001/api/roadmap/finalize/${id}`, {
+      const res = await fetch(`${API_BASE_URL}/api/roadmap/finalize/${id}`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -358,7 +358,7 @@ export default function VisualLabs() {
       }
       setFinalizeLoading(true);
       const token = localStorage.getItem('token') || '';
-      const res = await fetch(`http://localhost:5001/api/roadmap/re-design/${id}`, {
+      const res = await fetch(`${API_BASE_URL}/api/roadmap/re-design/${id}`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -382,7 +382,7 @@ export default function VisualLabs() {
   const deleteRoadmap = async (roadmapId) => {
     try {
       const token = localStorage.getItem('token') || '';
-      const res = await fetch(`http://localhost:5001/api/roadmap/${roadmapId}`, {
+      const res = await fetch(`${API_BASE_URL}/api/roadmap/${roadmapId}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -410,7 +410,7 @@ export default function VisualLabs() {
       
       if (!currentProfile.goal.trim()) return;
 
-      const res = await fetch('http://localhost:5001/api/roadmap/save-draft', {
+      const res = await fetch(`${API_BASE_URL}/api/roadmap/save-draft`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -437,7 +437,7 @@ export default function VisualLabs() {
     try {
       setRoadmapLoading(true);
       const token = localStorage.getItem('token') || '';
-      const res = await fetch('http://localhost:5001/api/roadmap', {
+      const res = await fetch(`${API_BASE_URL}/api/roadmap`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -461,7 +461,7 @@ export default function VisualLabs() {
       setRoadmapLoading(true);
       setMindmapLoadingPhase('Analyzing learning profile...');
       const token = localStorage.getItem('token') || '';
-      const res = await fetch('http://localhost:5001/api/roadmap/generate', {
+      const res = await fetch(`${API_BASE_URL}/api/roadmap/generate`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -638,7 +638,7 @@ export default function VisualLabs() {
       setRoadmapLoading(true);
       setMindmapLoadingPhase('Revising learning schedule...');
       const token = localStorage.getItem('token') || '';
-      const res = await fetch('http://localhost:5001/api/roadmap/revise', {
+      const res = await fetch(`${API_BASE_URL}/api/roadmap/revise`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -676,7 +676,7 @@ export default function VisualLabs() {
   const updateTaskProgress = async (taskId, progress) => {
     try {
       const token = localStorage.getItem('token') || '';
-      const res = await fetch('http://localhost:5001/api/roadmap/progress', {
+      const res = await fetch(`${API_BASE_URL}/api/roadmap/progress`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -704,7 +704,7 @@ export default function VisualLabs() {
 
     try {
       const token = localStorage.getItem('token') || '';
-      const res = await fetch('http://localhost:5001/api/roadmap/chat', {
+      const res = await fetch(`${API_BASE_URL}/api/roadmap/chat`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -729,7 +729,7 @@ export default function VisualLabs() {
     try {
       setRoadmapLoading(true);
       const token = localStorage.getItem('token') || '';
-      const res = await fetch('http://localhost:5001/api/roadmap/restore-version', {
+      const res = await fetch(`${API_BASE_URL}/api/roadmap/restore-version`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

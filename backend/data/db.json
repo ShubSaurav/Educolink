@@ -36,10 +36,10 @@
           "totalFocusMinutes": 0,
           "completedTaskCount": 1,
           "sosTodayCount": 0,
-          "lastActiveAt": "2026-08-18T17:50:06.946Z"
+          "lastActiveAt": "2026-09-17T05:53:19.687Z"
         }
       },
-      "updatedAt": "2026-08-18T17:50:06.978Z",
+      "updatedAt": "2026-09-17T05:53:19.718Z",
       "learnerCode": "WKGF2D29",
       "linkedLearnerIds": [],
       "subscription": {
@@ -601,6 +601,54 @@
         "lastOrderId": null,
         "lastVerifiedAt": null,
         "lastSyncedAt": "2026-08-14T04:35:09.612Z"
+      }
+    },
+    {
+      "id": "usr_cccc24d0-baeb-46e9-8af5-bed7b676b2fe",
+      "name": "Alex Learner",
+      "email": "alex.learner@example.com",
+      "role": "learner",
+      "learnerCode": "384NJA23",
+      "linkedWellwisherId": null,
+      "passwordHash": "$2a$10$fcop4NT7bI.zOkti4zrmrOfn8XvAI5pd/nAljkgPEyVMtFikzbn3m",
+      "authProvider": "local",
+      "createdAt": "2026-09-15T12:49:31.779Z",
+      "preferences": {
+        "theme": "light",
+        "focusMode": false,
+        "managedFocus": {
+          "status": "idle",
+          "durationMinutes": 45,
+          "pin": null,
+          "startedAt": null,
+          "updatedAt": null,
+          "updatedBy": null,
+          "message": ""
+        },
+        "learnerAnalytics": {
+          "totalFocusMinutes": 0,
+          "completedTaskCount": 0,
+          "sosTodayCount": 0,
+          "lastActiveAt": "2026-09-15T12:49:31.893Z"
+        }
+      },
+      "updatedAt": "2026-09-15T12:50:19.359Z",
+      "subscription": {
+        "tier": "premium",
+        "status": "active",
+        "planKey": "premium-monthly",
+        "planLabel": "Premium Monthly",
+        "interval": "month",
+        "currency": "INR",
+        "amount": 50,
+        "provider": "dev_bypass",
+        "currentPeriodEnd": "2027-09-15T12:50:19.359Z",
+        "purchasedAt": "2026-09-15T12:50:19.359Z",
+        "razorpayOrderId": null,
+        "razorpayPaymentId": null,
+        "lastOrderId": null,
+        "lastVerifiedAt": null,
+        "lastSyncedAt": "2026-09-15T12:50:19.359Z"
       }
     }
   ],
@@ -1263,6 +1311,30 @@
       "wellwisherId": "usr_fabeb17f-f1cf-4a0d-b5ff-d45050410830",
       "startedAt": "2026-08-18T17:50:07.004Z",
       "endedAt": "2026-08-18T17:50:16.437Z",
+      "actualDurationMinutes": 0
+    },
+    {
+      "id": "slog_26261156-7367-42e2-8ce5-70444b948234",
+      "learnerId": "usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7",
+      "wellwisherId": "usr_fabeb17f-f1cf-4a0d-b5ff-d45050410830",
+      "startedAt": "2026-09-15T10:50:15.104Z",
+      "endedAt": "2026-09-15T10:50:24.634Z",
+      "actualDurationMinutes": 0
+    },
+    {
+      "id": "slog_b3b40964-ab15-4fa2-b336-b57ab58a6a4d",
+      "learnerId": "usr_cccc24d0-baeb-46e9-8af5-bed7b676b2fe",
+      "wellwisherId": null,
+      "startedAt": "2026-09-15T12:49:31.983Z",
+      "endedAt": null,
+      "actualDurationMinutes": null
+    },
+    {
+      "id": "slog_0b384895-8fb9-4570-87b0-9e7043b64e33",
+      "learnerId": "usr_e40ef359-927c-4206-ad57-f0e5b2abfcc7",
+      "wellwisherId": "usr_fabeb17f-f1cf-4a0d-b5ff-d45050410830",
+      "startedAt": "2026-09-17T05:53:19.734Z",
+      "endedAt": "2026-09-17T05:53:26.453Z",
       "actualDurationMinutes": 0
     }
   ],
@@ -9904,6 +9976,2939 @@
           ]
         }
       ]
+    },
+    {
+      "id": "roadmap_kiuzvc1wk",
+      "userId": "usr_cccc24d0-baeb-46e9-8af5-bed7b676b2fe",
+      "goal": "Build and Deploy 3 Production-Ready Full Stack Web Applications",
+      "profile": {
+        "goal": "Build and Deploy 3 Production-Ready Full Stack Web Applications",
+        "subject": "Computer Science",
+        "currentLevel": "beginner",
+        "availableDays": 60,
+        "hoursPerDay": 2,
+        "preferredStudyStyle": [
+          "projects",
+          "practical"
+        ],
+        "schedule": {
+          "Monday": 2,
+          "Tuesday": 2,
+          "Wednesday": 2,
+          "Thursday": 2,
+          "Friday": 2,
+          "Saturday": 2,
+          "Sunday": 1
+        }
+      },
+      "currentVersion": 1,
+      "feasibilityScore": "🟢 Highly achievable",
+      "totalHours": 120,
+      "title": "Full Stack Web Development Foundations for 3 Apps",
+      "difficulty": "Beginner",
+      "phases": [
+        {
+          "id": "phase-1",
+          "title": "Front‑end Foundations",
+          "durationDays": 20,
+          "estimatedHours": 30,
+          "milestones": [
+            {
+              "id": "m1",
+              "title": "HTML, CSS, JavaScript Basics",
+              "topics": [
+                "HTML",
+                "CSS",
+                "JavaScript"
+              ],
+              "tasks": [
+                "Create a static personal portfolio site",
+                "Build an interactive to‑do list using vanilla JS"
+              ],
+              "estimatedHours": 15,
+              "outcome": "Understand core web markup, styling, and scripting"
+            },
+            {
+              "id": "m2",
+              "title": "Mini‑Project 1: Static Multi‑Page Site",
+              "topics": [
+                "Responsive Design",
+                "Flexbox/Grid"
+              ],
+              "tasks": [
+                "Design and implement a 3‑page responsive website",
+                "Deploy the site to GitHub Pages"
+              ],
+              "estimatedHours": 15,
+              "outcome": "Apply front‑end fundamentals in a complete project"
+            }
+          ]
+        },
+        {
+          "id": "phase-2",
+          "title": "React Fundamentals",
+          "durationDays": 15,
+          "estimatedHours": 30,
+          "milestones": [
+            {
+              "id": "m3",
+              "title": "React Basics",
+              "topics": [
+                "JSX",
+                "Components",
+                "State & Props",
+                "Hooks"
+              ],
+              "tasks": [
+                "Follow a React tutorial to build a counter app",
+                "Explore component composition and state management"
+              ],
+              "estimatedHours": 15,
+              "outcome": "Gain confidence with modern front‑end development using React"
+            },
+            {
+              "id": "m4",
+              "title": "Mini‑Project 2: React To‑Do App",
+              "topics": [
+                "React Router",
+                "Local Storage"
+              ],
+              "tasks": [
+                "Create a multi‑page to‑do application with routing",
+                "Persist data using browser local storage",
+                "Deploy to Netlify"
+              ],
+              "estimatedHours": 15,
+              "outcome": "Deliver a functional React application end‑to‑end"
+            }
+          ]
+        },
+        {
+          "id": "phase-3",
+          "title": "Back‑end Foundations",
+          "durationDays": 15,
+          "estimatedHours": 30,
+          "milestones": [
+            {
+              "id": "m5",
+              "title": "Node.js & Express Basics",
+              "topics": [
+                "Node.js",
+                "Express",
+                "REST APIs",
+                "Middleware"
+              ],
+              "tasks": [
+                "Build a simple JSON API with CRUD endpoints",
+                "Test API with Postman"
+              ],
+              "estimatedHours": 15,
+              "outcome": "Understand server‑side development and API design"
+            },
+            {
+              "id": "m6",
+              "title": "Mini‑Project 3: API for a Blog",
+              "topics": [
+                "Routing",
+                "Error Handling",
+                "CORS"
+              ],
+              "tasks": [
+                "Create a blog‑post API (create, read, update, delete)",
+                "Document endpoints with Swagger or similar"
+              ],
+              "estimatedHours": 15,
+              "outcome": "Produce a reusable back‑end service for later integration"
+            }
+          ]
+        },
+        {
+          "id": "phase-4",
+          "title": "Full‑Stack Integration & Deployment",
+          "durationDays": 20,
+          "estimatedHours": 30,
+          "milestones": [
+            {
+              "id": "m7",
+              "title": "MongoDB Basics & Integration",
+              "topics": [
+                "MongoDB",
+                "Mongoose",
+                "CRUD Operations"
+              ],
+              "tasks": [
+                "Set up a free MongoDB Atlas cluster",
+                "Connect Express server to MongoDB using Mongoose"
+              ],
+              "estimatedHours": 10,
+              "outcome": "Persist data in a NoSQL database from the back‑end"
+            },
+            {
+              "id": "m8",
+              "title": "Full‑Stack App A: Personal Portfolio with Blog",
+              "topics": [
+                "React",
+                "Express",
+                "MongoDB",
+                "JWT Auth"
+              ],
+              "tasks": [
+                "Integrate React front‑end with Express API",
+                "Implement user authentication (signup/login)",
+                "Create a blog section storing posts in MongoDB",
+                "Deploy front‑end to Vercel and back‑end to Render/Heroku"
+              ],
+              "estimatedHours": 10,
+              "outcome": "Deliver a complete production‑ready full‑stack web app"
+            },
+            {
+              "id": "m9",
+              "title": "Mini‑Projects B & C: Rapid Prototypes",
+              "topics": [
+                "API Consumption",
+                "State Management",
+                "Deployment"
+              ],
+              "tasks": [
+                "Build two additional small apps (e.g., a weather dashboard and a task tracker) reusing the same back‑end services",
+                "Deploy each app using the same hosting strategy"
+              ],
+              "estimatedHours": 10,
+              "outcome": "Demonstrate ability to spin up multiple production‑ready full‑stack applications efficiently"
+            }
+          ]
+        }
+      ],
+      "dailySchedule": [
+        {
+          "dayIndex": 1,
+          "date": "2026-09-17",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_5a5615d1",
+              "milestoneId": "m1",
+              "milestoneTitle": "HTML, CSS, JavaScript Basics",
+              "phaseId": "phase-1",
+              "phaseTitle": "Front‑end Foundations",
+              "label": "Create a static personal portfolio site",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 2,
+          "date": "2026-09-18",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_5a5615d1",
+              "milestoneId": "m1",
+              "milestoneTitle": "HTML, CSS, JavaScript Basics",
+              "phaseId": "phase-1",
+              "phaseTitle": "Front‑end Foundations",
+              "label": "Create a static personal portfolio site",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 3,
+          "date": "2026-09-19",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_5a5615d1",
+              "milestoneId": "m1",
+              "milestoneTitle": "HTML, CSS, JavaScript Basics",
+              "phaseId": "phase-1",
+              "phaseTitle": "Front‑end Foundations",
+              "label": "Create a static personal portfolio site",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 4,
+          "date": "2026-09-20",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1,
+          "tasks": [
+            {
+              "id": "task_5a5615d1",
+              "milestoneId": "m1",
+              "milestoneTitle": "HTML, CSS, JavaScript Basics",
+              "phaseId": "phase-1",
+              "phaseTitle": "Front‑end Foundations",
+              "label": "Create a static personal portfolio site",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 1
+            }
+          ]
+        },
+        {
+          "dayIndex": 5,
+          "date": "2026-09-21",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_5a5615d1",
+              "milestoneId": "m1",
+              "milestoneTitle": "HTML, CSS, JavaScript Basics",
+              "phaseId": "phase-1",
+              "phaseTitle": "Front‑end Foundations",
+              "label": "Create a static personal portfolio site",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            },
+            {
+              "id": "task_0e25d1fb",
+              "milestoneId": "m1",
+              "milestoneTitle": "HTML, CSS, JavaScript Basics",
+              "phaseId": "phase-1",
+              "phaseTitle": "Front‑end Foundations",
+              "label": "Build an interactive to‑do list using vanilla JS",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 6,
+          "date": "2026-09-22",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_0e25d1fb",
+              "milestoneId": "m1",
+              "milestoneTitle": "HTML, CSS, JavaScript Basics",
+              "phaseId": "phase-1",
+              "phaseTitle": "Front‑end Foundations",
+              "label": "Build an interactive to‑do list using vanilla JS",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 7,
+          "date": "2026-09-23",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_0e25d1fb",
+              "milestoneId": "m1",
+              "milestoneTitle": "HTML, CSS, JavaScript Basics",
+              "phaseId": "phase-1",
+              "phaseTitle": "Front‑end Foundations",
+              "label": "Build an interactive to‑do list using vanilla JS",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 8,
+          "date": "2026-09-24",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_0e25d1fb",
+              "milestoneId": "m1",
+              "milestoneTitle": "HTML, CSS, JavaScript Basics",
+              "phaseId": "phase-1",
+              "phaseTitle": "Front‑end Foundations",
+              "label": "Build an interactive to‑do list using vanilla JS",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 9,
+          "date": "2026-09-25",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_35a4e34d",
+              "milestoneId": "m2",
+              "milestoneTitle": "Mini‑Project 1: Static Multi‑Page Site",
+              "phaseId": "phase-1",
+              "phaseTitle": "Front‑end Foundations",
+              "label": "Design and implement a 3‑page responsive website",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 10,
+          "date": "2026-09-26",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_35a4e34d",
+              "milestoneId": "m2",
+              "milestoneTitle": "Mini‑Project 1: Static Multi‑Page Site",
+              "phaseId": "phase-1",
+              "phaseTitle": "Front‑end Foundations",
+              "label": "Design and implement a 3‑page responsive website",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 11,
+          "date": "2026-09-27",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1,
+          "tasks": [
+            {
+              "id": "task_35a4e34d",
+              "milestoneId": "m2",
+              "milestoneTitle": "Mini‑Project 1: Static Multi‑Page Site",
+              "phaseId": "phase-1",
+              "phaseTitle": "Front‑end Foundations",
+              "label": "Design and implement a 3‑page responsive website",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 1
+            }
+          ]
+        },
+        {
+          "dayIndex": 12,
+          "date": "2026-09-28",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_35a4e34d",
+              "milestoneId": "m2",
+              "milestoneTitle": "Mini‑Project 1: Static Multi‑Page Site",
+              "phaseId": "phase-1",
+              "phaseTitle": "Front‑end Foundations",
+              "label": "Design and implement a 3‑page responsive website",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 13,
+          "date": "2026-09-29",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_35a4e34d",
+              "milestoneId": "m2",
+              "milestoneTitle": "Mini‑Project 1: Static Multi‑Page Site",
+              "phaseId": "phase-1",
+              "phaseTitle": "Front‑end Foundations",
+              "label": "Design and implement a 3‑page responsive website",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            },
+            {
+              "id": "task_5c860645",
+              "milestoneId": "m2",
+              "milestoneTitle": "Mini‑Project 1: Static Multi‑Page Site",
+              "phaseId": "phase-1",
+              "phaseTitle": "Front‑end Foundations",
+              "label": "Deploy the site to GitHub Pages",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 14,
+          "date": "2026-09-30",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_5c860645",
+              "milestoneId": "m2",
+              "milestoneTitle": "Mini‑Project 1: Static Multi‑Page Site",
+              "phaseId": "phase-1",
+              "phaseTitle": "Front‑end Foundations",
+              "label": "Deploy the site to GitHub Pages",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 15,
+          "date": "2026-10-01",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_5c860645",
+              "milestoneId": "m2",
+              "milestoneTitle": "Mini‑Project 1: Static Multi‑Page Site",
+              "phaseId": "phase-1",
+              "phaseTitle": "Front‑end Foundations",
+              "label": "Deploy the site to GitHub Pages",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 16,
+          "date": "2026-10-02",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_5c860645",
+              "milestoneId": "m2",
+              "milestoneTitle": "Mini‑Project 1: Static Multi‑Page Site",
+              "phaseId": "phase-1",
+              "phaseTitle": "Front‑end Foundations",
+              "label": "Deploy the site to GitHub Pages",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 17,
+          "date": "2026-10-03",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_abfb9ce5",
+              "milestoneId": "m3",
+              "milestoneTitle": "React Basics",
+              "phaseId": "phase-2",
+              "phaseTitle": "React Fundamentals",
+              "label": "Follow a React tutorial to build a counter app",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 18,
+          "date": "2026-10-04",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1,
+          "tasks": [
+            {
+              "id": "task_abfb9ce5",
+              "milestoneId": "m3",
+              "milestoneTitle": "React Basics",
+              "phaseId": "phase-2",
+              "phaseTitle": "React Fundamentals",
+              "label": "Follow a React tutorial to build a counter app",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 1
+            }
+          ]
+        },
+        {
+          "dayIndex": 19,
+          "date": "2026-10-05",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_abfb9ce5",
+              "milestoneId": "m3",
+              "milestoneTitle": "React Basics",
+              "phaseId": "phase-2",
+              "phaseTitle": "React Fundamentals",
+              "label": "Follow a React tutorial to build a counter app",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 20,
+          "date": "2026-10-06",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_abfb9ce5",
+              "milestoneId": "m3",
+              "milestoneTitle": "React Basics",
+              "phaseId": "phase-2",
+              "phaseTitle": "React Fundamentals",
+              "label": "Follow a React tutorial to build a counter app",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 21,
+          "date": "2026-10-07",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_abfb9ce5",
+              "milestoneId": "m3",
+              "milestoneTitle": "React Basics",
+              "phaseId": "phase-2",
+              "phaseTitle": "React Fundamentals",
+              "label": "Follow a React tutorial to build a counter app",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            },
+            {
+              "id": "task_3cf22cfc",
+              "milestoneId": "m3",
+              "milestoneTitle": "React Basics",
+              "phaseId": "phase-2",
+              "phaseTitle": "React Fundamentals",
+              "label": "Explore component composition and state management",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 22,
+          "date": "2026-10-08",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_3cf22cfc",
+              "milestoneId": "m3",
+              "milestoneTitle": "React Basics",
+              "phaseId": "phase-2",
+              "phaseTitle": "React Fundamentals",
+              "label": "Explore component composition and state management",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 23,
+          "date": "2026-10-09",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_3cf22cfc",
+              "milestoneId": "m3",
+              "milestoneTitle": "React Basics",
+              "phaseId": "phase-2",
+              "phaseTitle": "React Fundamentals",
+              "label": "Explore component composition and state management",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 24,
+          "date": "2026-10-10",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_3cf22cfc",
+              "milestoneId": "m3",
+              "milestoneTitle": "React Basics",
+              "phaseId": "phase-2",
+              "phaseTitle": "React Fundamentals",
+              "label": "Explore component composition and state management",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 25,
+          "date": "2026-10-11",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1,
+          "tasks": [
+            {
+              "id": "task_11f34f09",
+              "milestoneId": "m4",
+              "milestoneTitle": "Mini‑Project 2: React To‑Do App",
+              "phaseId": "phase-2",
+              "phaseTitle": "React Fundamentals",
+              "label": "Create a multi‑page to‑do application with routing",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1
+            }
+          ]
+        },
+        {
+          "dayIndex": 26,
+          "date": "2026-10-12",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_11f34f09",
+              "milestoneId": "m4",
+              "milestoneTitle": "Mini‑Project 2: React To‑Do App",
+              "phaseId": "phase-2",
+              "phaseTitle": "React Fundamentals",
+              "label": "Create a multi‑page to‑do application with routing",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 27,
+          "date": "2026-10-13",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_11f34f09",
+              "milestoneId": "m4",
+              "milestoneTitle": "Mini‑Project 2: React To‑Do App",
+              "phaseId": "phase-2",
+              "phaseTitle": "React Fundamentals",
+              "label": "Create a multi‑page to‑do application with routing",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 28,
+          "date": "2026-10-14",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_1b394f39",
+              "milestoneId": "m4",
+              "milestoneTitle": "Mini‑Project 2: React To‑Do App",
+              "phaseId": "phase-2",
+              "phaseTitle": "React Fundamentals",
+              "label": "Persist data using browser local storage",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 29,
+          "date": "2026-10-15",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_1b394f39",
+              "milestoneId": "m4",
+              "milestoneTitle": "Mini‑Project 2: React To‑Do App",
+              "phaseId": "phase-2",
+              "phaseTitle": "React Fundamentals",
+              "label": "Persist data using browser local storage",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 30,
+          "date": "2026-10-16",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_1b394f39",
+              "milestoneId": "m4",
+              "milestoneTitle": "Mini‑Project 2: React To‑Do App",
+              "phaseId": "phase-2",
+              "phaseTitle": "React Fundamentals",
+              "label": "Persist data using browser local storage",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1
+            },
+            {
+              "id": "task_a8cb7bf3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Mini‑Project 2: React To‑Do App",
+              "phaseId": "phase-2",
+              "phaseTitle": "React Fundamentals",
+              "label": "Deploy to Netlify",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1
+            }
+          ]
+        },
+        {
+          "dayIndex": 31,
+          "date": "2026-10-17",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_a8cb7bf3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Mini‑Project 2: React To‑Do App",
+              "phaseId": "phase-2",
+              "phaseTitle": "React Fundamentals",
+              "label": "Deploy to Netlify",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 32,
+          "date": "2026-10-18",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1,
+          "tasks": [
+            {
+              "id": "task_a8cb7bf3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Mini‑Project 2: React To‑Do App",
+              "phaseId": "phase-2",
+              "phaseTitle": "React Fundamentals",
+              "label": "Deploy to Netlify",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1
+            }
+          ]
+        },
+        {
+          "dayIndex": 33,
+          "date": "2026-10-19",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_a8cb7bf3",
+              "milestoneId": "m4",
+              "milestoneTitle": "Mini‑Project 2: React To‑Do App",
+              "phaseId": "phase-2",
+              "phaseTitle": "React Fundamentals",
+              "label": "Deploy to Netlify",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1
+            },
+            {
+              "id": "task_a18701fc",
+              "milestoneId": "m5",
+              "milestoneTitle": "Node.js & Express Basics",
+              "phaseId": "phase-3",
+              "phaseTitle": "Back‑end Foundations",
+              "label": "Build a simple JSON API with CRUD endpoints",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 1
+            }
+          ]
+        },
+        {
+          "dayIndex": 34,
+          "date": "2026-10-20",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_a18701fc",
+              "milestoneId": "m5",
+              "milestoneTitle": "Node.js & Express Basics",
+              "phaseId": "phase-3",
+              "phaseTitle": "Back‑end Foundations",
+              "label": "Build a simple JSON API with CRUD endpoints",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 35,
+          "date": "2026-10-21",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_a18701fc",
+              "milestoneId": "m5",
+              "milestoneTitle": "Node.js & Express Basics",
+              "phaseId": "phase-3",
+              "phaseTitle": "Back‑end Foundations",
+              "label": "Build a simple JSON API with CRUD endpoints",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 36,
+          "date": "2026-10-22",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_a18701fc",
+              "milestoneId": "m5",
+              "milestoneTitle": "Node.js & Express Basics",
+              "phaseId": "phase-3",
+              "phaseTitle": "Back‑end Foundations",
+              "label": "Build a simple JSON API with CRUD endpoints",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 37,
+          "date": "2026-10-23",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_a18701fc",
+              "milestoneId": "m5",
+              "milestoneTitle": "Node.js & Express Basics",
+              "phaseId": "phase-3",
+              "phaseTitle": "Back‑end Foundations",
+              "label": "Build a simple JSON API with CRUD endpoints",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            },
+            {
+              "id": "task_970c8491",
+              "milestoneId": "m5",
+              "milestoneTitle": "Node.js & Express Basics",
+              "phaseId": "phase-3",
+              "phaseTitle": "Back‑end Foundations",
+              "label": "Test API with Postman",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 38,
+          "date": "2026-10-24",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_970c8491",
+              "milestoneId": "m5",
+              "milestoneTitle": "Node.js & Express Basics",
+              "phaseId": "phase-3",
+              "phaseTitle": "Back‑end Foundations",
+              "label": "Test API with Postman",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 39,
+          "date": "2026-10-25",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1,
+          "tasks": [
+            {
+              "id": "task_970c8491",
+              "milestoneId": "m5",
+              "milestoneTitle": "Node.js & Express Basics",
+              "phaseId": "phase-3",
+              "phaseTitle": "Back‑end Foundations",
+              "label": "Test API with Postman",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 1
+            }
+          ]
+        },
+        {
+          "dayIndex": 40,
+          "date": "2026-10-26",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_970c8491",
+              "milestoneId": "m5",
+              "milestoneTitle": "Node.js & Express Basics",
+              "phaseId": "phase-3",
+              "phaseTitle": "Back‑end Foundations",
+              "label": "Test API with Postman",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 41,
+          "date": "2026-10-27",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_970c8491",
+              "milestoneId": "m5",
+              "milestoneTitle": "Node.js & Express Basics",
+              "phaseId": "phase-3",
+              "phaseTitle": "Back‑end Foundations",
+              "label": "Test API with Postman",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 1
+            },
+            {
+              "id": "task_29971e83",
+              "milestoneId": "m6",
+              "milestoneTitle": "Mini‑Project 3: API for a Blog",
+              "phaseId": "phase-3",
+              "phaseTitle": "Back‑end Foundations",
+              "label": "Create a blog‑post API (create, read, update, delete)",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 1
+            }
+          ]
+        },
+        {
+          "dayIndex": 42,
+          "date": "2026-10-28",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_29971e83",
+              "milestoneId": "m6",
+              "milestoneTitle": "Mini‑Project 3: API for a Blog",
+              "phaseId": "phase-3",
+              "phaseTitle": "Back‑end Foundations",
+              "label": "Create a blog‑post API (create, read, update, delete)",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 43,
+          "date": "2026-10-29",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_29971e83",
+              "milestoneId": "m6",
+              "milestoneTitle": "Mini‑Project 3: API for a Blog",
+              "phaseId": "phase-3",
+              "phaseTitle": "Back‑end Foundations",
+              "label": "Create a blog‑post API (create, read, update, delete)",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 44,
+          "date": "2026-10-30",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_29971e83",
+              "milestoneId": "m6",
+              "milestoneTitle": "Mini‑Project 3: API for a Blog",
+              "phaseId": "phase-3",
+              "phaseTitle": "Back‑end Foundations",
+              "label": "Create a blog‑post API (create, read, update, delete)",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 45,
+          "date": "2026-10-31",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_29971e83",
+              "milestoneId": "m6",
+              "milestoneTitle": "Mini‑Project 3: API for a Blog",
+              "phaseId": "phase-3",
+              "phaseTitle": "Back‑end Foundations",
+              "label": "Create a blog‑post API (create, read, update, delete)",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            },
+            {
+              "id": "task_e80f28eb",
+              "milestoneId": "m6",
+              "milestoneTitle": "Mini‑Project 3: API for a Blog",
+              "phaseId": "phase-3",
+              "phaseTitle": "Back‑end Foundations",
+              "label": "Document endpoints with Swagger or similar",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 46,
+          "date": "2026-11-01",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1,
+          "tasks": [
+            {
+              "id": "task_e80f28eb",
+              "milestoneId": "m6",
+              "milestoneTitle": "Mini‑Project 3: API for a Blog",
+              "phaseId": "phase-3",
+              "phaseTitle": "Back‑end Foundations",
+              "label": "Document endpoints with Swagger or similar",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 1
+            }
+          ]
+        },
+        {
+          "dayIndex": 47,
+          "date": "2026-11-02",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_e80f28eb",
+              "milestoneId": "m6",
+              "milestoneTitle": "Mini‑Project 3: API for a Blog",
+              "phaseId": "phase-3",
+              "phaseTitle": "Back‑end Foundations",
+              "label": "Document endpoints with Swagger or similar",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 48,
+          "date": "2026-11-03",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_e80f28eb",
+              "milestoneId": "m6",
+              "milestoneTitle": "Mini‑Project 3: API for a Blog",
+              "phaseId": "phase-3",
+              "phaseTitle": "Back‑end Foundations",
+              "label": "Document endpoints with Swagger or similar",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 49,
+          "date": "2026-11-04",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_e80f28eb",
+              "milestoneId": "m6",
+              "milestoneTitle": "Mini‑Project 3: API for a Blog",
+              "phaseId": "phase-3",
+              "phaseTitle": "Back‑end Foundations",
+              "label": "Document endpoints with Swagger or similar",
+              "estimatedHours": 7.5,
+              "progress": "pending",
+              "scheduledHours": 1
+            },
+            {
+              "id": "task_240cfb69",
+              "milestoneId": "m7",
+              "milestoneTitle": "MongoDB Basics & Integration",
+              "phaseId": "phase-4",
+              "phaseTitle": "Full‑Stack Integration & Deployment",
+              "label": "Set up a free MongoDB Atlas cluster",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1
+            }
+          ]
+        },
+        {
+          "dayIndex": 50,
+          "date": "2026-11-05",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_240cfb69",
+              "milestoneId": "m7",
+              "milestoneTitle": "MongoDB Basics & Integration",
+              "phaseId": "phase-4",
+              "phaseTitle": "Full‑Stack Integration & Deployment",
+              "label": "Set up a free MongoDB Atlas cluster",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 51,
+          "date": "2026-11-06",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_240cfb69",
+              "milestoneId": "m7",
+              "milestoneTitle": "MongoDB Basics & Integration",
+              "phaseId": "phase-4",
+              "phaseTitle": "Full‑Stack Integration & Deployment",
+              "label": "Set up a free MongoDB Atlas cluster",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 52,
+          "date": "2026-11-07",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_c8a82f0d",
+              "milestoneId": "m7",
+              "milestoneTitle": "MongoDB Basics & Integration",
+              "phaseId": "phase-4",
+              "phaseTitle": "Full‑Stack Integration & Deployment",
+              "label": "Connect Express server to MongoDB using Mongoose",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 53,
+          "date": "2026-11-08",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1,
+          "tasks": [
+            {
+              "id": "task_c8a82f0d",
+              "milestoneId": "m7",
+              "milestoneTitle": "MongoDB Basics & Integration",
+              "phaseId": "phase-4",
+              "phaseTitle": "Full‑Stack Integration & Deployment",
+              "label": "Connect Express server to MongoDB using Mongoose",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1
+            }
+          ]
+        },
+        {
+          "dayIndex": 54,
+          "date": "2026-11-09",
+          "dayOfWeek": "Monday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_c8a82f0d",
+              "milestoneId": "m7",
+              "milestoneTitle": "MongoDB Basics & Integration",
+              "phaseId": "phase-4",
+              "phaseTitle": "Full‑Stack Integration & Deployment",
+              "label": "Connect Express server to MongoDB using Mongoose",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 55,
+          "date": "2026-11-10",
+          "dayOfWeek": "Tuesday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_1684068e",
+              "milestoneId": "m8",
+              "milestoneTitle": "Full‑Stack App A: Personal Portfolio with Blog",
+              "phaseId": "phase-4",
+              "phaseTitle": "Full‑Stack Integration & Deployment",
+              "label": "Integrate React front‑end with Express API",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 56,
+          "date": "2026-11-11",
+          "dayOfWeek": "Wednesday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_1684068e",
+              "milestoneId": "m8",
+              "milestoneTitle": "Full‑Stack App A: Personal Portfolio with Blog",
+              "phaseId": "phase-4",
+              "phaseTitle": "Full‑Stack Integration & Deployment",
+              "label": "Integrate React front‑end with Express API",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            },
+            {
+              "id": "task_b8bed2b7",
+              "milestoneId": "m8",
+              "milestoneTitle": "Full‑Stack App A: Personal Portfolio with Blog",
+              "phaseId": "phase-4",
+              "phaseTitle": "Full‑Stack Integration & Deployment",
+              "label": "Implement user authentication (signup/login)",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 57,
+          "date": "2026-11-12",
+          "dayOfWeek": "Thursday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_b8bed2b7",
+              "milestoneId": "m8",
+              "milestoneTitle": "Full‑Stack App A: Personal Portfolio with Blog",
+              "phaseId": "phase-4",
+              "phaseTitle": "Full‑Stack Integration & Deployment",
+              "label": "Implement user authentication (signup/login)",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1
+            },
+            {
+              "id": "task_f05ac787",
+              "milestoneId": "m8",
+              "milestoneTitle": "Full‑Stack App A: Personal Portfolio with Blog",
+              "phaseId": "phase-4",
+              "phaseTitle": "Full‑Stack Integration & Deployment",
+              "label": "Create a blog section storing posts in MongoDB",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1
+            }
+          ]
+        },
+        {
+          "dayIndex": 58,
+          "date": "2026-11-13",
+          "dayOfWeek": "Friday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_f05ac787",
+              "milestoneId": "m8",
+              "milestoneTitle": "Full‑Stack App A: Personal Portfolio with Blog",
+              "phaseId": "phase-4",
+              "phaseTitle": "Full‑Stack Integration & Deployment",
+              "label": "Create a blog section storing posts in MongoDB",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 1.5
+            },
+            {
+              "id": "task_57a25e7a",
+              "milestoneId": "m8",
+              "milestoneTitle": "Full‑Stack App A: Personal Portfolio with Blog",
+              "phaseId": "phase-4",
+              "phaseTitle": "Full‑Stack Integration & Deployment",
+              "label": "Deploy front‑end to Vercel and back‑end to Render/Heroku",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 0.5
+            }
+          ]
+        },
+        {
+          "dayIndex": 59,
+          "date": "2026-11-14",
+          "dayOfWeek": "Saturday",
+          "hoursLimit": 2,
+          "tasks": [
+            {
+              "id": "task_57a25e7a",
+              "milestoneId": "m8",
+              "milestoneTitle": "Full‑Stack App A: Personal Portfolio with Blog",
+              "phaseId": "phase-4",
+              "phaseTitle": "Full‑Stack Integration & Deployment",
+              "label": "Deploy front‑end to Vercel and back‑end to Render/Heroku",
+              "estimatedHours": 2.5,
+              "progress": "pending",
+              "scheduledHours": 2
+            }
+          ]
+        },
+        {
+          "dayIndex": 60,
+          "date": "2026-11-15",
+          "dayOfWeek": "Sunday",
+          "hoursLimit": 1,
+          "tasks": [
+            {
+              "id": "task_862e0f99",
+              "milestoneId": "m9",
+              "milestoneTitle": "Mini‑Projects B & C: Rapid Prototypes",
+              "phaseId": "phase-4",
+              "phaseTitle": "Full‑Stack Integration & Deployment",
+              "label": "Build two additional small apps (e.g., a weather dashboard and a task tracker) reusing the same back‑end services",
+              "estimatedHours": 5,
+              "progress": "pending",
+              "scheduledHours": 1
+            }
+          ]
+        }
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "createdAt": "2026-09-17T06:13:14.767Z",
+          "title": "Full Stack Web Development Foundations for 3 Apps",
+          "phases": [
+            {
+              "id": "phase-1",
+              "title": "Front‑end Foundations",
+              "durationDays": 20,
+              "estimatedHours": 30,
+              "milestones": [
+                {
+                  "id": "m1",
+                  "title": "HTML, CSS, JavaScript Basics",
+                  "topics": [
+                    "HTML",
+                    "CSS",
+                    "JavaScript"
+                  ],
+                  "tasks": [
+                    "Create a static personal portfolio site",
+                    "Build an interactive to‑do list using vanilla JS"
+                  ],
+                  "estimatedHours": 15,
+                  "outcome": "Understand core web markup, styling, and scripting"
+                },
+                {
+                  "id": "m2",
+                  "title": "Mini‑Project 1: Static Multi‑Page Site",
+                  "topics": [
+                    "Responsive Design",
+                    "Flexbox/Grid"
+                  ],
+                  "tasks": [
+                    "Design and implement a 3‑page responsive website",
+                    "Deploy the site to GitHub Pages"
+                  ],
+                  "estimatedHours": 15,
+                  "outcome": "Apply front‑end fundamentals in a complete project"
+                }
+              ]
+            },
+            {
+              "id": "phase-2",
+              "title": "React Fundamentals",
+              "durationDays": 15,
+              "estimatedHours": 30,
+              "milestones": [
+                {
+                  "id": "m3",
+                  "title": "React Basics",
+                  "topics": [
+                    "JSX",
+                    "Components",
+                    "State & Props",
+                    "Hooks"
+                  ],
+                  "tasks": [
+                    "Follow a React tutorial to build a counter app",
+                    "Explore component composition and state management"
+                  ],
+                  "estimatedHours": 15,
+                  "outcome": "Gain confidence with modern front‑end development using React"
+                },
+                {
+                  "id": "m4",
+                  "title": "Mini‑Project 2: React To‑Do App",
+                  "topics": [
+                    "React Router",
+                    "Local Storage"
+                  ],
+                  "tasks": [
+                    "Create a multi‑page to‑do application with routing",
+                    "Persist data using browser local storage",
+                    "Deploy to Netlify"
+                  ],
+                  "estimatedHours": 15,
+                  "outcome": "Deliver a functional React application end‑to‑end"
+                }
+              ]
+            },
+            {
+              "id": "phase-3",
+              "title": "Back‑end Foundations",
+              "durationDays": 15,
+              "estimatedHours": 30,
+              "milestones": [
+                {
+                  "id": "m5",
+                  "title": "Node.js & Express Basics",
+                  "topics": [
+                    "Node.js",
+                    "Express",
+                    "REST APIs",
+                    "Middleware"
+                  ],
+                  "tasks": [
+                    "Build a simple JSON API with CRUD endpoints",
+                    "Test API with Postman"
+                  ],
+                  "estimatedHours": 15,
+                  "outcome": "Understand server‑side development and API design"
+                },
+                {
+                  "id": "m6",
+                  "title": "Mini‑Project 3: API for a Blog",
+                  "topics": [
+                    "Routing",
+                    "Error Handling",
+                    "CORS"
+                  ],
+                  "tasks": [
+                    "Create a blog‑post API (create, read, update, delete)",
+                    "Document endpoints with Swagger or similar"
+                  ],
+                  "estimatedHours": 15,
+                  "outcome": "Produce a reusable back‑end service for later integration"
+                }
+              ]
+            },
+            {
+              "id": "phase-4",
+              "title": "Full‑Stack Integration & Deployment",
+              "durationDays": 20,
+              "estimatedHours": 30,
+              "milestones": [
+                {
+                  "id": "m7",
+                  "title": "MongoDB Basics & Integration",
+                  "topics": [
+                    "MongoDB",
+                    "Mongoose",
+                    "CRUD Operations"
+                  ],
+                  "tasks": [
+                    "Set up a free MongoDB Atlas cluster",
+                    "Connect Express server to MongoDB using Mongoose"
+                  ],
+                  "estimatedHours": 10,
+                  "outcome": "Persist data in a NoSQL database from the back‑end"
+                },
+                {
+                  "id": "m8",
+                  "title": "Full‑Stack App A: Personal Portfolio with Blog",
+                  "topics": [
+                    "React",
+                    "Express",
+                    "MongoDB",
+                    "JWT Auth"
+                  ],
+                  "tasks": [
+                    "Integrate React front‑end with Express API",
+                    "Implement user authentication (signup/login)",
+                    "Create a blog section storing posts in MongoDB",
+                    "Deploy front‑end to Vercel and back‑end to Render/Heroku"
+                  ],
+                  "estimatedHours": 10,
+                  "outcome": "Deliver a complete production‑ready full‑stack web app"
+                },
+                {
+                  "id": "m9",
+                  "title": "Mini‑Projects B & C: Rapid Prototypes",
+                  "topics": [
+                    "API Consumption",
+                    "State Management",
+                    "Deployment"
+                  ],
+                  "tasks": [
+                    "Build two additional small apps (e.g., a weather dashboard and a task tracker) reusing the same back‑end services",
+                    "Deploy each app using the same hosting strategy"
+                  ],
+                  "estimatedHours": 10,
+                  "outcome": "Demonstrate ability to spin up multiple production‑ready full‑stack applications efficiently"
+                }
+              ]
+            }
+          ],
+          "dailySchedule": [
+            {
+              "dayIndex": 1,
+              "date": "2026-09-17",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_5a5615d1",
+                  "milestoneId": "m1",
+                  "milestoneTitle": "HTML, CSS, JavaScript Basics",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Front‑end Foundations",
+                  "label": "Create a static personal portfolio site",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 2,
+              "date": "2026-09-18",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_5a5615d1",
+                  "milestoneId": "m1",
+                  "milestoneTitle": "HTML, CSS, JavaScript Basics",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Front‑end Foundations",
+                  "label": "Create a static personal portfolio site",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 3,
+              "date": "2026-09-19",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_5a5615d1",
+                  "milestoneId": "m1",
+                  "milestoneTitle": "HTML, CSS, JavaScript Basics",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Front‑end Foundations",
+                  "label": "Create a static personal portfolio site",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 4,
+              "date": "2026-09-20",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1,
+              "tasks": [
+                {
+                  "id": "task_5a5615d1",
+                  "milestoneId": "m1",
+                  "milestoneTitle": "HTML, CSS, JavaScript Basics",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Front‑end Foundations",
+                  "label": "Create a static personal portfolio site",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                }
+              ]
+            },
+            {
+              "dayIndex": 5,
+              "date": "2026-09-21",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_5a5615d1",
+                  "milestoneId": "m1",
+                  "milestoneTitle": "HTML, CSS, JavaScript Basics",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Front‑end Foundations",
+                  "label": "Create a static personal portfolio site",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                },
+                {
+                  "id": "task_0e25d1fb",
+                  "milestoneId": "m1",
+                  "milestoneTitle": "HTML, CSS, JavaScript Basics",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Front‑end Foundations",
+                  "label": "Build an interactive to‑do list using vanilla JS",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 6,
+              "date": "2026-09-22",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_0e25d1fb",
+                  "milestoneId": "m1",
+                  "milestoneTitle": "HTML, CSS, JavaScript Basics",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Front‑end Foundations",
+                  "label": "Build an interactive to‑do list using vanilla JS",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 7,
+              "date": "2026-09-23",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_0e25d1fb",
+                  "milestoneId": "m1",
+                  "milestoneTitle": "HTML, CSS, JavaScript Basics",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Front‑end Foundations",
+                  "label": "Build an interactive to‑do list using vanilla JS",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 8,
+              "date": "2026-09-24",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_0e25d1fb",
+                  "milestoneId": "m1",
+                  "milestoneTitle": "HTML, CSS, JavaScript Basics",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Front‑end Foundations",
+                  "label": "Build an interactive to‑do list using vanilla JS",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 9,
+              "date": "2026-09-25",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_35a4e34d",
+                  "milestoneId": "m2",
+                  "milestoneTitle": "Mini‑Project 1: Static Multi‑Page Site",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Front‑end Foundations",
+                  "label": "Design and implement a 3‑page responsive website",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 10,
+              "date": "2026-09-26",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_35a4e34d",
+                  "milestoneId": "m2",
+                  "milestoneTitle": "Mini‑Project 1: Static Multi‑Page Site",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Front‑end Foundations",
+                  "label": "Design and implement a 3‑page responsive website",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 11,
+              "date": "2026-09-27",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1,
+              "tasks": [
+                {
+                  "id": "task_35a4e34d",
+                  "milestoneId": "m2",
+                  "milestoneTitle": "Mini‑Project 1: Static Multi‑Page Site",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Front‑end Foundations",
+                  "label": "Design and implement a 3‑page responsive website",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                }
+              ]
+            },
+            {
+              "dayIndex": 12,
+              "date": "2026-09-28",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_35a4e34d",
+                  "milestoneId": "m2",
+                  "milestoneTitle": "Mini‑Project 1: Static Multi‑Page Site",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Front‑end Foundations",
+                  "label": "Design and implement a 3‑page responsive website",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 13,
+              "date": "2026-09-29",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_35a4e34d",
+                  "milestoneId": "m2",
+                  "milestoneTitle": "Mini‑Project 1: Static Multi‑Page Site",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Front‑end Foundations",
+                  "label": "Design and implement a 3‑page responsive website",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                },
+                {
+                  "id": "task_5c860645",
+                  "milestoneId": "m2",
+                  "milestoneTitle": "Mini‑Project 1: Static Multi‑Page Site",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Front‑end Foundations",
+                  "label": "Deploy the site to GitHub Pages",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 14,
+              "date": "2026-09-30",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_5c860645",
+                  "milestoneId": "m2",
+                  "milestoneTitle": "Mini‑Project 1: Static Multi‑Page Site",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Front‑end Foundations",
+                  "label": "Deploy the site to GitHub Pages",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 15,
+              "date": "2026-10-01",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_5c860645",
+                  "milestoneId": "m2",
+                  "milestoneTitle": "Mini‑Project 1: Static Multi‑Page Site",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Front‑end Foundations",
+                  "label": "Deploy the site to GitHub Pages",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 16,
+              "date": "2026-10-02",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_5c860645",
+                  "milestoneId": "m2",
+                  "milestoneTitle": "Mini‑Project 1: Static Multi‑Page Site",
+                  "phaseId": "phase-1",
+                  "phaseTitle": "Front‑end Foundations",
+                  "label": "Deploy the site to GitHub Pages",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 17,
+              "date": "2026-10-03",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_abfb9ce5",
+                  "milestoneId": "m3",
+                  "milestoneTitle": "React Basics",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "React Fundamentals",
+                  "label": "Follow a React tutorial to build a counter app",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 18,
+              "date": "2026-10-04",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1,
+              "tasks": [
+                {
+                  "id": "task_abfb9ce5",
+                  "milestoneId": "m3",
+                  "milestoneTitle": "React Basics",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "React Fundamentals",
+                  "label": "Follow a React tutorial to build a counter app",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                }
+              ]
+            },
+            {
+              "dayIndex": 19,
+              "date": "2026-10-05",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_abfb9ce5",
+                  "milestoneId": "m3",
+                  "milestoneTitle": "React Basics",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "React Fundamentals",
+                  "label": "Follow a React tutorial to build a counter app",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 20,
+              "date": "2026-10-06",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_abfb9ce5",
+                  "milestoneId": "m3",
+                  "milestoneTitle": "React Basics",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "React Fundamentals",
+                  "label": "Follow a React tutorial to build a counter app",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 21,
+              "date": "2026-10-07",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_abfb9ce5",
+                  "milestoneId": "m3",
+                  "milestoneTitle": "React Basics",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "React Fundamentals",
+                  "label": "Follow a React tutorial to build a counter app",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                },
+                {
+                  "id": "task_3cf22cfc",
+                  "milestoneId": "m3",
+                  "milestoneTitle": "React Basics",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "React Fundamentals",
+                  "label": "Explore component composition and state management",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 22,
+              "date": "2026-10-08",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_3cf22cfc",
+                  "milestoneId": "m3",
+                  "milestoneTitle": "React Basics",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "React Fundamentals",
+                  "label": "Explore component composition and state management",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 23,
+              "date": "2026-10-09",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_3cf22cfc",
+                  "milestoneId": "m3",
+                  "milestoneTitle": "React Basics",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "React Fundamentals",
+                  "label": "Explore component composition and state management",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 24,
+              "date": "2026-10-10",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_3cf22cfc",
+                  "milestoneId": "m3",
+                  "milestoneTitle": "React Basics",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "React Fundamentals",
+                  "label": "Explore component composition and state management",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 25,
+              "date": "2026-10-11",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1,
+              "tasks": [
+                {
+                  "id": "task_11f34f09",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Mini‑Project 2: React To‑Do App",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "React Fundamentals",
+                  "label": "Create a multi‑page to‑do application with routing",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                }
+              ]
+            },
+            {
+              "dayIndex": 26,
+              "date": "2026-10-12",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_11f34f09",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Mini‑Project 2: React To‑Do App",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "React Fundamentals",
+                  "label": "Create a multi‑page to‑do application with routing",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 27,
+              "date": "2026-10-13",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_11f34f09",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Mini‑Project 2: React To‑Do App",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "React Fundamentals",
+                  "label": "Create a multi‑page to‑do application with routing",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 28,
+              "date": "2026-10-14",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_1b394f39",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Mini‑Project 2: React To‑Do App",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "React Fundamentals",
+                  "label": "Persist data using browser local storage",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 29,
+              "date": "2026-10-15",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_1b394f39",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Mini‑Project 2: React To‑Do App",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "React Fundamentals",
+                  "label": "Persist data using browser local storage",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 30,
+              "date": "2026-10-16",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_1b394f39",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Mini‑Project 2: React To‑Do App",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "React Fundamentals",
+                  "label": "Persist data using browser local storage",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                },
+                {
+                  "id": "task_a8cb7bf3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Mini‑Project 2: React To‑Do App",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "React Fundamentals",
+                  "label": "Deploy to Netlify",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                }
+              ]
+            },
+            {
+              "dayIndex": 31,
+              "date": "2026-10-17",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_a8cb7bf3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Mini‑Project 2: React To‑Do App",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "React Fundamentals",
+                  "label": "Deploy to Netlify",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 32,
+              "date": "2026-10-18",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1,
+              "tasks": [
+                {
+                  "id": "task_a8cb7bf3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Mini‑Project 2: React To‑Do App",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "React Fundamentals",
+                  "label": "Deploy to Netlify",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                }
+              ]
+            },
+            {
+              "dayIndex": 33,
+              "date": "2026-10-19",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_a8cb7bf3",
+                  "milestoneId": "m4",
+                  "milestoneTitle": "Mini‑Project 2: React To‑Do App",
+                  "phaseId": "phase-2",
+                  "phaseTitle": "React Fundamentals",
+                  "label": "Deploy to Netlify",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                },
+                {
+                  "id": "task_a18701fc",
+                  "milestoneId": "m5",
+                  "milestoneTitle": "Node.js & Express Basics",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Back‑end Foundations",
+                  "label": "Build a simple JSON API with CRUD endpoints",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                }
+              ]
+            },
+            {
+              "dayIndex": 34,
+              "date": "2026-10-20",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_a18701fc",
+                  "milestoneId": "m5",
+                  "milestoneTitle": "Node.js & Express Basics",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Back‑end Foundations",
+                  "label": "Build a simple JSON API with CRUD endpoints",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 35,
+              "date": "2026-10-21",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_a18701fc",
+                  "milestoneId": "m5",
+                  "milestoneTitle": "Node.js & Express Basics",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Back‑end Foundations",
+                  "label": "Build a simple JSON API with CRUD endpoints",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 36,
+              "date": "2026-10-22",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_a18701fc",
+                  "milestoneId": "m5",
+                  "milestoneTitle": "Node.js & Express Basics",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Back‑end Foundations",
+                  "label": "Build a simple JSON API with CRUD endpoints",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 37,
+              "date": "2026-10-23",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_a18701fc",
+                  "milestoneId": "m5",
+                  "milestoneTitle": "Node.js & Express Basics",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Back‑end Foundations",
+                  "label": "Build a simple JSON API with CRUD endpoints",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                },
+                {
+                  "id": "task_970c8491",
+                  "milestoneId": "m5",
+                  "milestoneTitle": "Node.js & Express Basics",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Back‑end Foundations",
+                  "label": "Test API with Postman",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 38,
+              "date": "2026-10-24",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_970c8491",
+                  "milestoneId": "m5",
+                  "milestoneTitle": "Node.js & Express Basics",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Back‑end Foundations",
+                  "label": "Test API with Postman",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 39,
+              "date": "2026-10-25",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1,
+              "tasks": [
+                {
+                  "id": "task_970c8491",
+                  "milestoneId": "m5",
+                  "milestoneTitle": "Node.js & Express Basics",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Back‑end Foundations",
+                  "label": "Test API with Postman",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                }
+              ]
+            },
+            {
+              "dayIndex": 40,
+              "date": "2026-10-26",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_970c8491",
+                  "milestoneId": "m5",
+                  "milestoneTitle": "Node.js & Express Basics",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Back‑end Foundations",
+                  "label": "Test API with Postman",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 41,
+              "date": "2026-10-27",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_970c8491",
+                  "milestoneId": "m5",
+                  "milestoneTitle": "Node.js & Express Basics",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Back‑end Foundations",
+                  "label": "Test API with Postman",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                },
+                {
+                  "id": "task_29971e83",
+                  "milestoneId": "m6",
+                  "milestoneTitle": "Mini‑Project 3: API for a Blog",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Back‑end Foundations",
+                  "label": "Create a blog‑post API (create, read, update, delete)",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                }
+              ]
+            },
+            {
+              "dayIndex": 42,
+              "date": "2026-10-28",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_29971e83",
+                  "milestoneId": "m6",
+                  "milestoneTitle": "Mini‑Project 3: API for a Blog",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Back‑end Foundations",
+                  "label": "Create a blog‑post API (create, read, update, delete)",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 43,
+              "date": "2026-10-29",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_29971e83",
+                  "milestoneId": "m6",
+                  "milestoneTitle": "Mini‑Project 3: API for a Blog",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Back‑end Foundations",
+                  "label": "Create a blog‑post API (create, read, update, delete)",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 44,
+              "date": "2026-10-30",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_29971e83",
+                  "milestoneId": "m6",
+                  "milestoneTitle": "Mini‑Project 3: API for a Blog",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Back‑end Foundations",
+                  "label": "Create a blog‑post API (create, read, update, delete)",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 45,
+              "date": "2026-10-31",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_29971e83",
+                  "milestoneId": "m6",
+                  "milestoneTitle": "Mini‑Project 3: API for a Blog",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Back‑end Foundations",
+                  "label": "Create a blog‑post API (create, read, update, delete)",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                },
+                {
+                  "id": "task_e80f28eb",
+                  "milestoneId": "m6",
+                  "milestoneTitle": "Mini‑Project 3: API for a Blog",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Back‑end Foundations",
+                  "label": "Document endpoints with Swagger or similar",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 46,
+              "date": "2026-11-01",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1,
+              "tasks": [
+                {
+                  "id": "task_e80f28eb",
+                  "milestoneId": "m6",
+                  "milestoneTitle": "Mini‑Project 3: API for a Blog",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Back‑end Foundations",
+                  "label": "Document endpoints with Swagger or similar",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                }
+              ]
+            },
+            {
+              "dayIndex": 47,
+              "date": "2026-11-02",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_e80f28eb",
+                  "milestoneId": "m6",
+                  "milestoneTitle": "Mini‑Project 3: API for a Blog",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Back‑end Foundations",
+                  "label": "Document endpoints with Swagger or similar",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 48,
+              "date": "2026-11-03",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_e80f28eb",
+                  "milestoneId": "m6",
+                  "milestoneTitle": "Mini‑Project 3: API for a Blog",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Back‑end Foundations",
+                  "label": "Document endpoints with Swagger or similar",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 49,
+              "date": "2026-11-04",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_e80f28eb",
+                  "milestoneId": "m6",
+                  "milestoneTitle": "Mini‑Project 3: API for a Blog",
+                  "phaseId": "phase-3",
+                  "phaseTitle": "Back‑end Foundations",
+                  "label": "Document endpoints with Swagger or similar",
+                  "estimatedHours": 7.5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                },
+                {
+                  "id": "task_240cfb69",
+                  "milestoneId": "m7",
+                  "milestoneTitle": "MongoDB Basics & Integration",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Full‑Stack Integration & Deployment",
+                  "label": "Set up a free MongoDB Atlas cluster",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                }
+              ]
+            },
+            {
+              "dayIndex": 50,
+              "date": "2026-11-05",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_240cfb69",
+                  "milestoneId": "m7",
+                  "milestoneTitle": "MongoDB Basics & Integration",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Full‑Stack Integration & Deployment",
+                  "label": "Set up a free MongoDB Atlas cluster",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 51,
+              "date": "2026-11-06",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_240cfb69",
+                  "milestoneId": "m7",
+                  "milestoneTitle": "MongoDB Basics & Integration",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Full‑Stack Integration & Deployment",
+                  "label": "Set up a free MongoDB Atlas cluster",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 52,
+              "date": "2026-11-07",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_c8a82f0d",
+                  "milestoneId": "m7",
+                  "milestoneTitle": "MongoDB Basics & Integration",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Full‑Stack Integration & Deployment",
+                  "label": "Connect Express server to MongoDB using Mongoose",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 53,
+              "date": "2026-11-08",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1,
+              "tasks": [
+                {
+                  "id": "task_c8a82f0d",
+                  "milestoneId": "m7",
+                  "milestoneTitle": "MongoDB Basics & Integration",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Full‑Stack Integration & Deployment",
+                  "label": "Connect Express server to MongoDB using Mongoose",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                }
+              ]
+            },
+            {
+              "dayIndex": 54,
+              "date": "2026-11-09",
+              "dayOfWeek": "Monday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_c8a82f0d",
+                  "milestoneId": "m7",
+                  "milestoneTitle": "MongoDB Basics & Integration",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Full‑Stack Integration & Deployment",
+                  "label": "Connect Express server to MongoDB using Mongoose",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 55,
+              "date": "2026-11-10",
+              "dayOfWeek": "Tuesday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_1684068e",
+                  "milestoneId": "m8",
+                  "milestoneTitle": "Full‑Stack App A: Personal Portfolio with Blog",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Full‑Stack Integration & Deployment",
+                  "label": "Integrate React front‑end with Express API",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 56,
+              "date": "2026-11-11",
+              "dayOfWeek": "Wednesday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_1684068e",
+                  "milestoneId": "m8",
+                  "milestoneTitle": "Full‑Stack App A: Personal Portfolio with Blog",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Full‑Stack Integration & Deployment",
+                  "label": "Integrate React front‑end with Express API",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                },
+                {
+                  "id": "task_b8bed2b7",
+                  "milestoneId": "m8",
+                  "milestoneTitle": "Full‑Stack App A: Personal Portfolio with Blog",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Full‑Stack Integration & Deployment",
+                  "label": "Implement user authentication (signup/login)",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 57,
+              "date": "2026-11-12",
+              "dayOfWeek": "Thursday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_b8bed2b7",
+                  "milestoneId": "m8",
+                  "milestoneTitle": "Full‑Stack App A: Personal Portfolio with Blog",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Full‑Stack Integration & Deployment",
+                  "label": "Implement user authentication (signup/login)",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                },
+                {
+                  "id": "task_f05ac787",
+                  "milestoneId": "m8",
+                  "milestoneTitle": "Full‑Stack App A: Personal Portfolio with Blog",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Full‑Stack Integration & Deployment",
+                  "label": "Create a blog section storing posts in MongoDB",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                }
+              ]
+            },
+            {
+              "dayIndex": 58,
+              "date": "2026-11-13",
+              "dayOfWeek": "Friday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_f05ac787",
+                  "milestoneId": "m8",
+                  "milestoneTitle": "Full‑Stack App A: Personal Portfolio with Blog",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Full‑Stack Integration & Deployment",
+                  "label": "Create a blog section storing posts in MongoDB",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 1.5
+                },
+                {
+                  "id": "task_57a25e7a",
+                  "milestoneId": "m8",
+                  "milestoneTitle": "Full‑Stack App A: Personal Portfolio with Blog",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Full‑Stack Integration & Deployment",
+                  "label": "Deploy front‑end to Vercel and back‑end to Render/Heroku",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 0.5
+                }
+              ]
+            },
+            {
+              "dayIndex": 59,
+              "date": "2026-11-14",
+              "dayOfWeek": "Saturday",
+              "hoursLimit": 2,
+              "tasks": [
+                {
+                  "id": "task_57a25e7a",
+                  "milestoneId": "m8",
+                  "milestoneTitle": "Full‑Stack App A: Personal Portfolio with Blog",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Full‑Stack Integration & Deployment",
+                  "label": "Deploy front‑end to Vercel and back‑end to Render/Heroku",
+                  "estimatedHours": 2.5,
+                  "progress": "pending",
+                  "scheduledHours": 2
+                }
+              ]
+            },
+            {
+              "dayIndex": 60,
+              "date": "2026-11-15",
+              "dayOfWeek": "Sunday",
+              "hoursLimit": 1,
+              "tasks": [
+                {
+                  "id": "task_862e0f99",
+                  "milestoneId": "m9",
+                  "milestoneTitle": "Mini‑Projects B & C: Rapid Prototypes",
+                  "phaseId": "phase-4",
+                  "phaseTitle": "Full‑Stack Integration & Deployment",
+                  "label": "Build two additional small apps (e.g., a weather dashboard and a task tracker) reusing the same back‑end services",
+                  "estimatedHours": 5,
+                  "progress": "pending",
+                  "scheduledHours": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "updatedAt": "2026-09-17T06:13:14.767Z",
+      "createdAt": "2026-09-17T06:13:14.767Z"
     }
   ]
 }

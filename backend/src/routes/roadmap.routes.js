@@ -1,10 +1,16 @@
 import { Router } from 'express';
+import multer from 'multer';
+import { PDFParse } from 'pdf-parse';
 import { requireAuth } from '../middleware/auth.js';
-import { findRoadmapByUserId, upsertRoadmap, findRoadmapById, listRoadmapsByUserId } from '../lib/db.js';
+import { findRoadmapByUserId, upsertRoadmap, findRoadmapById, listRoadmapsByUserId, deleteRoadmapById } from '../lib/db.js';
 import { randomUUID } from 'crypto';
 import { askAI } from '../lib/ai.js';
 
 const router = Router();
+const syllabusUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 15 * 1024 * 1024 },
+});
 
 // Helper to calculate deterministic feasibility
 function calculateFeasibility(profile) {
@@ -252,28 +258,10 @@ router.delete('/roadmap/:id', requireAuth, async (req, res) => {
   try {
     const userId = req.auth.userId;
     const { id } = req.params;
-    
-    // Fall back to import if needed
-    const { getRoadmapsCollection, isMongoConfigured, loadDb, saveDb } = await import('../lib/db.js');
-
-    if (isMongoConfigured()) {
-      const roadmaps = await getRoadmapsCollection();
-      if (roadmaps) {
-        const result = await roadmaps.deleteOne({ id, userId });
-        if (result.deletedCount === 0) {
-          return res.status(404).json({ message: "Roadmap not found." });
-        }
-        return res.json({ success: true, message: "Roadmap deleted successfully." });
-      }
+    const deleted = await deleteRoadmapById(id, userId);
+    if (!deleted) {
+      return res.status(404).json({ message: "Roadmap not found or already deleted." });
     }
-
-    const db = await loadDb();
-    const idx = db.roadmaps.findIndex(r => r.id === id && r.userId === userId);
-    if (idx === -1) {
-      return res.status(404).json({ message: "Roadmap not found." });
-    }
-    db.roadmaps.splice(idx, 1);
-    await saveDb();
     return res.json({ success: true, message: "Roadmap deleted successfully." });
   } catch (error) {
     console.error("DELETE /api/roadmap/:id error:", error);
@@ -686,6 +674,289 @@ Guidelines:
   }
 });
 
+// GET /api/roadmap/detail/:id -> Fetch specific roadmap by id with dedicated calendar and chat history
+router.get('/roadmap/detail/:id', requireAuth, async (req, res) => {
+  try {
+    const userId = req.auth.userId;
+    const { id } = req.params;
+    const roadmap = await findRoadmapById(id);
+    if (!roadmap) {
+      return res.status(404).json({ message: "Roadmap not found." });
+    }
+    if (String(roadmap.userId) !== String(userId)) {
+      return res.status(403).json({ message: "Unauthorized." });
+    }
+    return res.json(roadmap);
+  } catch (error) {
+    console.error("GET /api/roadmap/detail/:id error:", error);
+    return res.status(500).json({ message: "Failed to retrieve roadmap." });
+  }
+});
+
+// POST /api/roadmap/architect-chat -> Conversational AI Guide for study plan architecture & updates
+router.post('/roadmap/architect-chat', requireAuth, async (req, res) => {
+  try {
+    const userId = req.auth.userId;
+    const { roadmapId, message, chatHistory = [], planDraft = {} } = req.body;
+    
+    if (!message || typeof message !== 'string') {
+      return res.status(400).json({ message: "Message is required." });
+    }
+
+    let currentRoadmap = null;
+    if (roadmapId) {
+      currentRoadmap = await findRoadmapById(roadmapId);
+    }
+
+    const isAlreadyFinalized = Boolean(currentRoadmap?.isFinalized);
+    const currentScheduleContext = isAlreadyFinalized
+      ? `This is an ACTIVE study plan titled "${currentRoadmap.title}".
+Goal: "${currentRoadmap.goal}". Total Days: ${currentRoadmap.dailySchedule?.length || 30}.
+Tasks Completed: ${currentRoadmap.dailySchedule?.flatMap(d => d.tasks || []).filter(t => t.progress === 'completed').length || 0}.`
+      : `Current in-progress plan draft blueprint:
+${JSON.stringify(planDraft, null, 2)}`;
+
+    const systemInstruction = `You are the EducoLink AI Study Architect inside EducoAssist.
+Your mission is to conversationally guide students in architecting realistic, high-impact study plans and assigning deadlines to their personal timetable.
+
+Context:
+${currentScheduleContext}
+
+Workflow Guidelines:
+1. If the student is starting or building a plan:
+   - Ask about what exam, course, or topic they want to prepare for.
+   - Ask for their exam date or target duration (days/weeks), and daily study hours.
+   - Inquire about weak topics or priority areas.
+2. Provide structured suggestions (e.g. recommend 3 to 4 sequential phases: Foundations, Core Practice, Revision & Mocks).
+3. Whenever you have gathered enough details or updated any plan parameter, ALWAYS output an updated JSON draft blueprint at the end of your response inside a \`\`\`json-draft code block:
+\`\`\`json-draft
+{
+  "title": "Concise plan title (e.g. DSA & Coding Sprint)",
+  "goal": "Clear learning goal",
+  "subject": "Main subject area",
+  "availableDays": 30,
+  "hoursPerDay": 2,
+  "examDate": "YYYY-MM-DD or empty string",
+  "difficulty": "beginner|intermediate|advanced",
+  "phasesSummary": ["Phase 1: Foundations", "Phase 2: Core Practice", "Phase 3: Revision & Mocks"],
+  "readyToFinalize": true
+}
+\`\`\`
+4. If the plan is already finalized:
+   - Answer academic questions, give study tips, or explain concepts.
+   - If they report missing days or delays, advise them to click Rebalance or offer to adjust their deadlines.
+5. Tone: Encouraging, proactive, crisp markdown with bullet points.`;
+
+    const historyText = Array.isArray(chatHistory) 
+      ? chatHistory.slice(-8).map(m => `${m.role === 'user' ? 'Student' : 'AI Architect'}: ${m.text}`).join('\n')
+      : '';
+    const userPrompt = historyText
+      ? `Previous conversation:\n${historyText}\n\nStudent: ${message}`
+      : `Student: ${message}`;
+
+    let reply = "I'm your AI Study Architect! What exam, subject, or skill do you want to master?";
+    try {
+      reply = await askAI({
+        systemInstruction,
+        userPrompt,
+        jsonMode: false
+      });
+    } catch (err) {
+      console.error("Architect chat AI failure:", err);
+      return res.status(500).json({ message: "Failed to fetch response from AI Architect." });
+    }
+
+    reply = reply.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+
+    let extractedDraft = planDraft || {};
+    const draftMatch = reply.match(/```json-draft\s*([\s\S]*?)\s*```/);
+    if (draftMatch) {
+      try {
+        const parsed = JSON.parse(draftMatch[1]);
+        extractedDraft = { ...extractedDraft, ...parsed };
+      } catch (e) {
+        console.warn("Could not parse json-draft block:", e.message);
+      }
+    }
+
+    const cleanReply = reply.replace(/```json-draft[\s\S]*?```/g, '').trim();
+
+    const updatedChatHistory = [
+      ...(Array.isArray(chatHistory) ? chatHistory : []),
+      { role: 'user', text: message, timestamp: new Date().toISOString() },
+      { role: 'assistant', text: cleanReply, timestamp: new Date().toISOString() }
+    ];
+
+    if (currentRoadmap) {
+      currentRoadmap.chatHistory = updatedChatHistory;
+      if (extractedDraft && Object.keys(extractedDraft).length > 0) {
+        currentRoadmap.draftBlueprint = extractedDraft;
+      }
+      currentRoadmap.updatedAt = new Date().toISOString();
+      await upsertRoadmap(currentRoadmap);
+    }
+
+    return res.json({
+      reply: cleanReply,
+      draft: extractedDraft,
+      chatHistory: updatedChatHistory,
+      roadmapId: currentRoadmap?.id || roadmapId
+    });
+  } catch (error) {
+    console.error("POST /api/roadmap/architect-chat error:", error);
+    return res.status(500).json({ message: "Failed to process chat with AI Architect." });
+  }
+});
+
+// POST /api/roadmap/finalize-from-chat -> Finalize plan and assign all deadlines to dedicated calendar
+router.post('/roadmap/finalize-from-chat', requireAuth, async (req, res) => {
+  try {
+    const userId = req.auth.userId;
+    const { roadmapId, profile, chatHistory = [], title } = req.body;
+
+    if (!profile || (!profile.goal && !profile.subject)) {
+      return res.status(400).json({ message: "Valid profile or goal is required to finalize study plan." });
+    }
+
+    const availableDays = Number(profile.availableDays) || 30;
+    const hoursPerDay = Number(profile.hoursPerDay) || 2;
+    const effectiveProfile = {
+      id: roadmapId || 'roadmap_' + Math.random().toString(36).substr(2, 9),
+      goal: profile.goal || `${profile.subject || 'Academic'} Mastery Plan`,
+      subject: profile.subject || 'General Academic',
+      currentLevel: profile.difficulty || 'intermediate',
+      availableDays,
+      hoursPerDay,
+      examDate: profile.examDate || null,
+      preferredStudyStyle: profile.preferredStudyStyle || ['practice', 'revision'],
+      schedule: {
+        Monday: hoursPerDay,
+        Tuesday: hoursPerDay,
+        Wednesday: hoursPerDay,
+        Thursday: hoursPerDay,
+        Friday: hoursPerDay,
+        Saturday: hoursPerDay,
+        Sunday: Math.max(0, hoursPerDay - 1)
+      }
+    };
+
+    const { totalHours, feasibilityScore } = calculateFeasibility(effectiveProfile);
+
+    // AI prompt to structure the phases and milestones
+    const systemInstruction = `You are an expert curriculum and study planner architect.
+Generate a structured learning roadmap in JSON format matching the student's goal.
+JSON Schema:
+{
+  "title": "String",
+  "difficulty": "Beginner|Intermediate|Advanced",
+  "phases": [
+    {
+      "id": "phase-1",
+      "title": "Phase Title",
+      "durationDays": 7,
+      "estimatedHours": 14,
+      "milestones": [
+        {
+          "id": "m1",
+          "title": "Milestone Title",
+          "topics": ["Topic 1", "Topic 2"],
+          "tasks": ["Task 1", "Task 2"],
+          "estimatedHours": 7,
+          "outcome": "Clear learning outcome"
+        }
+      ]
+    }
+  ]
+}
+Return ONLY valid JSON.`;
+
+    const userPrompt = `Create a ${availableDays}-day roadmap for:
+Goal: ${effectiveProfile.goal}
+Subject: ${effectiveProfile.subject}
+Daily Hours: ${hoursPerDay}
+Exam Date: ${effectiveProfile.examDate || 'None'}
+Difficulty: ${effectiveProfile.currentLevel}`;
+
+    let roadmapStructure = null;
+    try {
+      const rawContent = await askAI({ systemInstruction, userPrompt, jsonMode: true });
+      const cleanContent = rawContent.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+      const jsonMatch = cleanContent.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        roadmapStructure = JSON.parse(jsonMatch[0]);
+      }
+    } catch (err) {
+      console.warn("AI generation error, falling back to structured blueprint:", err);
+    }
+
+    if (!roadmapStructure || !Array.isArray(roadmapStructure.phases) || roadmapStructure.phases.length === 0) {
+      const summaries = profile.phasesSummary?.length ? profile.phasesSummary : [
+        "Phase 1: Core Fundamentals & Prerequisite Foundations",
+        "Phase 2: Targeted Practice & Deep Concepts",
+        "Phase 3: High-Yield Revision & Mock Test Drills"
+      ];
+      const phaseDays = Math.max(1, Math.floor(availableDays / summaries.length));
+      roadmapStructure = {
+        title: title || profile.title || `Personalized ${effectiveProfile.goal} Schedule`,
+        difficulty: effectiveProfile.currentLevel || 'Intermediate',
+        phases: summaries.map((s, idx) => ({
+          id: `phase-${idx + 1}`,
+          title: s,
+          durationDays: idx === summaries.length - 1 ? (availableDays - (phaseDays * (summaries.length - 1))) : phaseDays,
+          estimatedHours: phaseDays * hoursPerDay,
+          milestones: [
+            {
+              id: `m-${idx + 1}-1`,
+              title: `${s} - Milestone 1`,
+              topics: [`${effectiveProfile.subject} Module ${idx + 1}`],
+              tasks: [`Study and take notes for ${s}`, `Solve 5 focused practice exercises`],
+              estimatedHours: Math.ceil(phaseDays * hoursPerDay * 0.5),
+              outcome: `Solid grasp of ${s}`
+            },
+            {
+              id: `m-${idx + 1}-2`,
+              title: `${s} - Milestone 2 & Assessment`,
+              topics: [`Revision and problem-solving`],
+              tasks: [`Self-assessment quiz`, `Review mistakes & formula recap`],
+              estimatedHours: Math.floor(phaseDays * hoursPerDay * 0.5),
+              outcome: `Mastery verification for ${s}`
+            }
+          ]
+        }))
+      };
+    }
+
+    const dailySchedule = generateDailySchedule(roadmapStructure.phases, effectiveProfile);
+
+    const finalizedRoadmap = {
+      id: effectiveProfile.id,
+      userId,
+      goal: effectiveProfile.goal,
+      title: title || roadmapStructure.title || `${effectiveProfile.subject} Study Plan`,
+      difficulty: roadmapStructure.difficulty || 'Intermediate',
+      profile: effectiveProfile,
+      totalHours,
+      feasibilityScore,
+      phases: roadmapStructure.phases,
+      dailySchedule,
+      chatHistory: chatHistory.length > 0 ? chatHistory : [
+        { role: 'assistant', text: `🎉 Plan "${title || roadmapStructure.title}" has been finalized! All daily deadlines have been assigned to your dedicated calendar.`, timestamp: new Date().toISOString() }
+      ],
+      isFinalized: true,
+      isDraft: false,
+      currentVersion: 1,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+
+    await upsertRoadmap(finalizedRoadmap);
+    return res.json(finalizedRoadmap);
+  } catch (error) {
+    console.error("POST /api/roadmap/finalize-from-chat error:", error);
+    return res.status(500).json({ message: "Failed to finalize roadmap calendar from chat." });
+  }
+});
+
 // 6. GET /api/roadmap/versions -> Get all versions of a roadmap
 router.get('/roadmap/versions', requireAuth, async (req, res) => {
   try {
@@ -733,4 +1004,344 @@ router.post('/roadmap/restore-version', requireAuth, async (req, res) => {
   }
 });
 
+// 8. POST /api/roadmap/from-syllabus -> Generates roadmap from syllabus text or file
+router.post('/roadmap/from-syllabus', requireAuth, syllabusUpload.single('file'), async (req, res) => {
+  try {
+    const userId = req.auth.userId;
+    let syllabusContent = String(req.body.syllabusText || '').trim();
+
+    if (req.file) {
+      const mimetype = String(req.file.mimetype || '').toLowerCase();
+      const originalName = String(req.file.originalname || '').toLowerCase();
+      try {
+        if (mimetype.includes('pdf') || originalName.endsWith('.pdf')) {
+          const parser = new PDFParse({ data: req.file.buffer });
+          const parsed = await parser.getText();
+          syllabusContent = String(parsed?.text || '').trim();
+        } else {
+          syllabusContent = req.file.buffer.toString('utf-8').trim();
+        }
+      } catch (err) {
+        console.error("Failed to parse uploaded syllabus file:", err);
+        return res.status(400).json({ message: "Could not read syllabus file. Please ensure it is a valid PDF or text file." });
+      }
+    }
+
+    if (!syllabusContent) {
+      return res.status(400).json({ message: "Please provide syllabus text or upload a syllabus file." });
+    }
+
+    const subject = String(req.body.subject || 'General').trim();
+    const examDate = req.body.examDate ? new Date(req.body.examDate) : null;
+    let calculatedDays = Number(req.body.availableDays) || 30;
+
+    if (examDate && !isNaN(examDate.getTime())) {
+      const today = new Date();
+      const diffTime = examDate.getTime() - today.getTime();
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      if (diffDays > 0) {
+        calculatedDays = Math.min(180, Math.max(3, diffDays));
+      }
+    }
+
+    const hoursPerDay = Number(req.body.hoursPerDay) || 2;
+    const goal = String(req.body.goal || `${subject} Exam & Mastery Prep`).trim();
+
+    const profile = {
+      goal,
+      subject,
+      examDate: req.body.examDate || null,
+      currentLevel: req.body.difficulty || 'intermediate',
+      availableDays: calculatedDays,
+      hoursPerDay,
+      preferredStudyStyle: ['high-yield', 'practice', 'revision'],
+      schedule: {
+        Monday: hoursPerDay,
+        Tuesday: hoursPerDay,
+        Wednesday: hoursPerDay,
+        Thursday: hoursPerDay,
+        Friday: hoursPerDay,
+        Saturday: hoursPerDay,
+        Sunday: Math.max(0, hoursPerDay - 0.5),
+      }
+    };
+
+    const { totalHours, feasibilityScore } = calculateFeasibility(profile);
+
+    const systemInstruction = `You are a world-class academic study planner and exam strategist.
+Your task is to analyze the provided syllabus and design an optimal, date-bounded study roadmap JSON for a student preparing for an exam.
+
+JSON Schema format:
+{
+  "title": "Clear concise title e.g. NEET Physics 30-Day Masterplan",
+  "goal": "Core objective string",
+  "difficulty": "Beginner|Intermediate|Advanced",
+  "phases": [
+    {
+      "id": "phase-1",
+      "title": "Phase 1: High-Weightage Foundations",
+      "durationDays": 7,
+      "estimatedHours": 14,
+      "milestones": [
+        {
+          "id": "m1",
+          "title": "Milestone title",
+          "topics": ["topic 1", "topic 2"],
+          "tasks": ["Task 1 description", "Task 2 practice"],
+          "estimatedHours": 4,
+          "outcome": "Clear learning outcome"
+        }
+      ]
+    }
+  ]
+}
+
+Guidelines:
+1. Divide the syllabus into 3-5 logical phases (e.g. Core Foundations -> In-Depth Problem Solving -> Mock Tests & High-Yield Revision).
+2. Prioritize high-frequency and prerequisite topics first.
+3. Total hours across all phases should roughly match ~${totalHours} hours across ${calculatedDays} available days.
+4. Return ONLY valid JSON starting with { and ending with }.`;
+
+    const userPrompt = `Subject: ${subject}
+Target Goal: ${goal}
+Available Days: ${calculatedDays} days
+Daily Study Hours: ${hoursPerDay}h (Total: ${totalHours}h)
+Target Exam Date: ${req.body.examDate || 'Not specified'}
+
+Syllabus Excerpt:
+${syllabusContent.slice(0, 10000)}
+
+Please generate the structured roadmap JSON:`;
+
+    let rawContent = '{}';
+    try {
+      rawContent = await askAI({
+        systemInstruction,
+        userPrompt,
+        jsonMode: true
+      });
+    } catch (err) {
+      console.error("Roadmap from syllabus AI failure:", err);
+      return res.status(500).json({ message: err.message || "Failed to generate roadmap from syllabus." });
+    }
+
+    let roadmapStructure = rawContent.data;
+    if (!roadmapStructure) {
+      try {
+        roadmapStructure = typeof rawContent === 'object' ? rawContent : JSON.parse(rawContent);
+      } catch (e) {
+        const cleanContent = String(rawContent).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+        const jsonMatch = cleanContent.match(/```json?\s*([\s\S]*?)\s*```/i);
+        if (jsonMatch?.[1]) {
+          roadmapStructure = JSON.parse(jsonMatch[1]);
+        } else {
+          throw new Error("Failed to parse AI roadmap: " + cleanContent);
+        }
+      }
+    }
+
+    const dailySchedule = generateDailySchedule(roadmapStructure.phases, profile);
+
+    const initialRoadmap = {
+      id: 'roadmap_' + Math.random().toString(36).substr(2, 9),
+      userId,
+      goal,
+      subject,
+      examDate: req.body.examDate || null,
+      profile,
+      currentVersion: 1,
+      feasibilityScore,
+      totalHours,
+      title: roadmapStructure.title || `${subject} Syllabus Roadmap`,
+      difficulty: roadmapStructure.difficulty || 'Intermediate',
+      phases: roadmapStructure.phases,
+      dailySchedule,
+      versions: [
+        {
+          version: 1,
+          createdAt: new Date().toISOString(),
+          title: roadmapStructure.title || `${subject} Syllabus Roadmap`,
+          phases: roadmapStructure.phases,
+          dailySchedule
+        }
+      ]
+    };
+
+    await upsertRoadmap(initialRoadmap);
+    return res.json(initialRoadmap);
+  } catch (error) {
+    console.error("POST /api/roadmap/from-syllabus error:", error);
+    return res.status(500).json({ message: error.message || "Failed to generate roadmap from syllabus." });
+  }
+});
+
+// 9. POST /api/roadmap/milestone-study-aids -> Generates flashcards & quiz for a milestone
+router.post('/roadmap/milestone-study-aids', requireAuth, async (req, res) => {
+  try {
+    const { milestoneTitle, topics = [], outcome = '', subject = 'General' } = req.body;
+    if (!milestoneTitle) {
+      return res.status(400).json({ message: "Milestone title is required." });
+    }
+
+    const systemInstruction = `You are an expert academic tutor creating quick study materials.
+Generate:
+1. 5 High-Yield Flashcards (front: Question/Concept prompt, back: Clear concise answer or formula).
+2. 3 Multiple-Choice Practice Quiz Questions (question, 4 options, correctIndex 0-3, explanation).
+
+Return strictly JSON matching this schema:
+{
+  "flashcards": [
+    { "front": "string", "back": "string" }
+  ],
+  "quiz": [
+    {
+      "question": "string",
+      "options": ["string", "string", "string", "string"],
+      "correctIndex": 0,
+      "explanation": "string"
+    }
+  ]
+}
+Return only raw JSON.`;
+
+    const userPrompt = `Subject: ${subject}
+Milestone: ${milestoneTitle}
+Key Topics: ${Array.isArray(topics) ? topics.join(', ') : topics}
+Expected Outcome: ${outcome || 'Comprehensive understanding'}
+
+Generate 5 flashcards and 3 quiz questions for this milestone:`;
+
+    const rawContent = await askAI({
+      systemInstruction,
+      userPrompt,
+      jsonMode: true
+    });
+
+    let result = rawContent.data;
+    if (!result) {
+      try {
+        result = typeof rawContent === 'object' ? rawContent : JSON.parse(rawContent);
+      } catch (e) {
+        const cleanContent = String(rawContent).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+        const jsonMatch = cleanContent.match(/```json?\s*([\s\S]*?)\s*```/i);
+        if (jsonMatch?.[1]) {
+          result = JSON.parse(jsonMatch[1]);
+        } else {
+          result = { flashcards: [], quiz: [] };
+        }
+      }
+    }
+
+    return res.json({
+      flashcards: Array.isArray(result?.flashcards) ? result.flashcards : [],
+      quiz: Array.isArray(result?.quiz) ? result.quiz : []
+    });
+  } catch (error) {
+    console.error("POST /api/roadmap/milestone-study-aids error:", error);
+    return res.status(500).json({ message: "Failed to generate study aids." });
+  }
+});
+
+// 10. POST /api/roadmap/custom-task -> Adds a custom task to a specific day
+router.post('/roadmap/custom-task', requireAuth, async (req, res) => {
+  try {
+    const userId = req.auth.userId;
+    const { dayIndex, label, estimatedHours = 1 } = req.body;
+    if (!dayIndex || !label) {
+      return res.status(400).json({ message: "Day index and task label are required." });
+    }
+
+    const roadmap = await findRoadmapByUserId(userId);
+    if (!roadmap) {
+      return res.status(404).json({ message: "No active roadmap found." });
+    }
+
+    const idx = Number(dayIndex) - 1;
+    if (idx < 0 || idx >= (roadmap.dailySchedule || []).length) {
+      return res.status(400).json({ message: "Invalid day index." });
+    }
+
+    const newTask = {
+      id: `task_${randomUUID().slice(0, 8)}`,
+      milestoneId: 'custom',
+      milestoneTitle: 'Custom Goal',
+      phaseId: 'custom',
+      phaseTitle: 'Self-Directed Task',
+      label: String(label).trim(),
+      estimatedHours: Number(estimatedHours) || 1,
+      scheduledHours: Number(estimatedHours) || 1,
+      progress: 'pending',
+      isCustom: true
+    };
+
+    roadmap.dailySchedule[idx].tasks = roadmap.dailySchedule[idx].tasks || [];
+    roadmap.dailySchedule[idx].tasks.push(newTask);
+    roadmap.updatedAt = new Date().toISOString();
+
+    await upsertRoadmap(roadmap);
+    return res.json(roadmap);
+  } catch (error) {
+    console.error("POST /api/roadmap/custom-task error:", error);
+    return res.status(500).json({ message: "Failed to add custom task." });
+  }
+});
+
+// 11. POST /api/roadmap/rebalance -> Smart rebalance of remaining unfinished tasks
+router.post('/roadmap/rebalance', requireAuth, async (req, res) => {
+  try {
+    const userId = req.auth.userId;
+    const roadmap = await findRoadmapByUserId(userId);
+    if (!roadmap) {
+      return res.status(404).json({ message: "No active roadmap found." });
+    }
+
+    const schedule = roadmap.dailySchedule || [];
+    if (schedule.length === 0) {
+      return res.json(roadmap);
+    }
+
+    // Collect all pending, missed, or partially completed tasks
+    const uncompletedTasks = [];
+    schedule.forEach(day => {
+      (day.tasks || []).forEach(t => {
+        if (t.progress !== 'completed') {
+          uncompletedTasks.push({ ...t, progress: 'pending' });
+        }
+      });
+    });
+
+    if (uncompletedTasks.length === 0) {
+      return res.json(roadmap);
+    }
+
+    // Clear unfinished tasks from all days
+    const rebalancedSchedule = schedule.map(day => ({
+      ...day,
+      tasks: (day.tasks || []).filter(t => t.progress === 'completed')
+    }));
+
+    // Re-distribute uncompleted tasks across available non-rest days
+    const nonRestDays = rebalancedSchedule.filter(d => !d.isRestDay);
+    if (nonRestDays.length === 0) {
+      // If all are rest days, just place on all days
+      nonRestDays.push(...rebalancedSchedule);
+    }
+
+    uncompletedTasks.forEach((task, index) => {
+      const targetDay = nonRestDays[index % nonRestDays.length];
+      targetDay.tasks.push(task);
+    });
+
+    roadmap.dailySchedule = rebalancedSchedule;
+    roadmap.updatedAt = new Date().toISOString();
+
+    await upsertRoadmap(roadmap);
+    return res.json(roadmap);
+  } catch (error) {
+    console.error("POST /api/roadmap/rebalance error:", error);
+    return res.status(500).json({ message: "Failed to rebalance study schedule." });
+  }
+});
+
 export default router;
+

@@ -7,11 +7,12 @@ import {
   IoSchoolOutline, IoLanguageOutline, IoSendOutline, IoDownloadOutline, IoChevronDown,
   IoVideocamOutline, IoPeopleOutline, IoDocumentTextOutline,
   IoChatbubbleEllipsesOutline, IoMapOutline, IoAnalyticsOutline,
-  IoAddOutline, IoTrashOutline, IoChatboxEllipsesOutline
+  IoAddOutline, IoTrashOutline, IoChatboxEllipsesOutline, IoChevronBackOutline
 } from 'react-icons/io5';
 import { FloatingParticles, GradientMesh, IllustrationMind } from '../components/SVGBackgrounds/SVGBackgrounds';
 import { askEducoAssist, analyzeSyllabus } from '../services/api';
 import { generateMindmapSVG, downloadMindmap, downloadPlanAsHTML, downloadPlanAsText } from '../utils/mindmapGenerator';
+import StudyPlanner from './StudyPlanner';
 
 const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.1 } } };
 const item = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } };
@@ -286,7 +287,11 @@ export default function EducoAssist() {
     setError('');
     setAnswer('');
     setPrompt('');
-    setWorkbenchOpen(true);
+    if (nextMode === 'chat') {
+      setWorkbenchOpen(true);
+    } else {
+      setWorkbenchOpen(false);
+    }
   };
 
   const activeSession = chatSessions.find((s) => s.id === activeSessionId) || null;
@@ -706,22 +711,60 @@ export default function EducoAssist() {
       <FloatingParticles />
       <GradientMesh colors={['#574db3', '#9c93fe', '#b8b3ff']} />
       
-      <motion.div
-        className="module-hero"
-        style={{ background: 'linear-gradient(135deg, rgba(87,77,179,0.7), rgba(156,147,254,0.5), rgba(184,179,255,0.4))' }}
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
-        <div className="module-hero-illustration" style={{ position: 'absolute', top: '-40px', right: '40px', opacity: 0.12, width: '300px', height: '300px' }}>
-          <IllustrationMind />
-        </div>
-        <div className="module-hero-content">
-          <h1>EducoAssist</h1>
-          <p>Your AI-Powered Study Companion. Get answers, plans, and guidance — all powered by intelligence.</p>
-        </div>
-      </motion.div>
+      {mode === 'plan' ? (
+        <motion.div
+          className="sp-integrated-wrapper"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25 }}
+        >
+          <div className="sp-top-bar">
+            <button
+              id="btn-back-to-hub"
+              className="sp-btn-back"
+              onClick={() => {
+                setMode('overview');
+                setWorkbenchOpen(false);
+              }}
+            >
+              <IoChevronBackOutline size={18} /> Back to EducoAssist Hub
+            </button>
+            <div className="sp-top-breadcrumb">
+              <span className="sp-bc-parent">EducoAssist</span>
+              <span className="sp-bc-sep">/</span>
+              <strong className="sp-bc-active">AI Study Planner Studio</strong>
+            </div>
+            <div className="sp-top-live-badge">
+              <span className="sp-pulse-dot" /> Auto-Synced with Database
+            </div>
+          </div>
 
-      <motion.div className="feature-grid" variants={container} initial="hidden" animate="show">
+          <StudyPlanner
+            isEmbedded={true}
+            onClose={() => {
+              setMode('overview');
+              setWorkbenchOpen(false);
+            }}
+          />
+        </motion.div>
+      ) : (
+        <>
+          <motion.div
+            className="module-hero"
+            style={{ background: 'linear-gradient(135deg, rgba(87,77,179,0.7), rgba(156,147,254,0.5), rgba(184,179,255,0.4))' }}
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <div className="module-hero-illustration" style={{ position: 'absolute', top: '-40px', right: '40px', opacity: 0.12, width: '300px', height: '300px' }}>
+              <IllustrationMind />
+            </div>
+            <div className="module-hero-content">
+              <h1>EducoAssist</h1>
+              <p>Your AI-Powered Study Companion. Get answers, plans, and guidance — all powered by intelligence.</p>
+            </div>
+          </motion.div>
+
+          <motion.div className="feature-grid" variants={container} initial="hidden" animate="show">
         <motion.div
           className="feature-card holo-card feature-card-popout card-educobot"
           variants={item}
@@ -855,8 +898,8 @@ export default function EducoAssist() {
               <IoVideocamOutline />
             </div>
             <div className="feature-card-text">
-              <div className="feature-card-title">Avatar Call</div>
-              <div className="feature-card-subtitle">Visual Lounge</div>
+              <div className="feature-card-title">Professor Alex</div>
+              <div className="feature-card-subtitle">3D AI Tutor & Notes</div>
             </div>
           </div>
           <div className="feature-card-action">
@@ -866,6 +909,8 @@ export default function EducoAssist() {
           </div>
         </motion.div>
       </motion.div>
+        </>
+      )}
 
       {voiceChatOpen && (
         <motion.div
@@ -1063,131 +1108,6 @@ export default function EducoAssist() {
         </motion.div>
       )}
 
-      {workbenchOpen && mode === 'plan' && (
-        <motion.div
-          className="workbench-overlay"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={() => setWorkbenchOpen(false)}
-        >
-          <motion.div
-            className="workbench-modal holo-card"
-            initial={{ scale: 0.92, y: 20, opacity: 0 }}
-            animate={{ scale: 1, y: 0, opacity: 1 }}
-            transition={{ type: 'spring', stiffness: 220, damping: 20 }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="workbench-modal-header">
-              <h3>AI Study Planner</h3>
-              <button className="btn-secondary" onClick={() => setWorkbenchOpen(false)}>Close</button>
-            </div>
-            
-            <div className="tools-panel workbench-holo workbench-holo-active" style={{ background: 'transparent', border: 'none', boxShadow: 'none', padding: 0 }}>
-              <label className="tools-label">Ask EducoAssist (Grok)</label>
-              <div className="educoassist-meta-row" style={{ marginBottom: '1.25rem' }}>
-                <span className="educoassist-pill">Structured Answers</span>
-                <span className="educoassist-pill">Worked Examples</span>
-                <span className="educoassist-pill">Subject Expert Mode</span>
-              </div>
-
-              <div className="educoassist-control-grid">
-                <div className="educoassist-control-field">
-                  <label className="tools-label">Subject</label>
-                  <select className="tools-input" value={subject} onChange={(e) => setSubject(e.target.value)}>
-                    {SUBJECTS.map((entry) => (
-                      <option key={entry} value={entry}>{entry}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="educoassist-control-field">
-                  <label className="tools-label">Level</label>
-                  <select className="tools-input" value={level} onChange={(e) => setLevel(e.target.value)}>
-                    {LEVELS.map((entry) => (
-                      <option key={entry.value} value={entry.value}>{entry.label}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="educoassist-control-field">
-                  <label className="tools-label">Language</label>
-                  <select className="tools-input" value={language} onChange={(e) => setLanguage(e.target.value)}>
-                    {LANGUAGES.map((entry) => (
-                      <option key={entry.value} value={entry.value}>{entry.label}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="tools-action-row" style={{ margin: '1rem 0' }}>
-                <button className="btn-secondary" type="button" onClick={fillPromptFromLibrary}>
-                  Use Subject Example
-                </button>
-              </div>
-
-              <textarea
-                className="tools-textarea"
-                placeholder={(PROMPT_LIBRARY[subject] || PROMPT_LIBRARY.General)[mode]}
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                style={{ minHeight: '100px' }}
-              />
-              <div className="tools-action-row" style={{ marginTop: '1rem' }}>
-                <button className="btn-primary" onClick={runAssist} disabled={loading}>
-                  <IoSendOutline /> {loading ? 'Thinking...' : 'Ask Grok'}
-                </button>
-              </div>
-              
-              {error && <div className="upload-message error">{error}</div>}
-              
-              {!!answer && (
-                <div className="educoassist-response response-holo" style={{ marginTop: '1.5rem' }}>
-                  <div className="educoassist-response-header">
-                    <div>
-                      <span>{subject} expert response</span>
-                      <span>Study Plan</span>
-                    </div>
-                    <div className="download-menu-container" ref={downloadRef}>
-                      <button className="btn-secondary" onClick={() => setShowDownloadMenu(!showDownloadMenu)} style={{ padding: '0.55rem 1rem', display: 'flex', alignItems: 'center', gap: '0.35rem', whiteSpace: 'nowrap' }}>
-                        <IoDownloadOutline style={{ fontSize: '1rem' }} /> Download <IoChevronDown style={{ fontSize: '0.8rem' }} />
-                      </button>
-                      {showDownloadMenu && (
-                        <div className="download-menu-dropdown">
-                          <button className="download-menu-item" onClick={handleDownloadMindmap}>
-                            <span className="download-menu-icon">🗺️</span>
-                            <div>
-                              <div className="download-menu-title">SVG Mindmap</div>
-                              <div className="download-menu-desc">Visual mindmap (scalable)</div>
-                            </div>
-                          </button>
-                          <button className="download-menu-item" onClick={handleDownloadPDF}>
-                            <span className="download-menu-icon">📄</span>
-                            <div>
-                              <div className="download-menu-title">HTML Document</div>
-                              <div className="download-menu-desc">Print-friendly document</div>
-                            </div>
-                          </button>
-                          <button className="download-menu-item" onClick={handleDownloadText}>
-                            <span className="download-menu-icon">📝</span>
-                            <div>
-                              <div className="download-menu-title">Text File</div>
-                              <div className="download-menu-desc">Plain text format</div>
-                            </div>
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  <div className="tools-list-item" style={{ whiteSpace: 'pre-wrap', maxHeight: '250px', overflowY: 'auto' }}>
-                    {answer}
-                  </div>
-                </div>
-              )}
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
     </div>
   );
 }
