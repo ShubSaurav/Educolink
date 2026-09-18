@@ -519,13 +519,33 @@ export async function reviseRoadmap(feedback, token) {
   });
 }
 
-export async function updateRoadmapProgress(taskId, progress, token) {
+export async function updateRoadmapProgress(taskId, progress, roadmapId = null, token) {
   return requestJson('/api/roadmap/progress', {
     method: 'POST',
     headers: withAuthorization({
       'Content-Type': 'application/json',
     }, token),
-    body: JSON.stringify({ taskId, progress }),
+    body: JSON.stringify({ taskId, progress, roadmapId }),
+  });
+}
+
+export async function shiftRoadmapTask(payload, token) {
+  return requestJson('/api/roadmap/shift-task', {
+    method: 'POST',
+    headers: withAuthorization({
+      'Content-Type': 'application/json',
+    }, token),
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function editRoadmapTask(payload, token) {
+  return requestJson('/api/roadmap/edit-task', {
+    method: 'POST',
+    headers: withAuthorization({
+      'Content-Type': 'application/json',
+    }, token),
+    body: JSON.stringify(payload),
   });
 }
 
@@ -536,13 +556,13 @@ export async function rebalanceRoadmap(token) {
   });
 }
 
-export async function addCustomRoadmapTask(dayIndex, label, estimatedHours = 1, token) {
+export async function addCustomRoadmapTask(dayIndex, label, estimatedHours = 1, category = 'indigo', roadmapId = null, token) {
   return requestJson('/api/roadmap/custom-task', {
     method: 'POST',
     headers: withAuthorization({
       'Content-Type': 'application/json',
     }, token),
-    body: JSON.stringify({ dayIndex, label, estimatedHours }),
+    body: JSON.stringify({ dayIndex, label, estimatedHours, category, roadmapId }),
   });
 }
 

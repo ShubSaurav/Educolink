@@ -548,9 +548,9 @@ Please output the revised phases matching the JSON schema.`;
 router.post('/roadmap/progress', requireAuth, async (req, res) => {
   try {
     const userId = req.auth.userId;
-    const { taskId, progress } = req.body; // progress: 'pending' | 'completed' | 'partially' | 'missed'
+    const { taskId, progress, roadmapId } = req.body; // progress: 'pending' | 'completed' | 'partially' | 'missed'
     
-    const existing = await findRoadmapByUserId(userId);
+    const existing = roadmapId ? await findRoadmapById(roadmapId) : await findRoadmapByUserId(userId);
     if (!existing) {
       return res.status(404).json({ message: "Roadmap not found." });
     }
@@ -621,6 +621,130 @@ router.post('/roadmap/progress', requireAuth, async (req, res) => {
   } catch (error) {
     console.error("POST /api/roadmap/progress error:", error);
     return res.status(500).json({ message: "Failed to update learning progress." });
+  }
+});
+
+// POST /api/roadmap/shift-task -> Shifts a task from one day to another day
+router.post('/roadmap/shift-task', requireAuth, async (req, res) => {
+  try {
+    const userId = req.auth.userId;
+    const { taskId, fromDayIndex, toDayIndex, roadmapId } = req.body;
+
+    if (!taskId || !toDayIndex) {
+      return res.status(400).json({ message: "taskId and toDayIndex are required." });
+    }
+
+    const roadmap = roadmapId ? await findRoadmapById(roadmapId) : await findRoadmapByUserId(userId);
+    if (!roadmap) {
+      return res.status(404).json({ message: "Roadmap not found." });
+    }
+
+    const dailySchedule = [...(roadmap.dailySchedule || [])];
+    const targetIdx = Number(toDayIndex) - 1;
+
+    // Ensure target day exists or extend calendar
+    while (dailySchedule.length <= targetIdx) {
+      const nextDayNum = dailySchedule.length + 1;
+      dailySchedule.push({
+        dayIndex: nextDayNum,
+        dayOfWeek: `Day ${nextDayNum}`,
+        isRestDay: false,
+        tasks: []
+      });
+    }
+
+    // Find and remove task from source day
+    let movedTask = null;
+    if (fromDayIndex) {
+      const sourceIdx = Number(fromDayIndex) - 1;
+      if (dailySchedule[sourceIdx]) {
+        const taskIdx = dailySchedule[sourceIdx].tasks?.findIndex(t => t.id === taskId);
+        if (taskIdx >= 0) {
+          movedTask = dailySchedule[sourceIdx].tasks.splice(taskIdx, 1)[0];
+        }
+      }
+    }
+
+    // If not found in specified fromDayIndex, search everywhere
+    if (!movedTask) {
+      for (let d of dailySchedule) {
+        const taskIdx = d.tasks?.findIndex(t => t.id === taskId);
+        if (taskIdx >= 0) {
+          movedTask = d.tasks.splice(taskIdx, 1)[0];
+          break;
+        }
+      }
+    }
+
+    if (!movedTask) {
+      return res.status(404).json({ message: "Task not found." });
+    }
+
+    // Append to destination day
+    dailySchedule[targetIdx].tasks = dailySchedule[targetIdx].tasks || [];
+    dailySchedule[targetIdx].tasks.push({
+      ...movedTask,
+      progress: movedTask.progress === 'completed' ? 'completed' : 'pending',
+      shiftedFromDay: fromDayIndex || null
+    });
+
+    roadmap.dailySchedule = dailySchedule;
+    roadmap.updatedAt = new Date().toISOString();
+
+    await upsertRoadmap(roadmap);
+    return res.json(roadmap);
+  } catch (error) {
+    console.error("POST /api/roadmap/shift-task error:", error);
+    return res.status(500).json({ message: "Failed to shift task." });
+  }
+});
+
+// POST /api/roadmap/edit-task -> Edits title, hours, or category of a task
+router.post('/roadmap/edit-task', requireAuth, async (req, res) => {
+  try {
+    const userId = req.auth.userId;
+    const { taskId, title, label, estimatedHours, category, roadmapId } = req.body;
+
+    if (!taskId) {
+      return res.status(400).json({ message: "taskId is required." });
+    }
+
+    const roadmap = roadmapId ? await findRoadmapById(roadmapId) : await findRoadmapByUserId(userId);
+    if (!roadmap) {
+      return res.status(404).json({ message: "Roadmap not found." });
+    }
+
+    let found = false;
+    for (let day of (roadmap.dailySchedule || [])) {
+      for (let t of (day.tasks || [])) {
+        if (t.id === taskId) {
+          if (title !== undefined) t.title = String(title).trim();
+          if (label !== undefined) t.label = String(label || title).trim();
+          if (!t.title) t.title = t.label;
+          if (estimatedHours !== undefined) {
+            t.estimatedHours = Number(estimatedHours) || 1;
+            t.scheduledHours = Number(estimatedHours) || 1;
+          }
+          if (category !== undefined) {
+            t.category = String(category);
+          }
+          found = true;
+          break;
+        }
+      }
+      if (found) break;
+    }
+
+    if (!found) {
+      return res.status(404).json({ message: "Task not found." });
+    }
+
+    roadmap.updatedAt = new Date().toISOString();
+    await upsertRoadmap(roadmap);
+    return res.json(roadmap);
+  } catch (error) {
+    console.error("POST /api/roadmap/edit-task error:", error);
+    return res.status(500).json({ message: "Failed to edit task." });
   }
 });
 
@@ -1246,12 +1370,12 @@ Generate 5 flashcards and 3 quiz questions for this milestone:`;
 router.post('/roadmap/custom-task', requireAuth, async (req, res) => {
   try {
     const userId = req.auth.userId;
-    const { dayIndex, label, estimatedHours = 1 } = req.body;
+    const { dayIndex, label, estimatedHours = 1, category = 'indigo', roadmapId } = req.body;
     if (!dayIndex || !label) {
       return res.status(400).json({ message: "Day index and task label are required." });
     }
 
-    const roadmap = await findRoadmapByUserId(userId);
+    const roadmap = roadmapId ? await findRoadmapById(roadmapId) : await findRoadmapByUserId(userId);
     if (!roadmap) {
       return res.status(404).json({ message: "No active roadmap found." });
     }
@@ -1264,10 +1388,12 @@ router.post('/roadmap/custom-task', requireAuth, async (req, res) => {
     const newTask = {
       id: `task_${randomUUID().slice(0, 8)}`,
       milestoneId: 'custom',
-      milestoneTitle: 'Custom Goal',
+      milestoneTitle: category ? category.toUpperCase() : 'Custom Goal',
       phaseId: 'custom',
       phaseTitle: 'Self-Directed Task',
       label: String(label).trim(),
+      title: String(label).trim(),
+      category: String(category || 'indigo'),
       estimatedHours: Number(estimatedHours) || 1,
       scheduledHours: Number(estimatedHours) || 1,
       progress: 'pending',

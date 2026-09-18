@@ -591,42 +591,243 @@
 }
 
 /* --------------------------------------------
-   CALENDAR DAY GRID
+   CALENDAR LEGEND & MULTI-COLOR BADGES
+   -------------------------------------------- */
+.sp-calendar-legend {
+  background: #ffffff;
+  border: 1.5px solid rgba(87, 77, 179, 0.12);
+  border-radius: 16px;
+  padding: 0.75rem 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.15rem;
+  box-shadow: 0 4px 16px rgba(87, 77, 179, 0.04);
+}
+
+.sp-legend-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.sp-legend-chips {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.sp-legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 8px;
+  border: 1px solid;
+  transition: all 0.2s ease;
+}
+
+.sp-legend-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------
+   CALENDAR DAY GRID & COLOR ACCENTS
    -------------------------------------------- */
 .sp-calendar-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 0.95rem;
 }
 
 .sp-day-card {
+  position: relative;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 0.9rem;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 0.95rem;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  min-height: 130px;
+  gap: 7px;
+  min-height: 145px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
 }
 
 .sp-day-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   border-color: #574db3;
-  box-shadow: 0 8px 18px rgba(87, 77, 179, 0.08);
+  box-shadow: 0 10px 24px rgba(87, 77, 179, 0.12);
+}
+
+.sp-day-phase-stripe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
 }
 
 .sp-day-card.today {
   border: 2px solid #574db3;
-  background: #fbfbfe;
+  background: linear-gradient(180deg, #fbfaff 0%, #ffffff 100%);
+  box-shadow: 0 8px 24px rgba(87, 77, 179, 0.15);
 }
 
 .sp-day-card.rest {
-  opacity: 0.65;
   background: #f8fafc;
   border-style: dashed;
+  border-color: #cbd5e1;
+}
+
+.sp-day-number-badge {
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.sp-today-pill {
+  font-size: 0.65rem;
+  font-weight: 800;
+  background: #574db3;
+  color: #ffffff;
+  padding: 2px 6px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.sp-day-done-pill {
+  font-size: 0.65rem;
+  font-weight: 800;
+  background: #dcfce7;
+  color: #166534;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+/* Multi-colored Calendar Task Pills inside Days */
+.sp-calendar-task-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: all 0.15s ease;
+  width: 100%;
+}
+
+.sp-calendar-task-pill:hover {
+  transform: scale(1.02);
+  filter: brightness(0.97);
+}
+
+.sp-calendar-task-pill.completed {
+  opacity: 0.75;
+  text-decoration: line-through;
+  background: #dcfce7 !important;
+  color: #166534 !important;
+  border-color: #bbf7d0 !important;
+}
+
+.sp-task-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.sp-task-pill-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sp-task-pill-hrs {
+  font-size: 0.64rem;
+  font-weight: 800;
+  opacity: 0.85;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.sp-calendar-more-tasks {
+  font-size: 0.7rem;
+  font-weight: 800;
+  margin-top: 2px;
+  display: inline-block;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.sp-calendar-more-tasks:hover {
+  opacity: 0.75;
+  text-decoration: underline;
+}
+
+/* Category Badges in Today's Focus List */
+.sp-task-type-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Category Choice Chips in Custom Task Modal */
+.sp-category-selector {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.sp-cat-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.4rem 0.8rem;
+  border-radius: 10px;
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sp-cat-chip-btn:hover {
+  border-color: #cbd5e1;
+  background: #f1f5f9;
+}
+
+.sp-cat-chip-btn.active {
+  border-color: currentColor;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 /* --------------------------------------------
@@ -1540,4 +1741,189 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* --------------------------------------------
+   DAY INSPECTOR MODAL & TASK SHIFTING / EDITING
+   -------------------------------------------- */
+.sp-day-inspector-modal {
+  background: #ffffff;
+  border-radius: 24px;
+  max-width: 640px;
+  width: 100%;
+  box-shadow: 0 25px 60px -15px rgba(87, 77, 179, 0.25), 0 10px 30px rgba(0, 0, 0, 0.1);
+  border: 1.5px solid rgba(87, 77, 179, 0.15);
+  padding: 1.85rem;
+  position: relative;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.sp-day-inspector-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.sp-day-inspector-progress-bar {
+  height: 7px;
+  background: #f1f5f9;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+}
+
+.sp-day-inspector-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+  background: linear-gradient(90deg, #574db3, #10b981);
+}
+
+.sp-day-inspector-tasks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow-y: auto;
+  padding-right: 4px;
+  max-height: 50vh;
+}
+
+.sp-inspector-task-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0.95rem 1.15rem;
+  border-radius: 14px;
+  border: 1.5px solid;
+  transition: all 0.2s ease;
+}
+
+.sp-inspector-task-card.completed {
+  opacity: 0.75;
+}
+
+.sp-shift-dropdown {
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1.5px solid #cbd5e1;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #334155;
+  background: #ffffff;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s;
+}
+
+.sp-shift-dropdown:hover {
+  border-color: #574db3;
+  color: #574db3;
+}
+
+.sp-inspector-checkbox {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #cbd5e1;
+  transition: all 0.2s ease;
+}
+
+.sp-inspector-checkbox:hover {
+  transform: scale(1.1);
+  color: #574db3;
+}
+
+.sp-inspector-checkbox.checked {
+  color: #10b981;
+}
+
+.sp-inspector-pace-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.8rem;
+}
+
+.sp-inspector-pace-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sp-inspector-pace-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.sp-inspector-pace-val {
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.sp-shifted-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.sp-inspector-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  background: #f8fafc;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+}
+
+.sp-inspector-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.sp-btn-task-action {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  color: #475569;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sp-btn-task-action:hover {
+  border-color: #574db3;
+  color: #574db3;
+  background: #f5f3ff;
+}
+
 

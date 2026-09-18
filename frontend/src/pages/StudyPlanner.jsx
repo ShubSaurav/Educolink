@@ -9,7 +9,8 @@ import {
   IoTrashOutline, IoDocumentTextOutline, IoClose, IoChevronForward,
   IoChevronDown, IoAlertCircle, IoBulbOutline, IoHelpCircleOutline,
   IoSendOutline, IoChatbubblesOutline, IoCompassOutline, IoCheckmark,
-  IoWarning
+  IoWarning, IoCreateOutline, IoArrowForwardOutline, IoCheckboxOutline,
+  IoSquareOutline, IoSpeedometerOutline
 } from 'react-icons/io5';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -17,7 +18,7 @@ import {
   generateRoadmap, generateRoadmapFromSyllabus, updateRoadmapProgress,
   rebalanceRoadmap, addCustomRoadmapTask, generateMilestoneStudyAids,
   chatWithRoadmapMentor, chatWithStudyArchitect, finalizeRoadmapFromChat,
-  getRoadmapDetail, deleteRoadmap
+  getRoadmapDetail, deleteRoadmap, shiftRoadmapTask, editRoadmapTask
 } from '../services/api';
 import '../styles/studyPlanner.css';
 
@@ -30,6 +31,155 @@ const ARCHITECT_PROMPTS = [
   'I am weak in Mathematics, need extra practice',
   'Keep Sundays light for recap & rest'
 ];
+
+// Vibrant Multi-Color Palette System for Calendar & Task Schedules
+export const TASK_COLOR_PALETTES = [
+  {
+    id: 'indigo',
+    name: 'Concept & Theory',
+    tag: '📘 Theory',
+    bg: '#f5f3ff',
+    border: '#ddd6fe',
+    text: '#6d28d9',
+    badgeBg: '#ede9fe',
+    badgeText: '#5b21b6',
+    accent: '#7c3aed',
+    dot: '#8b5cf6'
+  },
+  {
+    id: 'sky',
+    name: 'Practice & Problems',
+    tag: '⚡ Practice',
+    bg: '#f0f9ff',
+    border: '#bae6fd',
+    text: '#0369a1',
+    badgeBg: '#e0f2fe',
+    badgeText: '#075985',
+    accent: '#0284c7',
+    dot: '#38bdf8'
+  },
+  {
+    id: 'emerald',
+    name: 'Checkpoints & Milestones',
+    tag: '🎯 Milestone',
+    bg: '#ecfdf5',
+    border: '#a7f3d0',
+    text: '#047857',
+    badgeBg: '#d1fae5',
+    badgeText: '#065f46',
+    accent: '#10b981',
+    dot: '#34d399'
+  },
+  {
+    id: 'amber',
+    name: 'High Priority',
+    tag: '⭐ Priority',
+    bg: '#fffbeb',
+    border: '#fde68a',
+    text: '#b45309',
+    badgeBg: '#fef3c7',
+    badgeText: '#92400e',
+    accent: '#f59e0b',
+    dot: '#fbbf24'
+  },
+  {
+    id: 'rose',
+    name: 'Mock Tests & Quizzes',
+    tag: '📝 Mock Test',
+    bg: '#fff1f2',
+    border: '#fecdd3',
+    text: '#be123c',
+    badgeBg: '#ffe4e6',
+    badgeText: '#9f1239',
+    accent: '#f43f5e',
+    dot: '#fb7185'
+  },
+  {
+    id: 'teal',
+    name: 'Revision & Recaps',
+    tag: '🔄 Revision',
+    bg: '#f0fdfa',
+    border: '#99f6e4',
+    text: '#0f766e',
+    badgeBg: '#ccfbf1',
+    badgeText: '#115e59',
+    accent: '#14b8a6',
+    dot: '#2dd4bf'
+  },
+  {
+    id: 'purple',
+    name: 'Deep Work & Lab',
+    tag: '🧠 Deep Work',
+    bg: '#faf5ff',
+    border: '#e9d5ff',
+    text: '#7e22ce',
+    badgeBg: '#f3e8ff',
+    badgeText: '#6b21a8',
+    accent: '#a855f7',
+    dot: '#c084fc'
+  }
+];
+
+export function getTaskColor(task, index = 0) {
+  if (task.progress === 'completed') {
+    return {
+      id: 'completed',
+      name: 'Completed',
+      tag: '✓ Done',
+      bg: '#f0fdf4',
+      border: '#bbf7d0',
+      text: '#15803d',
+      badgeBg: '#dcfce7',
+      badgeText: '#166534',
+      accent: '#22c55e',
+      dot: '#22c55e'
+    };
+  }
+
+  if (task.category) {
+    const matched = TASK_COLOR_PALETTES.find(p => p.id === task.category);
+    if (matched) return matched;
+  }
+
+  const title = (task.title || task.label || '').toLowerCase();
+  if (title.includes('mock') || title.includes('quiz') || title.includes('test') || title.includes('exam')) {
+    return TASK_COLOR_PALETTES[4]; // rose
+  }
+  if (title.includes('revision') || title.includes('recap') || title.includes('review') || title.includes('formula')) {
+    return TASK_COLOR_PALETTES[5]; // teal
+  }
+  if (title.includes('practice') || title.includes('problem') || title.includes('exercise') || title.includes('solve') || title.includes('leetcode')) {
+    return TASK_COLOR_PALETTES[1]; // sky
+  }
+  if (title.includes('milestone') || title.includes('project') || title.includes('checkpoint') || title.includes('goal')) {
+    return TASK_COLOR_PALETTES[2]; // emerald
+  }
+  if (title.includes('priority') || title.includes('urgent') || title.includes('essential') || title.includes('must')) {
+    return TASK_COLOR_PALETTES[3]; // amber
+  }
+  if (title.includes('deep') || title.includes('algorithm') || title.includes('architecture') || title.includes('lab')) {
+    return TASK_COLOR_PALETTES[6]; // purple
+  }
+
+  const seed = (task.title || task.label || task.id || '') + String(index);
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = (hash * 37 + seed.charCodeAt(i)) & 0xffffff;
+  }
+  return TASK_COLOR_PALETTES[Math.abs(hash) % TASK_COLOR_PALETTES.length];
+}
+
+export const PHASE_COLORS = [
+  { gradient: 'linear-gradient(135deg, #574db3, #7c3aed)', lightBg: '#f5f3ff', text: '#574db3', border: '#ddd6fe', badge: 'Phase 1 • Foundation' },
+  { gradient: 'linear-gradient(135deg, #0284c7, #2563eb)', lightBg: '#f0f9ff', text: '#0284c7', border: '#bae6fd', badge: 'Phase 2 • Deep Dive' },
+  { gradient: 'linear-gradient(135deg, #059669, #10b981)', lightBg: '#ecfdf5', text: '#059669', border: '#a7f3d0', badge: 'Phase 3 • Mastery' },
+  { gradient: 'linear-gradient(135deg, #d97706, #f59e0b)', lightBg: '#fffbeb', text: '#b45309', border: '#fde68a', badge: 'Phase 4 • Revision' },
+  { gradient: 'linear-gradient(135deg, #e11d48, #f43f5e)', lightBg: '#fff1f2', text: '#be123c', border: '#fecdd3', badge: 'Phase 5 • Exam Sprint' }
+];
+
+export function getPhaseColor(phaseIndex) {
+  return PHASE_COLORS[phaseIndex % PHASE_COLORS.length];
+}
 
 export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
   const { token, user } = useAuth();
@@ -83,8 +233,16 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
   const [selectedDayIndexForTask, setSelectedDayIndexForTask] = useState(1);
   const [customTaskInput, setCustomTaskInput] = useState('');
   const [customTaskHours, setCustomTaskHours] = useState(1);
+  const [customTaskCategory, setCustomTaskCategory] = useState('indigo');
   const [copilotOpen, setCopilotOpen] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
+
+  // Day Schedule & Task Inspector state
+  const [inspectedDayIndex, setInspectedDayIndex] = useState(null);
+  const [editingTaskId, setEditingTaskId] = useState(null);
+  const [editTaskTitle, setEditTaskTitle] = useState('');
+  const [editTaskHours, setEditTaskHours] = useState(1);
+  const [editTaskCategory, setEditTaskCategory] = useState('indigo');
 
   // Pomodoro State
   const [pomoTime, setPomoTime] = useState(25 * 60);
@@ -373,11 +531,67 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
   const handleToggleTask = async (taskId, currentProgress) => {
     const nextProgress = currentProgress === 'completed' ? 'pending' : 'completed';
     try {
-      const updated = await updateRoadmapProgress(taskId, nextProgress, token);
+      const updated = await updateRoadmapProgress(taskId, nextProgress, activeRoadmap?.id, token);
       setActiveRoadmap(updated);
       showToast(nextProgress === 'completed' ? 'Task marked as completed! 🎯' : 'Task marked as pending.');
     } catch (err) {
       showToast(err.message || 'Failed to update task progress', 'error');
+    }
+  };
+
+  // Edit Task Handlers
+  const handleStartEditTask = (task) => {
+    setEditingTaskId(task.id);
+    setEditTaskTitle(task.title || task.label || '');
+    setEditTaskHours(task.scheduledHours || task.estimatedHours || 1);
+    setEditTaskCategory(task.category || 'indigo');
+  };
+
+  const handleCancelEditTask = () => {
+    setEditingTaskId(null);
+    setEditTaskTitle('');
+    setEditTaskHours(1);
+  };
+
+  const handleSaveEditTask = async (taskId) => {
+    if (!editTaskTitle.trim()) return;
+    try {
+      setActionLoading(true);
+      const updated = await editRoadmapTask({
+        taskId,
+        title: editTaskTitle.trim(),
+        label: editTaskTitle.trim(),
+        estimatedHours: Number(editTaskHours) || 1,
+        category: editTaskCategory,
+        roadmapId: activeRoadmap?.id
+      }, token);
+      setActiveRoadmap(updated);
+      setEditingTaskId(null);
+      showToast('Task updated successfully! ✏️');
+    } catch (err) {
+      showToast(err.message || 'Failed to update task', 'error');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  // Shift Task to Another Day
+  const handleShiftTask = async (taskId, fromDayIndex, toDayIndex) => {
+    if (fromDayIndex === toDayIndex) return;
+    try {
+      setActionLoading(true);
+      const updated = await shiftRoadmapTask({
+        taskId,
+        fromDayIndex,
+        toDayIndex,
+        roadmapId: activeRoadmap?.id
+      }, token);
+      setActiveRoadmap(updated);
+      showToast(`Task shifted to Day ${toDayIndex}! 🗓️`);
+    } catch (err) {
+      showToast(err.message || 'Failed to shift task', 'error');
+    } finally {
+      setActionLoading(false);
     }
   };
 
@@ -405,12 +619,15 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
         selectedDayIndexForTask,
         customTaskInput.trim(),
         customTaskHours,
+        customTaskCategory,
+        activeRoadmap?.id,
         token
       );
       setActiveRoadmap(updated);
       setShowCustomTaskModal(false);
       setCustomTaskInput('');
-      showToast('Custom task added to your schedule!');
+      setCustomTaskCategory('indigo');
+      showToast('✨ Custom task added to your schedule!');
     } catch (err) {
       showToast(err.message || 'Failed to add custom task', 'error');
     } finally {
@@ -494,6 +711,13 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
   const todayPending = activeRoadmap?.dailySchedule?.[0]?.tasks?.filter(t => t.progress !== 'completed') || [];
   const progressPct = allTasks.length > 0 ? Math.round((completedTasks.length / allTasks.length) * 100) : 0;
   const totalDays = activeRoadmap?.dailySchedule?.length || activeRoadmap?.profile?.availableDays || 30;
+
+  // Target vs Projected Frequency Calculations
+  const targetDays = activeRoadmap?.profile?.availableDays || totalDays;
+  const shiftedTasks = allTasks.filter(t => t.shiftedFromDay);
+  const maxScheduledDay = Math.max(targetDays, ...(activeRoadmap?.dailySchedule?.map(d => d.dayIndex) || [targetDays]));
+  const projectedDays = Math.max(targetDays, maxScheduledDay + Math.ceil(shiftedTasks.length * 0.5));
+  const isPaceExtended = projectedDays > targetDays;
 
   return (
     <div className={`study-planner-container ${isEmbedded ? 'is-embedded' : ''}`}>
@@ -896,9 +1120,22 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
               <div className="sp-metric-icon" style={{ background: '#f0edff', color: '#574db3' }}>
                 <IoTrendingUp />
               </div>
-              <div className="sp-metric-info">
-                <div className="sp-metric-label">Overall Completion</div>
-                <div className="sp-metric-value">{progressPct}%</div>
+              <div className="sp-metric-info" style={{ flex: 1 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div className="sp-metric-label">Overall Completion</div>
+                  <div className="sp-metric-value">{progressPct}%</div>
+                </div>
+                <div style={{ width: '100%', height: '6px', background: '#e2e8f0', borderRadius: '999px', margin: '4px 0', overflow: 'hidden' }}>
+                  <div
+                    style={{
+                      width: `${progressPct}%`,
+                      height: '100%',
+                      background: 'linear-gradient(90deg, #574db3, #10b981)',
+                      borderRadius: '999px',
+                      transition: 'width 0.3s ease'
+                    }}
+                  />
+                </div>
                 <div className="sp-metric-meta" style={{ color: '#574db3' }}>{completedTasks.length} of {allTasks.length} tasks completed</div>
               </div>
             </div>
@@ -911,7 +1148,7 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
                 <div className="sp-metric-label">Today's Remaining</div>
                 <div className="sp-metric-value">{todayPending.length} Tasks</div>
                 <div className="sp-metric-meta" style={{ color: '#d97706' }}>
-                  ~{todayPending.reduce((acc, t) => acc + (t.scheduledHours || t.estimatedHours || 1), 0)} hrs scheduled
+                  ~{Number(todayPending.reduce((acc, t) => acc + (t.scheduledHours || t.estimatedHours || 1), 0).toFixed(1))} hrs scheduled
                 </div>
               </div>
             </div>
@@ -930,14 +1167,20 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
             </div>
 
             <div className="sp-metric-card">
-              <div className="sp-metric-icon" style={{ background: '#f5f3ff', color: '#7c3aed' }}>
+              <div className="sp-metric-icon" style={{ background: isPaceExtended ? '#fff7ed' : '#f5f3ff', color: isPaceExtended ? '#ea580c' : '#7c3aed' }}>
                 <IoCalendar />
               </div>
               <div className="sp-metric-info">
-                <div className="sp-metric-label">Total Duration</div>
-                <div className="sp-metric-value">{totalDays} Days</div>
-                <div className="sp-metric-meta" style={{ color: '#7c3aed' }}>
-                  {activeRoadmap?.phases?.length || 3} Sequential Phases
+                <div className="sp-metric-label">Target vs Projected Pace</div>
+                <div className="sp-metric-value" style={{ fontSize: '1.18rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span>{targetDays}d</span>
+                  <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>➔</span>
+                  <span style={{ color: isPaceExtended ? '#ea580c' : '#10b981', fontWeight: 800 }}>
+                    {projectedDays}d Freq
+                  </span>
+                </div>
+                <div className="sp-metric-meta" style={{ color: isPaceExtended ? '#ea580c' : '#059669', fontWeight: 700 }}>
+                  {isPaceExtended ? `⚠️ +${projectedDays - targetDays}d extension (${shiftedTasks.length} shifted)` : `🟢 On Track (${targetDays}d target)`}
                 </div>
               </div>
             </div>
@@ -974,12 +1217,33 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
           {/* TAB 1: DEDICATED DAY-BY-DAY CALENDAR GRID WITH DEADLINES */}
           {activeTab === 'calendar' && (
             <div>
+              {/* Color Legend Bar */}
+              <div className="sp-calendar-legend">
+                <span className="sp-legend-label">Task Types:</span>
+                <div className="sp-legend-chips">
+                  {TASK_COLOR_PALETTES.map(p => (
+                    <span
+                      key={p.id}
+                      className="sp-legend-chip"
+                      style={{ background: p.bg, color: p.text, borderColor: p.border }}
+                    >
+                      <span className="sp-legend-dot" style={{ background: p.dot }} />
+                      {p.tag}
+                    </span>
+                  ))}
+                  <span className="sp-legend-chip" style={{ background: '#f0fdf4', color: '#15803d', borderColor: '#bbf7d0' }}>
+                    <span className="sp-legend-dot" style={{ background: '#22c55e' }} />
+                    ✓ Done
+                  </span>
+                </div>
+              </div>
+
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                 <span style={{ fontSize: '0.9rem', color: '#64748b', fontWeight: 600 }}>
                   Showing all {totalDays} scheduled calendar days with deadlines
                 </span>
                 <span style={{ fontSize: '0.8rem', color: '#574db3', fontWeight: 700 }}>
-                  💡 Click any day to insert custom tasks or revision reminders
+                  💡 Click any day card (e.g. Day 1) to inspect tasks, mark done, edit details, or shift dates
                 </span>
               </div>
 
@@ -989,54 +1253,84 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
                   const isCurrentDay = day.dayIndex === 1;
                   const taskCount = day.tasks?.length || 0;
                   const completedCount = day.tasks?.filter(t => t.progress === 'completed').length || 0;
+                  const allDone = taskCount > 0 && completedCount === taskCount;
+
+                  const phaseCount = activeRoadmap?.phases?.length || 3;
+                  const daysPerPhase = Math.max(1, Math.ceil(totalDays / phaseCount));
+                  const phaseIndex = Math.min(Math.floor((day.dayIndex - 1) / daysPerPhase), phaseCount - 1);
+                  const phaseStyle = getPhaseColor(phaseIndex);
 
                   return (
                     <div
                       key={day.dayIndex}
                       className={`sp-day-card ${isRest ? 'rest' : ''} ${isCurrentDay ? 'today' : ''}`}
                       onClick={() => {
-                        setSelectedDayIndexForTask(day.dayIndex);
-                        setShowCustomTaskModal(true);
+                        setInspectedDayIndex(day.dayIndex);
                       }}
+                      title={`Click to inspect Day ${day.dayIndex} tasks, mark done, edit or shift`}
                     >
+                      {/* Top Phase Accent Stripe */}
+                      <div
+                        className="sp-day-phase-stripe"
+                        style={{ background: isRest ? '#cbd5e1' : phaseStyle.gradient }}
+                      />
+
+                      {/* Day Header */}
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: '0.82rem', fontWeight: 800, color: isCurrentDay ? '#574db3' : '#1e293b' }}>
-                          Day {day.dayIndex}
-                        </span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                          <span
+                            className="sp-day-number-badge"
+                            style={{
+                              background: isCurrentDay ? '#574db3' : '#f1f5f9',
+                              color: isCurrentDay ? '#ffffff' : '#334155'
+                            }}
+                          >
+                            Day {day.dayIndex}
+                          </span>
+                          {isCurrentDay && <span className="sp-today-pill">Today</span>}
+                          {allDone && <span className="sp-day-done-pill">✓ All Done</span>}
+                        </div>
                         <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600 }}>
                           {day.dayOfWeek?.slice(0, 3) || `Day ${day.dayIndex}`}
                         </span>
                       </div>
 
                       {isRest ? (
-                        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8', fontSize: '0.8rem', fontWeight: 600 }}>
-                          ☕ Rest / Buffer Day
+                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#94a3b8', fontSize: '0.8rem', fontWeight: 600, gap: '4px' }}>
+                          <span style={{ fontSize: '1.2rem' }}>☕</span>
+                          <span>Rest & Buffer Day</span>
                         </div>
                       ) : (
-                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569' }}>
-                            {taskCount} Tasks ({completedCount} done)
+                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                          <span style={{ fontSize: '0.73rem', fontWeight: 700, color: '#64748b' }}>
+                            {taskCount} Tasks {completedCount > 0 && `(${completedCount} done)`}
                           </span>
-                          {day.tasks?.slice(0, 2).map((t, tIdx) => (
-                            <div
-                              key={t.id ? `${t.id}_${tIdx}` : `task_${day.dayIndex}_${tIdx}`}
-                              style={{
-                                fontSize: '0.7rem',
-                                padding: '3px 6px',
-                                background: t.progress === 'completed' ? '#dcfce7' : '#f1f5f9',
-                                color: t.progress === 'completed' ? '#166534' : '#1e293b',
-                                borderRadius: '5px',
-                                whiteSpace: 'nowrap',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis'
-                              }}
-                            >
-                              {t.title || t.label}
-                            </div>
-                          ))}
-                          {taskCount > 2 && (
-                            <span style={{ fontSize: '0.68rem', color: '#574db3', fontWeight: 700 }}>
-                              +{taskCount - 2} more tasks
+                          {day.tasks?.slice(0, 3).map((t, tIdx) => {
+                            const color = getTaskColor(t, tIdx);
+                            return (
+                              <div
+                                key={t.id ? `${t.id}_${tIdx}` : `task_${day.dayIndex}_${tIdx}`}
+                                className={`sp-calendar-task-pill ${t.progress === 'completed' ? 'completed' : ''}`}
+                                style={{
+                                  background: color.bg,
+                                  color: color.text,
+                                  borderColor: color.border
+                                }}
+                                title={`${t.title || t.label} (${color.tag})`}
+                              >
+                                <span className="sp-task-pill-dot" style={{ background: color.dot }} />
+                                <span className="sp-task-pill-title">{t.title || t.label}</span>
+                                {t.scheduledHours && (
+                                  <span className="sp-task-pill-hrs" style={{ color: color.text }}>
+                                    {Number(t.scheduledHours.toFixed(1))}h
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          })}
+                          {taskCount > 3 && (
+                            <span className="sp-calendar-more-tasks" style={{ color: phaseStyle.text }}>
+                              +{taskCount - 3} more tasks
                             </span>
                           )}
                         </div>
@@ -1082,47 +1376,72 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
                   </div>
                 ) : (
                   <div>
-                    {activeRoadmap?.dailySchedule?.[0]?.tasks?.map((task, taskIdx) => (
-                      <div
-                        key={task.id ? `${task.id}_${taskIdx}` : `today_task_${taskIdx}`}
-                        className={`sp-task-item ${task.progress === 'completed' ? 'completed' : ''}`}
-                      >
-                        <div className="sp-task-left">
-                          <button
-                            className="sp-checkbox"
-                            onClick={() => handleToggleTask(task.id, task.progress)}
-                          >
-                            <IoCheckmark size={14} />
-                          </button>
-                          <div className="sp-task-details">
-                            <span className="sp-task-title">{task.title || task.label}</span>
-                            <span className="sp-task-sub">
-                              <span>⏱️ ~{task.scheduledHours || task.estimatedHours || 1} hrs</span>
-                              {task.milestoneTitle && <span>• {task.milestoneTitle}</span>}
-                            </span>
+                    {activeRoadmap?.dailySchedule?.[0]?.tasks?.map((task, taskIdx) => {
+                      const color = getTaskColor(task, taskIdx);
+                      const isDone = task.progress === 'completed';
+                      return (
+                        <div
+                          key={task.id ? `${task.id}_${taskIdx}` : `today_task_${taskIdx}`}
+                          className={`sp-task-item ${isDone ? 'completed' : ''}`}
+                          style={{
+                            borderLeft: `4.5px solid ${color.accent}`,
+                            background: isDone ? '#f0fdf4' : '#ffffff'
+                          }}
+                        >
+                          <div className="sp-task-left">
+                            <button
+                              className="sp-checkbox"
+                              style={{
+                                borderColor: isDone ? '#22c55e' : color.border,
+                                background: isDone ? '#22c55e' : '#ffffff'
+                              }}
+                              onClick={() => handleToggleTask(task.id, task.progress)}
+                            >
+                              <IoCheckmark size={14} color={isDone ? '#ffffff' : 'transparent'} />
+                            </button>
+                            <div className="sp-task-details">
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                <span className="sp-task-title">{task.title || task.label}</span>
+                                <span
+                                  className="sp-task-type-badge"
+                                  style={{
+                                    background: color.badgeBg,
+                                    color: color.badgeText,
+                                    borderColor: color.border
+                                  }}
+                                >
+                                  {color.tag}
+                                </span>
+                              </div>
+                              <span className="sp-task-sub">
+                                <span style={{ color: color.text, fontWeight: 700 }}>⏱️ ~{Number((task.scheduledHours || task.estimatedHours || 1).toFixed(1))} hrs</span>
+                                {task.milestoneTitle && <span>• {task.milestoneTitle}</span>}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="sp-task-actions">
+                            <button
+                              className="sp-btn-glass"
+                              style={{
+                                padding: '5px 12px',
+                                fontSize: '0.78rem',
+                                fontWeight: 700,
+                                color: activeTaskId === task.id ? '#ffffff' : color.text,
+                                background: activeTaskId === task.id ? color.accent : color.bg,
+                                borderColor: color.border
+                              }}
+                              onClick={() => {
+                                setActiveTaskId(task.id);
+                                setPomoRunning(true);
+                              }}
+                            >
+                              <IoPlay size={12} /> {activeTaskId === task.id ? 'Focusing' : 'Focus'}
+                            </button>
                           </div>
                         </div>
-
-                        <div className="sp-task-actions">
-                          <button
-                            className="sp-btn-glass"
-                            style={{
-                              padding: '4px 10px',
-                              fontSize: '0.75rem',
-                              color: activeTaskId === task.id ? '#ffffff' : '#574db3',
-                              background: activeTaskId === task.id ? '#574db3' : '#f0edff',
-                              borderColor: 'rgba(87, 77, 179, 0.2)'
-                            }}
-                            onClick={() => {
-                              setActiveTaskId(task.id);
-                              setPomoRunning(true);
-                            }}
-                          >
-                            <IoPlay size={12} /> {activeTaskId === task.id ? 'Focusing' : 'Focus'}
-                          </button>
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -1190,60 +1509,88 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
           {/* TAB 3: PHASES & MILESTONES */}
           {activeTab === 'timeline' && (
             <div>
-              {activeRoadmap?.phases?.map((phase, pIdx) => (
-                <div key={phase.id || pIdx} className="sp-phase-card">
-                  <div className="sp-phase-header">
-                    <div>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#574db3', textTransform: 'uppercase' }}>
-                        Phase {pIdx + 1}
-                      </span>
-                      <h4 style={{ margin: '2px 0 0', fontSize: '1.05rem', fontWeight: 800, color: '#1e293b' }}>
-                        {phase.title}
-                      </h4>
-                    </div>
-                    <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#64748b', background: '#f1f5f9', padding: '4px 10px', borderRadius: '8px' }}>
-                      ⏳ ~{phase.durationDays || 7} Days • {phase.estimatedHours || 14} hrs
-                    </span>
-                  </div>
-
-                  <div className="sp-milestone-grid">
-                    {phase.milestones?.map((milestone, mIdx) => (
-                      <div key={milestone.id ? `${milestone.id}_${mIdx}` : `m_${mIdx}`} className="sp-milestone-card">
-                        <div>
-                          <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#1e293b', marginBottom: '6px' }}>
-                            {milestone.title}
-                          </div>
-                          <div style={{ marginBottom: '8px' }}>
-                            {milestone.topics?.map((topic, tIdx) => (
-                              <span key={tIdx} className="sp-topic-chip">{topic}</span>
-                            ))}
-                          </div>
-                          {milestone.outcome && (
-                            <p style={{ fontSize: '0.75rem', color: '#64748b', margin: 0 }}>
-                              🎯 {milestone.outcome}
-                            </p>
-                          )}
-                        </div>
-
-                        <button
-                          className="sp-btn-glass"
+              {activeRoadmap?.phases?.map((phase, pIdx) => {
+                const phaseStyle = getPhaseColor(pIdx);
+                return (
+                  <div key={phase.id || pIdx} className="sp-phase-card" style={{ borderTop: `4px solid ${phaseStyle.text}` }}>
+                    <div className="sp-phase-header">
+                      <div>
+                        <span
                           style={{
-                            width: '100%',
-                            justifyContent: 'center',
-                            color: '#574db3',
-                            background: '#f0edff',
-                            borderColor: 'rgba(87, 77, 179, 0.25)',
-                            marginTop: '0.5rem'
+                            fontSize: '0.75rem',
+                            fontWeight: 800,
+                            color: phaseStyle.text,
+                            background: phaseStyle.lightBg,
+                            padding: '3px 10px',
+                            borderRadius: '6px',
+                            textTransform: 'uppercase'
                           }}
-                          onClick={() => handleOpenStudyAids(milestone)}
                         >
-                          <IoSparkles size={14} /> AI Flashcards & Quiz
-                        </button>
+                          Phase {pIdx + 1}
+                        </span>
+                        <h4 style={{ margin: '4px 0 0', fontSize: '1.05rem', fontWeight: 800, color: '#1e293b' }}>
+                          {phase.title}
+                        </h4>
                       </div>
-                    ))}
+                      <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#64748b', background: '#f1f5f9', padding: '4px 10px', borderRadius: '8px' }}>
+                        ⏳ ~{phase.durationDays || 7} Days • {phase.estimatedHours || 14} hrs
+                      </span>
+                    </div>
+
+                    <div className="sp-milestone-grid">
+                      {phase.milestones?.map((milestone, mIdx) => (
+                        <div key={milestone.id ? `${milestone.id}_${mIdx}` : `m_${mIdx}`} className="sp-milestone-card">
+                          <div>
+                            <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#1e293b', marginBottom: '6px' }}>
+                              {milestone.title}
+                            </div>
+                            <div style={{ marginBottom: '8px' }}>
+                              {milestone.topics?.map((topic, tIdx) => {
+                                const chipColor = TASK_COLOR_PALETTES[tIdx % TASK_COLOR_PALETTES.length];
+                                return (
+                                  <span
+                                    key={tIdx}
+                                    className="sp-topic-chip"
+                                    style={{
+                                      background: chipColor.bg,
+                                      color: chipColor.text,
+                                      borderColor: chipColor.border,
+                                      border: '1px solid'
+                                    }}
+                                  >
+                                    {topic}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                            {milestone.outcome && (
+                              <p style={{ fontSize: '0.75rem', color: '#64748b', margin: 0 }}>
+                                🎯 {milestone.outcome}
+                              </p>
+                            )}
+                          </div>
+
+                          <button
+                            className="sp-btn-glass"
+                            style={{
+                              width: '100%',
+                              justifyContent: 'center',
+                              color: phaseStyle.text,
+                              background: phaseStyle.lightBg,
+                              borderColor: phaseStyle.border,
+                              marginTop: '0.5rem',
+                              fontWeight: 700
+                            }}
+                            onClick={() => handleOpenStudyAids(milestone)}
+                          >
+                            <IoSparkles size={14} /> AI Flashcards & Quiz
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
@@ -1286,8 +1633,298 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
       )}
 
       {/* =========================================================
-          MODALS: Custom Task Insertion & Flashcards/Quiz
+          MODALS: Custom Task Insertion & Flashcards/Quiz & Day Inspector
           ========================================================= */}
+
+      {/* 0. Day Schedule & Tasks Inspector Modal */}
+      {inspectedDayIndex !== null && (() => {
+        const inspectedDay = activeRoadmap?.dailySchedule?.find(d => d.dayIndex === inspectedDayIndex) || {
+          dayIndex: inspectedDayIndex,
+          dayOfWeek: `Day ${inspectedDayIndex}`,
+          tasks: [],
+          isRestDay: false
+        };
+        const dayTasks = inspectedDay.tasks || [];
+        const dayDone = dayTasks.filter(t => t.progress === 'completed');
+        const dayPct = dayTasks.length > 0 ? Math.round((dayDone.length / dayTasks.length) * 100) : 0;
+        const availableDaysList = Array.from({ length: Math.max(totalDays + 5, maxScheduledDay + 3) }, (_, i) => i + 1);
+
+        return (
+          <div className="sp-modal-overlay" onClick={() => { setInspectedDayIndex(null); handleCancelEditTask(); }}>
+            <div className="sp-day-inspector-modal" onClick={e => e.stopPropagation()}>
+              {/* Header */}
+              <div className="sp-day-inspector-header">
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                    <span className="sp-day-number-badge" style={{ background: '#574db3', color: '#ffffff' }}>
+                      Day {inspectedDay.dayIndex}
+                    </span>
+                    <span style={{ fontSize: '1.15rem', fontWeight: 800, color: '#1e293b' }}>
+                      {inspectedDay.dayOfWeek || `Day ${inspectedDay.dayIndex}`} Schedule
+                    </span>
+                    {inspectedDay.isRestDay && (
+                      <span className="sp-status-chip" style={{ background: '#fef3c7', color: '#92400e' }}>
+                        ☕ Rest & Buffer Day
+                      </span>
+                    )}
+                  </div>
+                  <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                    Inspect assigned tasks, check off completed work, edit details, or shift to another day.
+                  </div>
+                </div>
+                <button
+                  className="sp-btn-glass"
+                  style={{ color: '#1e293b' }}
+                  onClick={() => { setInspectedDayIndex(null); handleCancelEditTask(); }}
+                >
+                  <IoClose size={18} />
+                </button>
+              </div>
+
+              {/* Day Progress Meter */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginBottom: '6px' }}>
+                <span>Day Progress: {dayDone.length} of {dayTasks.length} Completed</span>
+                <span style={{ color: '#574db3' }}>{dayPct}%</span>
+              </div>
+              <div className="sp-day-inspector-progress-bar">
+                <div className="sp-day-inspector-progress-fill" style={{ width: `${dayPct}%` }} />
+              </div>
+
+              {/* Pace & Frequency Banner */}
+              <div className="sp-inspector-pace-banner">
+                <div className="sp-inspector-pace-item">
+                  <span className="sp-inspector-pace-label">Target Duration</span>
+                  <span className="sp-inspector-pace-val" style={{ color: '#574db3' }}>{targetDays} Days</span>
+                </div>
+                <div style={{ fontSize: '1rem', color: '#94a3b8' }}>➔</div>
+                <div className="sp-inspector-pace-item">
+                  <span className="sp-inspector-pace-label">Projected Frequency</span>
+                  <span className="sp-inspector-pace-val" style={{ color: isPaceExtended ? '#ea580c' : '#10b981' }}>
+                    {projectedDays} Days Freq
+                  </span>
+                </div>
+                <div className="sp-inspector-pace-item" style={{ alignItems: 'flex-end' }}>
+                  <span className="sp-inspector-pace-label">Schedule Pace</span>
+                  <span style={{ fontSize: '0.76rem', fontWeight: 700, color: isPaceExtended ? '#ea580c' : '#059669' }}>
+                    {isPaceExtended ? `⚠️ +${projectedDays - targetDays}d extension` : '🟢 On Track'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Tasks List */}
+              <div className="sp-day-inspector-tasks-list">
+                {dayTasks.length === 0 ? (
+                  <div style={{ padding: '2rem 1rem', textAlign: 'center', color: '#94a3b8', background: '#f8fafc', borderRadius: '14px', border: '1.5px dashed #cbd5e1' }}>
+                    <div style={{ fontSize: '1.8rem', marginBottom: '8px' }}>📝</div>
+                    <div style={{ fontWeight: 700, color: '#475569', marginBottom: '4px' }}>No tasks assigned for Day {inspectedDay.dayIndex}</div>
+                    <div style={{ fontSize: '0.78rem' }}>You can add a task below or shift tasks from other days into this slot.</div>
+                  </div>
+                ) : (
+                  dayTasks.map((t, idx) => {
+                    const color = getTaskColor(t, idx);
+                    const isEditing = editingTaskId === t.id;
+                    const isCompleted = t.progress === 'completed';
+
+                    return (
+                      <div
+                        key={t.id || `task_${idx}`}
+                        className={`sp-inspector-task-card ${isCompleted ? 'completed' : ''}`}
+                        style={{
+                          background: color.bg,
+                          borderColor: color.border
+                        }}
+                      >
+                        {/* Checkbox Button */}
+                        <button
+                          type="button"
+                          className={`sp-inspector-checkbox ${isCompleted ? 'checked' : ''}`}
+                          onClick={() => handleToggleTask(t.id, t.progress)}
+                          title={isCompleted ? 'Mark as Pending' : 'Mark as Done'}
+                        >
+                          {isCompleted ? (
+                            <IoCheckmarkCircle size={24} style={{ color: '#10b981' }} />
+                          ) : (
+                            <IoCheckmarkCircleOutline size={24} style={{ color: '#94a3b8' }} />
+                          )}
+                        </button>
+
+                        {/* Task Content / Inline Edit Mode */}
+                        {isEditing ? (
+                          <div className="sp-inspector-edit-form">
+                            <input
+                              type="text"
+                              className="sp-input"
+                              style={{ padding: '6px 10px', fontSize: '0.85rem' }}
+                              value={editTaskTitle}
+                              onChange={(e) => setEditTaskTitle(e.target.value)}
+                              placeholder="Task title..."
+                              autoFocus
+                            />
+                            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', fontWeight: 700, color: '#64748b' }}>
+                                <span>Hours:</span>
+                                <input
+                                  type="number"
+                                  min="0.5"
+                                  max="8"
+                                  step="0.5"
+                                  className="sp-input"
+                                  style={{ width: '60px', padding: '4px 6px', fontSize: '0.8rem' }}
+                                  value={editTaskHours}
+                                  onChange={(e) => setEditTaskHours(e.target.value)}
+                                />
+                              </div>
+                              <select
+                                className="sp-shift-dropdown"
+                                value={editTaskCategory}
+                                onChange={(e) => setEditTaskCategory(e.target.value)}
+                              >
+                                {TASK_COLOR_PALETTES.map(p => (
+                                  <option key={p.id} value={p.id}>{p.tag} - {p.name}</option>
+                                ))}
+                              </select>
+                              <div style={{ marginLeft: 'auto', display: 'flex', gap: '6px' }}>
+                                <button
+                                  type="button"
+                                  className="sp-btn-glass"
+                                  style={{ padding: '4px 8px', fontSize: '0.75rem' }}
+                                  onClick={handleCancelEditTask}
+                                >
+                                  Cancel
+                                </button>
+                                <button
+                                  type="button"
+                                  className="sp-btn-primary"
+                                  style={{ padding: '4px 10px', fontSize: '0.75rem', background: '#574db3' }}
+                                  onClick={() => handleSaveEditTask(t.id)}
+                                >
+                                  Save
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '3px' }}>
+                                <span
+                                  style={{
+                                    fontSize: '0.88rem',
+                                    fontWeight: 700,
+                                    color: color.text,
+                                    textDecoration: isCompleted ? 'line-through' : 'none'
+                                  }}
+                                >
+                                  {t.title || t.label}
+                                </span>
+                                {(t.scheduledHours || t.estimatedHours) && (
+                                  <span
+                                    style={{
+                                      fontSize: '0.72rem',
+                                      fontWeight: 800,
+                                      padding: '2px 7px',
+                                      borderRadius: '6px',
+                                      background: color.badgeBg,
+                                      color: color.badgeText
+                                    }}
+                                  >
+                                    {Number((t.scheduledHours || t.estimatedHours).toFixed(1))}h
+                                  </span>
+                                )}
+                                <span
+                                  style={{
+                                    fontSize: '0.7rem',
+                                    fontWeight: 700,
+                                    padding: '2px 6px',
+                                    borderRadius: '6px',
+                                    background: '#ffffff',
+                                    color: color.text,
+                                    border: `1px solid ${color.border}`
+                                  }}
+                                >
+                                  {color.tag}
+                                </span>
+                                {t.shiftedFromDay && (
+                                  <span className="sp-shifted-tag" title={`Shifted from Day ${t.shiftedFromDay}`}>
+                                    ↪ From Day {t.shiftedFromDay}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Action Buttons: Edit & Shift */}
+                            <div className="sp-inspector-actions">
+                              <button
+                                type="button"
+                                className="sp-btn-task-action"
+                                onClick={() => handleStartEditTask(t)}
+                                title="Edit task details"
+                              >
+                                <IoCreateOutline size={14} /> Edit
+                              </button>
+
+                              <button
+                                type="button"
+                                className="sp-btn-task-action"
+                                onClick={() => handleShiftTask(t.id, inspectedDay.dayIndex, inspectedDay.dayIndex + 1)}
+                                title="Quick Postpone: Shift task to +1 Day"
+                                style={{ background: '#fffbeb', borderColor: '#fde68a', color: '#b45309' }}
+                              >
+                                <IoArrowForwardOutline size={12} /> +1 Day
+                              </button>
+
+                              <select
+                                className="sp-shift-dropdown"
+                                value=""
+                                onChange={(e) => {
+                                  if (e.target.value) {
+                                    handleShiftTask(t.id, inspectedDay.dayIndex, Number(e.target.value));
+                                  }
+                                }}
+                                title="Shift task to another day"
+                              >
+                                <option value="" disabled>Shift Day ➔</option>
+                                <option value={inspectedDay.dayIndex + 1}>+1 Day (Day {inspectedDay.dayIndex + 1})</option>
+                                {availableDaysList.filter(d => d !== inspectedDay.dayIndex && d !== inspectedDay.dayIndex + 1).map(d => (
+                                  <option key={d} value={d}>Day {d}</option>
+                                ))}
+                              </select>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              {/* Footer Actions */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1.25rem', paddingTop: '1rem', borderTop: '1px solid #f1f5f9' }}>
+                <button
+                  type="button"
+                  className="sp-btn-glass"
+                  style={{ color: '#574db3', borderColor: 'rgba(87, 77, 179, 0.3)', background: '#f5f3ff', fontWeight: 700, fontSize: '0.82rem' }}
+                  onClick={() => {
+                    setSelectedDayIndexForTask(inspectedDay.dayIndex);
+                    setShowCustomTaskModal(true);
+                  }}
+                >
+                  <IoAdd size={16} /> Add Task to Day {inspectedDay.dayIndex}
+                </button>
+
+                <button
+                  type="button"
+                  className="sp-btn-primary"
+                  style={{ background: '#574db3', color: '#ffffff', padding: '8px 18px', fontSize: '0.82rem' }}
+                  onClick={() => { setInspectedDayIndex(null); handleCancelEditTask(); }}
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* 1. Add Custom Task Modal */}
       {showCustomTaskModal && (
@@ -1324,6 +1961,31 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
                   value={customTaskHours}
                   onChange={e => setCustomTaskHours(Number(e.target.value))}
                 />
+              </div>
+
+              <div className="sp-form-group">
+                <label className="sp-label">Task Category & Color Palette</label>
+                <div className="sp-category-selector">
+                  {TASK_COLOR_PALETTES.map(p => {
+                    const isSelected = customTaskCategory === p.id;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        className={`sp-cat-chip-btn ${isSelected ? 'active' : ''}`}
+                        style={{
+                          background: isSelected ? p.bg : '#f8fafc',
+                          borderColor: isSelected ? p.accent : '#e2e8f0',
+                          color: isSelected ? p.text : '#475569'
+                        }}
+                        onClick={() => setCustomTaskCategory(p.id)}
+                      >
+                        <span className="sp-legend-dot" style={{ background: p.dot }} />
+                        {p.tag}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '1.25rem' }}>
