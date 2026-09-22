@@ -30,6 +30,7 @@ import './styles/animations.css';
 import './styles/decorations.css';
 import './styles/login.css';
 import './styles/workspace.css';
+import './styles/breakzone.css';
 
 function RoleHome() {
   const { user } = useAuth();
