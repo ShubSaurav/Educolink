@@ -238,7 +238,25 @@ export const updateWellwisherMasterPin = async (token, masterPin) => {
   return response.json();
 };
 
+export async function searchMusic(query = '') {
+  try {
+    const data = await requestJson(`/api/music/search?q=${encodeURIComponent(query)}`);
+    return data?.results || [];
+  } catch (err) {
+    console.warn('searchMusic error:', err);
+    return [];
+  }
+}
 
+export async function getCuratedMusicStations() {
+  try {
+    const data = await requestJson('/api/music/curated');
+    return data?.stations || [];
+  } catch (err) {
+    console.warn('getCuratedMusicStations error:', err);
+    return [];
+  }
+}
 
 export async function assignLearnerTask(token, payload) {
   return authorizedJson('/api/wellwisher/tasks', token, {

@@ -11,16 +11,20 @@ import {
 } from 'react-icons/io5';
 import { soundFx } from '../../utils/breakSoundFx';
 
-const SIZE = 4;
+const GRID_MODES = {
+  3: { label: '3x3 Blitz', size: 3 },
+  4: { label: '4x4 Classic', size: 4 },
+  5: { label: '5x5 Zen', size: 5 },
+};
 
-function getEmptyBoard() {
-  return Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+function getEmptyBoard(size) {
+  return Array.from({ length: size }, () => Array(size).fill(0));
 }
 
-function getRandomEmptyCell(board) {
+function getRandomEmptyCell(board, size) {
   const empty = [];
-  for (let r = 0; r < SIZE; r++) {
-    for (let c = 0; c < SIZE; c++) {
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
       if (board[r][c] === 0) empty.push({ r, c });
     }
   }
@@ -28,8 +32,8 @@ function getRandomEmptyCell(board) {
   return empty[Math.floor(Math.random() * empty.length)];
 }
 
-function spawnRandomTile(board) {
-  const cell = getRandomEmptyCell(board);
+function spawnRandomTile(board, size) {
+  const cell = getRandomEmptyCell(board, size);
   if (!cell) return board;
   const newBoard = board.map((row) => [...row]);
   newBoard[cell.r][cell.c] = Math.random() < 0.9 ? 2 : 4;
@@ -37,10 +41,11 @@ function spawnRandomTile(board) {
 }
 
 export default function Game2048({ onScoreUpdate }) {
+  const [gridSize, setGridSize] = useState(4);
   const [board, setBoard] = useState(() => {
-    let b = getEmptyBoard();
-    b = spawnRandomTile(b);
-    b = spawnRandomTile(b);
+    let b = getEmptyBoard(4);
+    b = spawnRandomTile(b, 4);
+    b = spawnRandomTile(b, 4);
     return b;
   });
   const [score, setScore] = useState(0);
@@ -53,20 +58,35 @@ export default function Game2048({ onScoreUpdate }) {
   const [gameOver, setGameOver] = useState(false);
   const touchStartRef = useRef({ x: 0, y: 0 });
 
-  // Check if any moves are available
-  const canMove = useCallback((currentBoard) => {
-    for (let r = 0; r < SIZE; r++) {
-      for (let c = 0; c < SIZE; c++) {
+  // Reset board when grid size changes
+  const resetGame = useCallback(
+    (size = gridSize) => {
+      soundFx.playBlip(520, 0.05);
+      let b = getEmptyBoard(size);
+      b = spawnRandomTile(b, size);
+      b = spawnRandomTile(b, size);
+      setBoard(b);
+      setScore(0);
+      setHistory([]);
+      setWon(false);
+      setKeepPlaying(false);
+      setGameOver(false);
+    },
+    [gridSize]
+  );
+
+  const canMove = useCallback((currentBoard, size) => {
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
         if (currentBoard[r][c] === 0) return true;
-        if (c < SIZE - 1 && currentBoard[r][c] === currentBoard[r][c + 1]) return true;
-        if (r < SIZE - 1 && currentBoard[r][c] === currentBoard[r + 1][c]) return true;
+        if (c < size - 1 && currentBoard[r][c] === currentBoard[r][c + 1]) return true;
+        if (r < size - 1 && currentBoard[r][c] === currentBoard[r + 1][c]) return true;
       }
     }
     return false;
   }, []);
 
-  // Slide & combine a single row left
-  const slideRowLeft = (row) => {
+  const slideRowLeft = (row, size) => {
     const filtered = row.filter((val) => val !== 0);
     const newRow = [];
     let addedScore = 0;
@@ -84,115 +104,108 @@ export default function Game2048({ onScoreUpdate }) {
       }
     }
 
-    while (newRow.length < SIZE) {
+    while (newRow.length < size) {
       newRow.push(0);
     }
 
     return { row: newRow, addedScore };
   };
 
-  // Move in 4 directions
   const move = useCallback(
     (direction) => {
       if (gameOver) return;
 
-      let hasMoved = false;
-      let scoreGain = 0;
-      let newBoard = getEmptyBoard();
+      let rotated = board.map((row) => [...row]);
+      let totalAddedScore = 0;
+      let moved = false;
 
-      if (direction === 'left') {
-        for (let r = 0; r < SIZE; r++) {
-          const { row, addedScore } = slideRowLeft(board[r]);
-          newBoard[r] = row;
-          scoreGain += addedScore;
-          if (row.some((val, idx) => val !== board[r][idx])) hasMoved = true;
-        }
-      } else if (direction === 'right') {
-        for (let r = 0; r < SIZE; r++) {
-          const reversed = [...board[r]].reverse();
-          const { row, addedScore } = slideRowLeft(reversed);
-          newBoard[r] = row.reverse();
-          scoreGain += addedScore;
-          if (newBoard[r].some((val, idx) => val !== board[r][idx])) hasMoved = true;
-        }
-      } else if (direction === 'up') {
-        for (let c = 0; c < SIZE; c++) {
-          const col = [board[0][c], board[1][c], board[2][c], board[3][c]];
-          const { row, addedScore } = slideRowLeft(col);
-          scoreGain += addedScore;
-          for (let r = 0; r < SIZE; r++) {
-            newBoard[r][c] = row[r];
-            if (newBoard[r][c] !== board[r][c]) hasMoved = true;
+      if (direction === 'LEFT') {
+        rotated = rotated.map((row) => {
+          const { row: nextRow, addedScore } = slideRowLeft(row, gridSize);
+          totalAddedScore += addedScore;
+          if (nextRow.some((val, idx) => val !== row[idx])) moved = true;
+          return nextRow;
+        });
+      } else if (direction === 'RIGHT') {
+        rotated = rotated.map((row) => {
+          const reversed = [...row].reverse();
+          const { row: nextRow, addedScore } = slideRowLeft(reversed, gridSize);
+          totalAddedScore += addedScore;
+          const restored = nextRow.reverse();
+          if (restored.some((val, idx) => val !== row[idx])) moved = true;
+          return restored;
+        });
+      } else if (direction === 'UP') {
+        for (let c = 0; c < gridSize; c++) {
+          const col = [];
+          for (let r = 0; r < gridSize; r++) col.push(rotated[r][c]);
+          const { row: nextCol, addedScore } = slideRowLeft(col, gridSize);
+          totalAddedScore += addedScore;
+          for (let r = 0; r < gridSize; r++) {
+            if (rotated[r][c] !== nextCol[r]) moved = true;
+            rotated[r][c] = nextCol[r];
           }
         }
-      } else if (direction === 'down') {
-        for (let c = 0; c < SIZE; c++) {
-          const col = [board[3][c], board[2][c], board[1][c], board[0][c]];
-          const { row, addedScore } = slideRowLeft(col);
-          const rev = row.reverse();
-          scoreGain += addedScore;
-          for (let r = 0; r < SIZE; r++) {
-            newBoard[r][c] = rev[r];
-            if (newBoard[r][c] !== board[r][c]) hasMoved = true;
+      } else if (direction === 'DOWN') {
+        for (let c = 0; c < gridSize; c++) {
+          const col = [];
+          for (let r = 0; r < gridSize; r++) col.push(rotated[r][c]);
+          const reversed = col.reverse();
+          const { row: nextCol, addedScore } = slideRowLeft(reversed, gridSize);
+          totalAddedScore += addedScore;
+          const restored = nextCol.reverse();
+          for (let r = 0; r < gridSize; r++) {
+            if (rotated[r][c] !== restored[r]) moved = true;
+            rotated[r][c] = restored[r];
           }
         }
       }
 
-      if (hasMoved) {
+      if (moved) {
         soundFx.playCardFlip();
-        // Save undo snapshot
-        setHistory((prev) => [...prev.slice(-4), { board, score }]);
+        // Save current board to history for Undo (keep last 5)
+        setHistory((prev) => [{ board: board.map((r) => [...r]), score }, ...prev].slice(0, 5));
 
-        const boardWithSpawn = spawnRandomTile(newBoard);
-        const nextScore = score + scoreGain;
-        setBoard(boardWithSpawn);
-        setScore(nextScore);
+        const spawned = spawnRandomTile(rotated, gridSize);
+        setBoard(spawned);
 
-        if (nextScore > highScore) {
-          setHighScore(nextScore);
-          localStorage.setItem('breakzone_2048_highscore', String(nextScore));
-        }
-        if (onScoreUpdate) onScoreUpdate(nextScore);
+        if (totalAddedScore > 0) {
+          soundFx.playEat();
+          const newScore = score + totalAddedScore;
+          setScore(newScore);
+          if (newScore > highScore) {
+            setHighScore(newScore);
+            localStorage.setItem('breakzone_2048_highscore', String(newScore));
+          }
+          if (onScoreUpdate) onScoreUpdate(totalAddedScore);
 
-        // Check for 2048 win condition
-        if (!won && !keepPlaying) {
-          const has2048 = boardWithSpawn.some((row) => row.some((val) => val >= 2048));
-          if (has2048) {
-            soundFx.playSuccess();
-            setWon(true);
+          // Check Win Condition: 2048 reached
+          if (!won && !keepPlaying) {
+            const has2048 = spawned.some((row) => row.some((val) => val >= 2048));
+            if (has2048) {
+              soundFx.playSuccess();
+              setWon(true);
+            }
           }
         }
 
-        // Check for game over
-        if (!canMove(boardWithSpawn)) {
+        // Check Game Over
+        if (!canMove(spawned, gridSize)) {
           soundFx.playGameOver();
           setGameOver(true);
         }
       }
     },
-    [board, gameOver, score, highScore, onScoreUpdate, won, keepPlaying, canMove]
+    [board, canMove, gameOver, gridSize, highScore, keepPlaying, onScoreUpdate, score, won]
   );
 
-  const undoMove = () => {
+  const handleUndo = () => {
     if (history.length === 0) return;
-    soundFx.playBlip(440, 0.05);
-    const last = history[history.length - 1];
-    setBoard(last.board);
-    setScore(last.score);
-    setHistory((prev) => prev.slice(0, -1));
-    setGameOver(false);
-  };
-
-  const restartGame = () => {
-    soundFx.playBlip(600, 0.08);
-    let b = getEmptyBoard();
-    b = spawnRandomTile(b);
-    b = spawnRandomTile(b);
-    setBoard(b);
-    setScore(0);
-    setHistory([]);
-    setWon(false);
-    setKeepPlaying(false);
+    soundFx.playBlip(480, 0.04);
+    const [previous, ...rest] = history;
+    setBoard(previous.board);
+    setScore(previous.score);
+    setHistory(rest);
     setGameOver(false);
   };
 
@@ -202,38 +215,18 @@ export default function Game2048({ onScoreUpdate }) {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
         e.preventDefault();
       }
-
-      switch (e.key) {
-        case 'ArrowUp':
-        case 'w':
-        case 'W':
-          move('up');
-          break;
-        case 'ArrowDown':
-        case 's':
-        case 'S':
-          move('down');
-          break;
-        case 'ArrowLeft':
-        case 'a':
-        case 'A':
-          move('left');
-          break;
-        case 'ArrowRight':
-        case 'd':
-        case 'D':
-          move('right');
-          break;
-        default:
-          break;
-      }
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') move('UP');
+      else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') move('DOWN');
+      else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') move('LEFT');
+      else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') move('RIGHT');
+      else if (e.key === 'z' && (e.metaKey || e.ctrlKey)) handleUndo();
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [move]);
 
-  // Touch Swipe handlers
+  // Touch swipe support
   const handleTouchStart = (e) => {
     const touch = e.touches[0];
     touchStartRef.current = { x: touch.clientX, y: touch.clientY };
@@ -246,149 +239,148 @@ export default function Game2048({ onScoreUpdate }) {
     const absX = Math.abs(dx);
     const absY = Math.abs(dy);
 
-    if (Math.max(absX, absY) > 30) {
-      if (absX > absY) {
-        move(dx > 0 ? 'right' : 'left');
-      } else {
-        move(dy > 0 ? 'down' : 'up');
-      }
+    if (Math.max(absX, absY) < 30) return;
+
+    if (absX > absY) {
+      move(dx > 0 ? 'RIGHT' : 'LEFT');
+    } else {
+      move(dy > 0 ? 'DOWN' : 'UP');
     }
   };
 
   return (
-    <div
-      className="game-2048-container"
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-    >
-      {/* Top Bar */}
+    <div className="game-2048-container">
+      {/* Top Bar Stats & Grid Selector */}
       <div className="arcade-top-bar">
         <div className="arcade-score-badge">
-          <span className="badge-label">Score</span>
-          <span className="badge-value highlight">{score}</span>
+          <span className="badge-label">SCORE</span>
+          <span className="badge-value">{score}</span>
         </div>
 
-        <div className="game-2048-actions">
-          <button
-            type="button"
-            className="action-btn-sm"
-            onClick={undoMove}
-            disabled={history.length === 0}
-            title="Undo Move"
-          >
-            <IoArrowUndoOutline /> Undo
-          </button>
-          <button
-            type="button"
-            className="action-btn-sm"
-            onClick={restartGame}
-            title="New Game"
-          >
-            <IoRefresh /> Reset
-          </button>
+        {/* Grid Size Switcher */}
+        <div className="grid-size-selector">
+          {Object.entries(GRID_MODES).map(([sz, cfg]) => (
+            <button
+              key={sz}
+              type="button"
+              className={`grid-size-btn ${gridSize === Number(sz) ? 'active' : ''}`}
+              onClick={() => {
+                setGridSize(Number(sz));
+                resetGame(Number(sz));
+              }}
+            >
+              {cfg.label}
+            </button>
+          ))}
         </div>
 
-        <div className="arcade-score-badge">
+        <div className="arcade-score-badge highscore">
           <span className="badge-label">
-            <IoTrophyOutline /> Best
+            <IoTrophyOutline /> BEST
           </span>
           <span className="badge-value">{highScore}</span>
         </div>
       </div>
 
-      {/* 2048 Grid Board */}
-      <div className="grid-2048-wrapper">
-        <div className="grid-2048">
-          {board.map((row, r) =>
-            row.map((val, c) => (
-              <div
-                key={`${r}-${c}`}
-                className={`tile-2048 tile-${val} ${val > 0 ? 'pop' : 'empty'}`}
-              >
-                {val > 0 ? val : ''}
-              </div>
-            ))
-          )}
-        </div>
+      {/* Undo & Reset actions bar */}
+      <div className="game-actions-bar">
+        <button
+          type="button"
+          className="btn-arcade-action"
+          onClick={handleUndo}
+          disabled={history.length === 0}
+          title="Undo last move"
+        >
+          <IoArrowUndoOutline /> Undo ({history.length})
+        </button>
 
-        {/* Win Modal */}
-        {won && !keepPlaying && (
-          <div className="overlay-2048">
-            <div className="overlay-icon-ring">
-              <IoSparkles />
+        <button
+          type="button"
+          className="btn-arcade-action"
+          onClick={() => resetGame(gridSize)}
+          title="Restart puzzle"
+        >
+          <IoRefresh /> New Game
+        </button>
+      </div>
+
+      {/* The 2048 Grid Board */}
+      <div
+        className={`game-2048-board size-${gridSize}`}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
+        {board.map((row, r) =>
+          row.map((val, c) => (
+            <div
+              key={`${r}-${c}`}
+              className={`tile-2048 val-${val} ${val > 0 ? 'pop' : ''}`}
+            >
+              {val > 0 ? val : ''}
             </div>
-            <h3>2048 Reached!</h3>
-            <p>Incredible focus and logic pattern merging!</p>
-            <div className="overlay-buttons">
-              <button
-                type="button"
-                className="btn-arcade-play"
-                onClick={() => setKeepPlaying(true)}
-              >
-                Keep Playing
-              </button>
-              <button
-                type="button"
-                className="btn-arcade-secondary"
-                onClick={restartGame}
-              >
-                New Game
-              </button>
+          ))
+        )}
+
+        {/* Win Overlay */}
+        {won && !keepPlaying && (
+          <div className="canvas-overlay victory-overlay">
+            <div className="overlay-card">
+              <span className="overlay-emoji">🎉</span>
+              <h3>You Reached 2048!</h3>
+              <p>Outstanding tactical fusion! Keep going to reach 4096 or restart.</p>
+              <div className="overlay-btn-group">
+                <button
+                  type="button"
+                  className="btn-arcade-play"
+                  onClick={() => setKeepPlaying(true)}
+                >
+                  <IoSparkles /> Keep Playing
+                </button>
+                <button
+                  type="button"
+                  className="btn-arcade-action"
+                  onClick={() => resetGame(gridSize)}
+                >
+                  <IoRefresh /> New Game
+                </button>
+              </div>
             </div>
           </div>
         )}
 
-        {/* Game Over Modal */}
+        {/* Game Over Overlay */}
         {gameOver && (
-          <div className="overlay-2048 gameover">
-            <h3>No Moves Left</h3>
-            <p>Well played! Merge matching numbers to reach higher tiers.</p>
-            <button
-              type="button"
-              className="btn-arcade-play"
-              onClick={restartGame}
-            >
-              <IoRefresh /> Try Again
-            </button>
+          <div className="canvas-overlay gameover-overlay">
+            <div className="overlay-card">
+              <span className="overlay-emoji">🧩</span>
+              <h3>No Moves Remaining</h3>
+              <p>Final Score: {score}</p>
+              <button
+                type="button"
+                className="btn-arcade-play"
+                onClick={() => resetGame(gridSize)}
+              >
+                <IoRefresh /> Try Again
+              </button>
+            </div>
           </div>
         )}
       </div>
 
-      {/* Tactile D-Pad for Touch/Mouse */}
-      <div className="virtual-dpad mt-3" aria-label="Touch Game Controls">
-        <button
-          type="button"
-          className="dpad-btn up"
-          onClick={() => move('up')}
-          aria-label="Up"
-        >
+      {/* Directional Pad */}
+      <div className="mobile-dpad">
+        <button type="button" className="dpad-btn up" onClick={() => move('UP')}>
           <IoChevronUp />
         </button>
         <div className="dpad-row">
-          <button
-            type="button"
-            className="dpad-btn left"
-            onClick={() => move('left')}
-            aria-label="Left"
-          >
+          <button type="button" className="dpad-btn left" onClick={() => move('LEFT')}>
             <IoChevronBack />
           </button>
-          <div className="dpad-center" />
-          <button
-            type="button"
-            className="dpad-btn right"
-            onClick={() => move('right')}
-            aria-label="Right"
-          >
+          <button type="button" className="dpad-btn right" onClick={() => move('RIGHT')}>
             <IoChevronForward />
           </button>
         </div>
-        <button
-          type="button"
-          className="dpad-btn down"
-          onClick={() => move('down')}
-          aria-label="Down"
-        >
+        <button type="button" className="dpad-btn down" onClick={() => move('DOWN')}>
           <IoChevronDown />
         </button>
       </div>

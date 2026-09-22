@@ -32,7 +32,9 @@ const SNAKES_LADDERS = {
   99: { to: 78, type: 'snake' },
 };
 
-// Generate 10x10 alternating boustrophedon board layout (100 at top-left)
+const STAR_TILES = [25, 50, 75];
+
+// 10x10 alternating board layout (100 at top-left)
 const BOARD_ROWS = Array.from({ length: 10 }, (_, rowIndex) => {
   const base = 100 - rowIndex * 10;
   const row = Array.from({ length: 10 }, (_, colIndex) => base - colIndex);
@@ -45,11 +47,12 @@ export default function SnakeLadderBot({ onScoreUpdate }) {
   const [turn, setTurn] = useState('player'); // 'player' | 'bot'
   const [diceVal, setDiceVal] = useState(1);
   const [isRolling, setIsRolling] = useState(false);
-  const [winner, setWinner] = useState(null); // null | 'player' | 'bot'
+  const [winner, setWinner] = useState(null);
+  const [botMessage, setBotMessage] = useState('EducoBot: Best of luck, human! May the dice roll in your favor.');
   const [moveLogs, setMoveLogs] = useState([]);
   const botTimeoutRef = useRef(null);
 
-  // AI Bot automated roll turn
+  // Bot automated turn
   useEffect(() => {
     if (turn === 'bot' && !winner) {
       botTimeoutRef.current = setTimeout(() => {
@@ -65,7 +68,6 @@ export default function SnakeLadderBot({ onScoreUpdate }) {
     setIsRolling(true);
     soundFx.playDiceRoll();
 
-    // Visual roll flicker
     let count = 0;
     const interval = setInterval(() => {
       setDiceVal(Math.floor(Math.random() * 6) + 1);
@@ -75,206 +77,188 @@ export default function SnakeLadderBot({ onScoreUpdate }) {
         const finalDice = Math.floor(Math.random() * 6) + 1;
         setDiceVal(finalDice);
         setIsRolling(false);
-        applyMove(actor, finalDice);
+        animateStepMove(actor, finalDice);
       }
     }, 60);
   };
 
-  const applyMove = (actor, roll) => {
+  // Step-by-step token hopping animation
+  const animateStepMove = (actor, roll) => {
     const isPlayer = actor === 'player';
-    const currentPos = isPlayer ? playerPos : botPos;
+    let current = isPlayer ? playerPos : botPos;
+    const target = current + roll;
 
-    // Must reach 100
-    if (currentPos + roll > 100) {
-      setMoveLogs((prev) => [
-        `${isPlayer ? 'You' : 'AI Bot'} rolled ${roll} (needs exact roll to 100). Stayed at ${currentPos}.`,
-        ...prev.slice(0, 5),
-      ]);
+    if (target > 100) {
+      setBotMessage(
+        isPlayer
+          ? `EducoBot: You rolled ${roll}, but need exact number to hit 100!`
+          : `EducoBot: Ah, rolled ${roll}. Over-reached 100, staying put.`
+      );
       setTurn(isPlayer ? 'bot' : 'player');
       return;
     }
 
-    const landed = currentPos + roll;
-    const transition = SNAKES_LADDERS[landed];
-    let finalPos = landed;
-    let transitionNote = '';
+    let step = 0;
+    const stepInterval = setInterval(() => {
+      step++;
+      const nextPos = current + step;
+      if (isPlayer) setPlayerPos(nextPos);
+      else setBotPos(nextPos);
+      soundFx.playBlip(480 + step * 20, 0.03);
 
-    if (transition) {
-      finalPos = transition.to;
-      if (transition.type === 'ladder') {
-        soundFx.playSuccess();
-        transitionNote = ` 🪜 Climbed ladder from ${landed} to ${finalPos}!`;
-      } else {
-        soundFx.playGameOver();
-        transitionNote = ` 🐍 Bitten by snake at ${landed}, slid to ${finalPos}!`;
+      if (step >= roll) {
+        clearInterval(stepInterval);
+        // Check for ladder or snake or star
+        setTimeout(() => {
+          checkTileEvents(actor, target);
+        }, 220);
       }
-    } else {
-      soundFx.playBlip(520, 0.04);
-    }
-
-    if (isPlayer) {
-      setPlayerPos(finalPos);
-      setMoveLogs((prev) => [
-        `You: ${currentPos} + ${roll} ➔ ${finalPos}${transitionNote}`,
-        ...prev.slice(0, 5),
-      ]);
-      if (finalPos === 100) {
-        soundFx.playSuccess();
-        setWinner('player');
-        if (onScoreUpdate) onScoreUpdate(100);
-      } else {
-        setTurn('bot');
-      }
-    } else {
-      setBotPos(finalPos);
-      setMoveLogs((prev) => [
-        `AI Bot: ${currentPos} + ${roll} ➔ ${finalPos}${transitionNote}`,
-        ...prev.slice(0, 5),
-      ]);
-      if (finalPos === 100) {
-        soundFx.playGameOver();
-        setWinner('bot');
-      } else {
-        setTurn('player');
-      }
-    }
+    }, 110);
   };
 
-  const handlePlayerRoll = () => {
-    if (turn !== 'player' || isRolling || winner) return;
-    rollForActor('player');
+  const checkTileEvents = (actor, pos) => {
+    const isPlayer = actor === 'player';
+    let finalPos = pos;
+    let extraRoll = false;
+
+    // Check Star Tile
+    if (STAR_TILES.includes(pos)) {
+      soundFx.playSuccess();
+      extraRoll = true;
+      setBotMessage(
+        isPlayer
+          ? 'EducoBot: Lucky Star tile! You get an extra roll!'
+          : 'EducoBot: Star tile! Rolling again!'
+      );
+    }
+
+    // Check Ladder / Snake
+    if (SNAKES_LADDERS[pos]) {
+      const { to, type } = SNAKES_LADDERS[pos];
+      finalPos = to;
+      if (type === 'ladder') {
+        soundFx.playSuccess();
+        setBotMessage(
+          isPlayer
+            ? `EducoBot: Wow, climbed ladder to ${to}! Nice shortcut!`
+            : `EducoBot: Ladder boost! Climbing up to ${to}.`
+        );
+      } else {
+        soundFx.playGameOver();
+        setBotMessage(
+          isPlayer
+            ? `EducoBot: Ouch, snake bit you! Down to ${to}!`
+            : `EducoBot: Oh no, calculation error! Slid down to ${to}.`
+        );
+      }
+    }
+
+    if (isPlayer) setPlayerPos(finalPos);
+    else setBotPos(finalPos);
+
+    // Check Win
+    if (finalPos === 100) {
+      soundFx.playSuccess();
+      setWinner(actor);
+      if (isPlayer && onScoreUpdate) onScoreUpdate(100);
+      setBotMessage(
+        isPlayer
+          ? 'EducoBot: Victory is yours! Outstanding game, scholar!'
+          : 'EducoBot: I win this round! Good game human!'
+      );
+      return;
+    }
+
+    // Next turn
+    if (!extraRoll) {
+      setTurn(isPlayer ? 'bot' : 'player');
+    }
   };
 
   const resetGame = () => {
-    soundFx.playBlip(600, 0.08);
+    soundFx.playBlip(520, 0.05);
     setPlayerPos(1);
     setBotPos(1);
     setTurn('player');
-    setWinner(null);
     setDiceVal(1);
-    setMoveLogs([]);
+    setWinner(null);
+    setBotMessage('EducoBot: Resetting board. Ready when you are!');
   };
 
   return (
     <div className="snake-ladder-container">
-      {/* Top Status & Turn Bar */}
+      {/* Top Bar */}
       <div className="arcade-top-bar">
-        <div className="player-chip you">
+        <div className={`turn-chip ${turn === 'player' ? 'active-player' : ''}`}>
           <IoPersonOutline />
-          <span>You: {playerPos}/100</span>
+          <span>You: Tile {playerPos}</span>
         </div>
 
-        <div className={`turn-indicator-pill ${turn}`}>
-          {winner
-            ? `${winner === 'player' ? '🎉 You Won!' : '🤖 AI Won!'}`
-            : isRolling
-            ? 'Rolling Dice...'
-            : turn === 'player'
-            ? 'Your Turn'
-            : 'AI Bot Thinking...'}
+        <div className="dice-roll-stage">
+          <div className={`dice-cube ${isRolling ? 'rolling' : ''}`}>
+            {diceVal}
+          </div>
+          <button
+            type="button"
+            className="btn-roll-dice"
+            onClick={() => rollForActor('player')}
+            disabled={turn !== 'player' || isRolling || winner !== null}
+          >
+            <IoDiceOutline /> Roll Dice
+          </button>
         </div>
 
-        <div className="player-chip bot">
+        <div className={`turn-chip ${turn === 'bot' ? 'active-bot' : ''}`}>
           <IoHardwareChipOutline />
-          <span>Bot: {botPos}/100</span>
+          <span>EducoBot: Tile {botPos}</span>
         </div>
       </div>
 
-      {/* Main Board & Action Area */}
-      <div className="sl-board-layout">
-        {/* 10x10 Board */}
-        <div className="sl-board-grid">
-          {BOARD_ROWS.map((row, rIdx) =>
-            row.map((cellNum) => {
-              const hasPlayer = playerPos === cellNum;
-              const hasBot = botPos === cellNum;
-              const rule = SNAKES_LADDERS[cellNum];
+      {/* AI Speech Bubble */}
+      <div className="bot-speech-bubble">
+        <span className="bot-avatar">🤖</span>
+        <p className="bubble-text">{botMessage}</p>
+      </div>
 
-              return (
-                <div
-                  key={cellNum}
-                  className={`sl-cell ${rule ? rule.type : ''} ${
-                    cellNum % 2 === 0 ? 'even' : 'odd'
-                  }`}
-                >
-                  <span className="cell-number">{cellNum}</span>
+      {/* 10x10 Board */}
+      <div className="sl-board-grid">
+        {BOARD_ROWS.map((row) =>
+          row.map((tileNum) => {
+            const isLadder = SNAKES_LADDERS[tileNum]?.type === 'ladder';
+            const isSnake = SNAKES_LADDERS[tileNum]?.type === 'snake';
+            const isStar = STAR_TILES.includes(tileNum);
+            const hasPlayer = playerPos === tileNum;
+            const hasBot = botPos === tileNum;
 
-                  {rule && (
-                    <span className={`rule-badge ${rule.type}`}>
-                      {rule.type === 'ladder' ? (
-                        <IoArrowUpOutline title={`Ladder to ${rule.to}`} />
-                      ) : (
-                        <IoArrowDownOutline title={`Snake to ${rule.to}`} />
-                      )}
-                    </span>
-                  )}
+            return (
+              <div
+                key={tileNum}
+                className={`sl-tile tile-${tileNum % 2 === 0 ? 'even' : 'odd'} ${
+                  isLadder ? 'ladder-tile' : ''
+                } ${isSnake ? 'snake-tile' : ''} ${isStar ? 'star-tile' : ''}`}
+              >
+                <span className="sl-tile-num">{tileNum}</span>
+                {isLadder && <span className="sl-ladder-tag">🪜 &rarr; {SNAKES_LADDERS[tileNum].to}</span>}
+                {isSnake && <span className="sl-snake-tag">🐍 &rarr; {SNAKES_LADDERS[tileNum].to}</span>}
+                {isStar && <span className="sl-star-tag">⭐</span>}
 
-                  {/* Player & Bot Token Orbs */}
-                  {(hasPlayer || hasBot) && (
-                    <div className="cell-tokens">
-                      {hasPlayer && <span className="token-orb you" title="You">Y</span>}
-                      {hasBot && <span className="token-orb bot" title="AI Bot">A</span>}
-                    </div>
-                  )}
+                {/* Tokens */}
+                <div className="sl-tokens-wrap">
+                  {hasPlayer && <div className="player-token" title="You">🧑</div>}
+                  {hasBot && <div className="bot-token" title="AI Bot">🤖</div>}
                 </div>
-              );
-            })
-          )}
-        </div>
-
-        {/* Dice & Interaction Station */}
-        <div className="sl-controls-station">
-          <div className="dice-display-box">
-            <div className={`dice-cube ${isRolling ? 'rolling' : ''}`}>
-              <IoDiceOutline className="dice-icon" />
-              <span className="dice-value-num">{diceVal}</span>
-            </div>
-            <button
-              type="button"
-              className="btn-arcade-play"
-              onClick={handlePlayerRoll}
-              disabled={turn !== 'player' || isRolling || Boolean(winner)}
-            >
-              Roll Dice
-            </button>
-          </div>
-
-          <div className="sl-logs-box">
-            <h4>Live Move History</h4>
-            {moveLogs.length === 0 ? (
-              <p className="no-logs">Roll the dice to make your first move.</p>
-            ) : (
-              <ul>
-                {moveLogs.map((log, idx) => (
-                  <li key={idx}>{log}</li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          <button type="button" className="action-btn restart" onClick={resetGame}>
-            <IoRefresh /> Reset Board
-          </button>
-        </div>
+              </div>
+            );
+          })
+        )}
       </div>
 
-      {/* Winner Modal */}
-      {winner && (
-        <div className="snake-overlay-card victory">
-          <div className="record-banner">
-            <IoSparkles /> Game Finished
-          </div>
-          <h3>{winner === 'player' ? 'Victory is Yours!' : 'AI Bot Outpaced You!'}</h3>
-          <p>
-            {winner === 'player'
-              ? 'You conquered the board and reached 100 first!'
-              : 'The bot had luck with the ladders this round.'}
-          </p>
-          <button type="button" className="btn-arcade-play" onClick={resetGame}>
-            <IoRefresh /> Rematch
-          </button>
-        </div>
-      )}
+      {/* Reset button */}
+      <div className="sl-bottom-bar">
+        <button type="button" className="btn-arcade-action" onClick={resetGame}>
+          <IoRefresh /> New Board
+        </button>
+      </div>
     </div>
   );
 }

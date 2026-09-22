@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import {
   IoRefresh,
@@ -14,10 +14,12 @@ import {
   IoCafeOutline,
   IoBulbOutline,
   IoHeartOutline,
+  IoPlanetOutline,
+  IoDiamondOutline,
 } from 'react-icons/io5';
 import { soundFx } from '../../utils/breakSoundFx';
 
-const CARD_SYMBOLS = [
+const ALL_CARD_SYMBOLS = [
   { key: 'sparkles', icon: <IoSparkles />, name: 'Focus' },
   { key: 'flame', icon: <IoFlameOutline />, name: 'Energy' },
   { key: 'book', icon: <IoBookOutline />, name: 'Wisdom' },
@@ -26,16 +28,24 @@ const CARD_SYMBOLS = [
   { key: 'flash', icon: <IoFlashOutline />, name: 'Reflex' },
   { key: 'cafe', icon: <IoCafeOutline />, name: 'Pause' },
   { key: 'bulb', icon: <IoBulbOutline />, name: 'Insight' },
+  { key: 'planet', icon: <IoPlanetOutline />, name: 'Cosmos' },
+  { key: 'diamond', icon: <IoDiamondOutline />, name: 'Clarity' },
 ];
 
-function generateShuffledDeck() {
+const DIFFICULTIES = {
+  easy: { label: 'Easy (12)', pairs: 6 },
+  medium: { label: 'Standard (16)', pairs: 8 },
+  hard: { label: 'Hard (20)', pairs: 10 },
+};
+
+function generateDeck(pairsCount = 8) {
+  const chosen = ALL_CARD_SYMBOLS.slice(0, pairsCount);
   const deck = [];
-  CARD_SYMBOLS.forEach((item, index) => {
+  chosen.forEach((item) => {
     deck.push({ id: `${item.key}-1`, key: item.key, icon: item.icon, name: item.name });
     deck.push({ id: `${item.key}-2`, key: item.key, icon: item.icon, name: item.name });
   });
 
-  // Fisher-Yates shuffle
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -44,18 +54,34 @@ function generateShuffledDeck() {
 }
 
 export default function MemoryMatrix({ onScoreUpdate }) {
-  const [deck, setDeck] = useState(() => generateShuffledDeck());
+  const [difficulty, setDifficulty] = useState('medium');
+  const [deck, setDeck] = useState(() => generateDeck(8));
   const [flipped, setFlipped] = useState([]);
   const [matched, setMatched] = useState([]);
   const [moves, setMoves] = useState(0);
   const [timer, setTimer] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
   const [completed, setCompleted] = useState(false);
+  const [streak, setStreak] = useState(0);
   const [bestMoves, setBestMoves] = useState(() => {
     return Number(localStorage.getItem('breakzone_memory_best') || 0);
   });
 
-  // Stopwatch timer
+  const resetGame = useCallback(
+    (diff = difficulty) => {
+      soundFx.playBlip(520, 0.04);
+      setDeck(generateDeck(DIFFICULTIES[diff].pairs));
+      setFlipped([]);
+      setMatched([]);
+      setMoves(0);
+      setTimer(0);
+      setIsRunning(false);
+      setCompleted(false);
+      setStreak(0);
+    },
+    [difficulty]
+  );
+
   useEffect(() => {
     let interval = null;
     if (isRunning && !completed) {
@@ -69,16 +95,12 @@ export default function MemoryMatrix({ onScoreUpdate }) {
   }, [isRunning, completed]);
 
   const handleCardClick = (index) => {
-    // Prevent clicking if already 2 cards flipped, card already flipped, or matched
     if (flipped.length === 2 || flipped.includes(index) || matched.includes(index)) {
       return;
     }
 
     soundFx.playCardFlip();
-
-    if (!isRunning) {
-      setIsRunning(true);
-    }
+    if (!isRunning) setIsRunning(true);
 
     const nextFlipped = [...flipped, index];
     setFlipped(nextFlipped);
@@ -88,148 +110,147 @@ export default function MemoryMatrix({ onScoreUpdate }) {
       const [firstIdx, secondIdx] = nextFlipped;
 
       if (deck[firstIdx].key === deck[secondIdx].key) {
-        // Match found!
-        soundFx.playEat();
-        const nextMatched = [...matched, firstIdx, secondIdx];
-        setMatched(nextMatched);
-        setFlipped([]);
+        // Matched!
+        soundFx.playSuccess();
+        const nextStreak = streak + 1;
+        setStreak(nextStreak);
 
-        if (nextMatched.length === deck.length) {
-          // All pairs found!
-          soundFx.playSuccess();
-          setCompleted(true);
-          setIsRunning(false);
+        const pts = 20 * nextStreak;
+        if (onScoreUpdate) onScoreUpdate(pts);
 
-          const totalMoves = moves + 1;
-          if (bestMoves === 0 || totalMoves < bestMoves) {
-            setBestMoves(totalMoves);
-            localStorage.setItem('breakzone_memory_best', String(totalMoves));
+        setTimeout(() => {
+          const nextMatched = [...matched, firstIdx, secondIdx];
+          setMatched(nextMatched);
+          setFlipped([]);
+
+          // Check if board complete
+          if (nextMatched.length === deck.length) {
+            setCompleted(true);
+            setIsRunning(false);
+            if (bestMoves === 0 || moves + 1 < bestMoves) {
+              setBestMoves(moves + 1);
+              localStorage.setItem('breakzone_memory_best', String(moves + 1));
+            }
           }
-          if (onScoreUpdate) onScoreUpdate(Math.max(10, 200 - totalMoves * 5));
-        }
+        }, 500);
       } else {
-        // Not a match, flip back after 800ms
+        // Mismatch
+        setStreak(0);
         setTimeout(() => {
           setFlipped([]);
-        }, 800);
+        }, 850);
       }
     }
   };
 
-  const resetGame = () => {
-    soundFx.playBlip(550, 0.06);
-    setDeck(generateShuffledDeck());
-    setFlipped([]);
-    setMatched([]);
-    setMoves(0);
-    setTimer(0);
-    setIsRunning(false);
-    setCompleted(false);
-  };
-
-  const getStarRating = () => {
-    if (moves <= 14) return 3;
-    if (moves <= 20) return 2;
-    return 1;
-  };
-
   const formatTime = (secs) => {
     const mins = Math.floor(secs / 60);
-    const rem = secs % 60;
-    return `${mins}:${rem < 10 ? '0' : ''}${rem}`;
+    const s = secs % 60;
+    return `${mins}:${s < 10 ? '0' : ''}${s}`;
   };
 
   return (
     <div className="memory-matrix-container">
-      {/* Top Bar */}
+      {/* Top Bar Stats & Difficulty */}
       <div className="arcade-top-bar">
         <div className="arcade-score-badge">
-          <span className="badge-label">
-            <IoTimeOutline /> Time
-          </span>
-          <span className="badge-value highlight">{formatTime(timer)}</span>
+          <span className="badge-label">MOVES</span>
+          <span className="badge-value">{moves}</span>
         </div>
 
-        <div className="memory-stats-center">
-          <span className="moves-chip">Moves: {moves}</span>
-          <span className="pairs-chip">
-            Pairs: {matched.length / 2}/{deck.length / 2}
-          </span>
-        </div>
-
-        <div className="arcade-score-badge">
-          <span className="badge-label">
-            <IoTrophyOutline /> Best Moves
-          </span>
-          <span className="badge-value">{bestMoves ? bestMoves : '--'}</span>
-        </div>
-      </div>
-
-      {/* 4x4 Grid of 3D Cards */}
-      <div className="memory-grid-stage">
-        <div className="memory-cards-grid">
-          {deck.map((card, index) => {
-            const isOpen = flipped.includes(index) || matched.includes(index);
-            const isMatched = matched.includes(index);
-
-            return (
-              <motion.button
-                key={card.id}
-                type="button"
-                className={`memory-3d-card ${isOpen ? 'is-open' : ''} ${isMatched ? 'is-matched' : ''}`}
-                onClick={() => handleCardClick(index)}
-                whileHover={!isOpen ? { scale: 1.05 } : {}}
-                whileTap={!isOpen ? { scale: 0.96 } : {}}
-                aria-label={`Memory card ${index + 1}: ${isOpen ? card.name : 'hidden'}`}
-              >
-                <div className="card-face card-back">
-                  <div className="card-back-pattern">✦</div>
-                </div>
-                <div className="card-face card-front">
-                  <div className="card-icon-symbol">{card.icon}</div>
-                  <span className="card-symbol-name">{card.name}</span>
-                </div>
-              </motion.button>
-            );
-          })}
-        </div>
-
-        {/* Victory Celebration Modal */}
-        {completed && (
-          <div className="snake-overlay-card victory">
-            <div className="record-banner">
-              <IoSparkles /> Cognitive Matrix Cleared!
-            </div>
-            <h3>Superb Memory Recall!</h3>
-            <div className="stars-earned">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <IoStar
-                  key={i}
-                  className={`star-svg ${i < getStarRating() ? 'earned' : 'empty'}`}
-                />
-              ))}
-            </div>
-            <div className="gameover-stats">
-              <div>
-                <span>Total Moves</span>
-                <strong>{moves}</strong>
-              </div>
-              <div>
-                <span>Elapsed Time</span>
-                <strong>{formatTime(timer)}</strong>
-              </div>
-            </div>
-            <button type="button" className="btn-arcade-play" onClick={resetGame}>
-              <IoRefresh /> New Round
+        {/* Difficulty Selector */}
+        <div className="memory-diff-selector">
+          {Object.entries(DIFFICULTIES).map(([key, cfg]) => (
+            <button
+              key={key}
+              type="button"
+              className={`memory-diff-btn ${difficulty === key ? 'active' : ''}`}
+              onClick={() => {
+                setDifficulty(key);
+                resetGame(key);
+              }}
+            >
+              {cfg.label}
             </button>
+          ))}
+        </div>
+
+        {streak > 1 && (
+          <div className="active-powerup-chip">
+            <IoFlameOutline />
+            <span>Synapse Streak x{streak}!</span>
           </div>
         )}
+
+        <div className="arcade-score-badge highscore">
+          <span className="badge-label">
+            <IoTimeOutline /> TIME
+          </span>
+          <span className="badge-value">{formatTime(timer)}</span>
+        </div>
       </div>
 
-      {/* Bottom Controls */}
-      <div className="snake-bottom-controls">
-        <button type="button" className="action-btn restart" onClick={resetGame}>
-          <IoRefresh /> Reset Grid
+      {/* Card Grid */}
+      <div className={`memory-grid-board pairs-${DIFFICULTIES[difficulty].pairs}`}>
+        {deck.map((card, idx) => {
+          const isFlipped = flipped.includes(idx);
+          const isMatched = matched.includes(idx);
+
+          return (
+            <motion.div
+              key={card.id}
+              className={`memory-card-wrap ${isFlipped ? 'flipped' : ''} ${
+                isMatched ? 'matched' : ''
+              }`}
+              onClick={() => handleCardClick(idx)}
+              whileHover={{ scale: isMatched ? 1 : 1.04 }}
+              whileTap={{ scale: 0.96 }}
+            >
+              <div className="card-inner">
+                {/* Back side (Face down) */}
+                <div className="card-face card-back">
+                  <span className="card-back-pattern">✦</span>
+                </div>
+
+                {/* Front side (Face up) */}
+                <div className="card-face card-front">
+                  <span className="card-symbol-icon">{card.icon}</span>
+                  <span className="card-symbol-name">{card.name}</span>
+                </div>
+              </div>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      {/* Victory Overlay */}
+      {completed && (
+        <div className="canvas-overlay victory-overlay">
+          <div className="overlay-card">
+            <span className="overlay-emoji">🧠</span>
+            <h3>Synapse Synchronized!</h3>
+            <p>
+              Completed in <strong>{moves} moves</strong> and <strong>{formatTime(timer)}</strong>.
+            </p>
+            <button
+              type="button"
+              className="btn-arcade-play"
+              onClick={() => resetGame(difficulty)}
+            >
+              <IoRefresh /> Play Again
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Bottom Actions */}
+      <div className="memory-bottom-bar">
+        <button
+          type="button"
+          className="btn-arcade-action"
+          onClick={() => resetGame(difficulty)}
+        >
+          <IoRefresh /> Shuffle Deck
         </button>
       </div>
     </div>

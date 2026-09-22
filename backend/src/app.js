@@ -13,6 +13,7 @@ let messagesRoutes;
 let callsRoutes;
 let roadmapRoutes;
 let livekitRoutes;
+let musicRoutes;
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -102,6 +103,8 @@ try {
   console.log('Imported roadmap.routes');
   livekitRoutes = (await import('./routes/livekit.routes.js')).default;
   console.log('Imported livekit.routes');
+  musicRoutes = (await import('./routes/music.routes.js')).default;
+  console.log('Imported music.routes');
 } catch (e) {
   console.error('Error importing routes:', e && e.stack ? e.stack : e);
 }
@@ -117,6 +120,7 @@ if (contentRoutes) app.use('/api', contentRoutes);
 if (filesRoutes) app.use('/api', filesRoutes);
 if (roadmapRoutes) app.use('/api', roadmapRoutes);
 if (livekitRoutes) app.use('/api/livekit', livekitRoutes);
+if (musicRoutes) app.use('/api/music', musicRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

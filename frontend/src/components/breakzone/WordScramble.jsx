@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   IoRefresh,
   IoCheckmark,
@@ -7,21 +7,46 @@ import {
   IoTrophyOutline,
   IoSparkles,
   IoFlameOutline,
+  IoTimeOutline,
 } from 'react-icons/io5';
 import { soundFx } from '../../utils/breakSoundFx';
 
-const WORD_BANK = [
-  { word: 'FOCUS', hint: 'The cognitive anchor of all deep study sessions.' },
-  { word: 'MEMORY', hint: 'Brain capacity strengthened by active recall.' },
-  { word: 'LOGIC', hint: 'Systematic reasoning at the core of puzzle solving.' },
-  { word: 'ENERGY', hint: 'Mindful breaks help restore and preserve this.' },
-  { word: 'REVISE', hint: 'Periodic review before critical examinations.' },
-  { word: 'NEURON', hint: 'The fundamental building block of the human brain.' },
-  { word: 'CLARITY', hint: 'State of mental calmness and clear thinking.' },
-  { word: 'WISDOM', hint: 'The combination of knowledge, experience, and good judgment.' },
-  { word: 'STAMINA', hint: 'Ability to sustain prolonged cognitive and physical effort.' },
-  { word: 'BALANCE', hint: 'Harmonizing intense study with genuine restorative rest.' },
-];
+const CATEGORIES = {
+  neuro: {
+    label: 'Neuroscience & Study',
+    words: [
+      { word: 'SYNAPSE', hint: 'The junction between two nerve cells where impulses pass.' },
+      { word: 'NEURON', hint: 'The fundamental building block of the human brain.' },
+      { word: 'MEMORY', hint: 'Brain capacity strengthened by active recall.' },
+      { word: 'FOCUS', hint: 'The cognitive anchor of all deep study sessions.' },
+      { word: 'CLARITY', hint: 'State of mental calmness and sharp perception.' },
+      { word: 'DOPAMINE', hint: 'Neurochemical tied to motivation and learning reward.' },
+      { word: 'REVISE', hint: 'Periodic review before critical examinations.' },
+      { word: 'STAMINA', hint: 'Ability to sustain prolonged cognitive effort.' },
+    ],
+  },
+  tech: {
+    label: 'Code & Tech',
+    words: [
+      { word: 'ALGORITHM', hint: 'A step-by-step procedure for solving a computational problem.' },
+      { word: 'VARIABLE', hint: 'A symbolic name associated with a value in memory.' },
+      { word: 'FUNCTION', hint: 'A reusable block of organized logic.' },
+      { word: 'DATABASE', hint: 'An organized collection of structured information.' },
+      { word: 'TERMINAL', hint: 'Command line interface for fast developer execution.' },
+      { word: 'COMPILER', hint: 'Translates source code into machine-executable binary.' },
+    ],
+  },
+  mind: {
+    label: 'Flow & Zen',
+    words: [
+      { word: 'SERENITY', hint: 'The state of being calm, peaceful, and untroubled.' },
+      { word: 'BALANCE', hint: 'Harmonizing intense study with restorative breaks.' },
+      { word: 'INSIGHT', hint: 'An intuitive understanding of a deep problem.' },
+      { word: 'PATIENCE', hint: 'The capacity to endure delay without frustration.' },
+      { word: 'WISDOM', hint: 'The combination of knowledge and sound discernment.' },
+    ],
+  },
+};
 
 function shuffleWord(word) {
   const arr = word.split('');
@@ -34,6 +59,7 @@ function shuffleWord(word) {
 }
 
 export default function WordScramble({ onScoreUpdate }) {
+  const [category, setCategory] = useState('neuro');
   const [currentIdx, setCurrentIdx] = useState(0);
   const [scrambled, setScrambled] = useState('');
   const [guess, setGuess] = useState('');
@@ -41,22 +67,47 @@ export default function WordScramble({ onScoreUpdate }) {
   const [showHint, setShowHint] = useState(false);
   const [streak, setStreak] = useState(0);
   const [score, setScore] = useState(0);
-  const [feedback, setFeedback] = useState(null); // { type: 'success' | 'error', msg: string }
+  const [feedback, setFeedback] = useState(null);
 
-  const currentItem = WORD_BANK[currentIdx];
+  // Blitz mode (60s timer)
+  const [isBlitz, setIsBlitz] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(60);
+  const timerRef = useRef(null);
 
-  const loadNewWord = (idx) => {
-    const target = WORD_BANK[idx];
+  const wordBank = CATEGORIES[category].words;
+  const currentItem = wordBank[currentIdx % wordBank.length];
+
+  const loadWord = useCallback((idx) => {
+    const target = wordBank[idx % wordBank.length];
     setScrambled(shuffleWord(target.word));
     setGuess('');
     setSelectedIndices([]);
     setShowHint(false);
     setFeedback(null);
-  };
+  }, [wordBank]);
 
   useEffect(() => {
-    loadNewWord(currentIdx);
-  }, [currentIdx]);
+    loadWord(currentIdx);
+  }, [currentIdx, loadWord]);
+
+  // Blitz timer
+  useEffect(() => {
+    if (isBlitz && timeLeft > 0) {
+      timerRef.current = setInterval(() => {
+        setTimeLeft((t) => {
+          if (t <= 1) {
+            clearInterval(timerRef.current);
+            soundFx.playSuccess();
+            return 0;
+          }
+          return t - 1;
+        });
+      }, 1000);
+    }
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, [isBlitz, timeLeft]);
 
   const handleTileClick = (letter, index) => {
     if (selectedIndices.includes(index) || guess.length >= currentItem.word.length) {
@@ -74,76 +125,103 @@ export default function WordScramble({ onScoreUpdate }) {
     setFeedback(null);
   };
 
-  const handleCheck = () => {
+  const handleCheck = useCallback(() => {
     if (guess.toUpperCase() === currentItem.word) {
       soundFx.playSuccess();
-      const points = 20 + streak * 5;
+      const points = 25 + streak * 5;
       const nextScore = score + points;
       const nextStreak = streak + 1;
       setScore(nextScore);
       setStreak(nextStreak);
-      setFeedback({ type: 'success', msg: `Excellent! +${points} pts` });
+      setFeedback({ type: 'success', msg: `Correct! +${points} pts` });
       if (onScoreUpdate) onScoreUpdate(points);
 
       setTimeout(() => {
-        const nextIdx = (currentIdx + 1) % WORD_BANK.length;
-        setCurrentIdx(nextIdx);
-      }, 1200);
+        setCurrentIdx((idx) => (idx + 1) % wordBank.length);
+      }, 900);
     } else {
       soundFx.playGameOver();
       setStreak(0);
-      setFeedback({ type: 'error', msg: 'Not quite! Try rearranging the letters.' });
+      setFeedback({ type: 'error', msg: 'Not quite! Rearrange and try again.' });
     }
-  };
+  }, [currentItem.word, guess, onScoreUpdate, score, streak, wordBank.length]);
 
-  const nextWord = () => {
-    soundFx.playBlip(550, 0.05);
-    const nextIdx = (currentIdx + 1) % WORD_BANK.length;
-    setCurrentIdx(nextIdx);
-  };
+  // Physical Keyboard Typing Support: A-Z, Backspace, Enter
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        if (selectedIndices.length > 0) {
+          soundFx.playBlip(380, 0.04);
+          setGuess((g) => g.slice(0, -1));
+          setSelectedIndices((sel) => sel.slice(0, -1));
+          setFeedback(null);
+        }
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        handleCheck();
+      } else if (/^[a-zA-Z]$/.test(e.key)) {
+        const typed = e.key.toUpperCase();
+        // Find first available scrambled tile with this letter
+        const scrambledArr = scrambled.split('');
+        const availableIdx = scrambledArr.findIndex(
+          (char, idx) => char === typed && !selectedIndices.includes(idx)
+        );
+        if (availableIdx !== -1 && guess.length < currentItem.word.length) {
+          handleTileClick(typed, availableIdx);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [currentItem.word.length, guess.length, handleCheck, scrambled, selectedIndices]);
 
   return (
     <div className="word-scramble-container">
-      {/* Top Bar */}
+      {/* Top Arcade Stats */}
       <div className="arcade-top-bar">
         <div className="arcade-score-badge">
-          <span className="badge-label">Score</span>
-          <span className="badge-value highlight">{score}</span>
+          <span className="badge-label">SCORE</span>
+          <span className="badge-value">{score}</span>
         </div>
 
-        <div className="scramble-streak-badge">
-          <IoFlameOutline />
-          <span>Streak: {streak}</span>
+        {/* Categories */}
+        <div className="scramble-cat-selector">
+          {Object.entries(CATEGORIES).map(([catKey, catCfg]) => (
+            <button
+              key={catKey}
+              type="button"
+              className={`cat-pill-btn ${category === catKey ? 'active' : ''}`}
+              onClick={() => {
+                soundFx.playBlip(520, 0.04);
+                setCategory(catKey);
+                setCurrentIdx(0);
+              }}
+            >
+              {catCfg.label}
+            </button>
+          ))}
         </div>
 
-        <div className="arcade-score-badge">
+        <div className="arcade-score-badge streak-badge">
           <span className="badge-label">
-            <IoTrophyOutline /> Word
+            <IoFlameOutline /> STREAK
           </span>
-          <span className="badge-value">
-            {currentIdx + 1}/{WORD_BANK.length}
-          </span>
+          <span className="badge-value">{streak}</span>
         </div>
       </div>
 
-      {/* Scramble Stage */}
-      <div className="scramble-stage">
-        <div className="scramble-hint-box">
-          <button
-            type="button"
-            className={`hint-toggle-btn ${showHint ? 'active' : ''}`}
-            onClick={() => {
-              soundFx.playBlip(480, 0.04);
-              setShowHint(!showHint);
-            }}
-          >
-            <IoBulbOutline /> {showHint ? 'Hide Hint' : 'Reveal Hint'}
-          </button>
-          {showHint && <p className="hint-text">{currentItem.hint}</p>}
+      {/* Main Scramble Stage */}
+      <div className="scramble-stage-card">
+        <div className="scramble-word-indicator">
+          Word {currentIdx + 1} of {wordBank.length} &bull; Type letters on keyboard or click
         </div>
 
         {/* Scrambled Letter Tiles */}
-        <div className="scrambled-tiles-rack">
+        <div className="scramble-tiles-row">
           {scrambled.split('').map((letter, idx) => {
             const isUsed = selectedIndices.includes(idx);
             return (
@@ -160,38 +238,69 @@ export default function WordScramble({ onScoreUpdate }) {
           })}
         </div>
 
-        {/* Guess Slots */}
-        <div className="guess-slots-rack">
-          {Array.from({ length: currentItem.word.length }).map((_, idx) => (
-            <div key={idx} className="guess-slot-box">
-              {guess[idx] || ''}
-            </div>
-          ))}
+        {/* Guess Slots Row */}
+        <div className="guess-slots-row">
+          {currentItem.word.split('').map((_, idx) => {
+            const char = guess[idx] || '';
+            return (
+              <div key={idx} className={`guess-slot ${char ? 'filled' : ''}`}>
+                {char}
+              </div>
+            );
+          })}
         </div>
 
-        {/* Feedback Alert */}
+        {/* Feedback Message */}
         {feedback && (
-          <div className={`scramble-feedback-pill ${feedback.type}`}>
-            {feedback.type === 'success' ? <IoCheckmark /> : <IoClose />}
-            <span>{feedback.msg}</span>
+          <div className={`scramble-feedback ${feedback.type}`}>
+            {feedback.msg}
           </div>
         )}
 
+        {/* Hint Block */}
+        <div className="scramble-hint-wrap">
+          {showHint ? (
+            <p className="hint-text-revealed">
+              <IoBulbOutline /> {currentItem.hint}
+            </p>
+          ) : (
+            <button
+              type="button"
+              className="btn-show-hint"
+              onClick={() => {
+                soundFx.playBlip(600, 0.04);
+                setShowHint(true);
+              }}
+            >
+              <IoBulbOutline /> Need a Clue?
+            </button>
+          )}
+        </div>
+
         {/* Action Buttons */}
         <div className="scramble-actions-row">
+          <button
+            type="button"
+            className="btn-arcade-action"
+            onClick={handleClear}
+            disabled={guess.length === 0}
+          >
+            <IoClose /> Clear (Backspace)
+          </button>
           <button
             type="button"
             className="btn-arcade-play"
             onClick={handleCheck}
             disabled={guess.length !== currentItem.word.length}
           >
-            <IoCheckmark /> Submit Word
+            <IoCheckmark /> Submit Word (Enter)
           </button>
-          <button type="button" className="btn-arcade-secondary" onClick={handleClear}>
-            Clear
-          </button>
-          <button type="button" className="btn-arcade-secondary" onClick={nextWord}>
-            Skip Word
+          <button
+            type="button"
+            className="btn-arcade-action"
+            onClick={() => setCurrentIdx((i) => (i + 1) % wordBank.length)}
+          >
+            <IoRefresh /> Skip
           </button>
         </div>
       </div>

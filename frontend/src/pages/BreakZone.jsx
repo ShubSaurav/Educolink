@@ -33,6 +33,7 @@ import WordScramble from '../components/breakzone/WordScramble';
 import StudyTrivia from '../components/breakzone/StudyTrivia';
 import BreathingSanctuary from '../components/breakzone/BreathingSanctuary';
 import AmbientAudioLounge from '../components/breakzone/AmbientAudioLounge';
+import BreakZoneJukeboxBar from '../components/breakzone/BreakZoneJukeboxBar';
 
 // Game Directory Metadata
 const ALL_GAMES = [
@@ -162,6 +163,26 @@ export default function BreakZone() {
   const [mindfulStars, setMindfulStars] = useState(() => {
     return Number(localStorage.getItem('breakzone_mindful_stars') || 120);
   });
+
+  // Global Audio Streaming State (plays uninterrupted across games & tabs)
+  const [activeMusicTrack, setActiveMusicTrack] = useState({
+    id: 'station-lofi-girl',
+    title: 'Lofi Girl - Beats to Relax/Study to',
+    author: 'Lofi Girl',
+    videoId: 'jfKfPfyJRdk',
+    thumbnail: 'https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg',
+    duration: '24/7 Live',
+  });
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+
+  const handleToggleMusicPlay = () => {
+    setIsMusicPlaying((prev) => !prev);
+  };
+
+  const handleSelectMusicTrack = (track) => {
+    setActiveMusicTrack(track);
+    setIsMusicPlaying(true);
+  };
 
   // Break Countdown Timer (default 5 minutes = 300s)
   const [timerDuration, setTimerDuration] = useState(300);
@@ -521,7 +542,12 @@ export default function BreakZone() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25 }}
         >
-          <AmbientAudioLounge />
+          <AmbientAudioLounge
+            activeTrack={activeMusicTrack}
+            onSelectTrack={handleSelectMusicTrack}
+            isPlaying={isMusicPlaying}
+            onTogglePlay={handleToggleMusicPlay}
+          />
         </motion.div>
       )}
 
@@ -563,6 +589,21 @@ export default function BreakZone() {
           )}
         </div>
       )}
+
+      {/* Persistent Floating Music Jukebox Bar */}
+      <BreakZoneJukeboxBar
+        activeTrack={activeMusicTrack}
+        isPlaying={isMusicPlaying}
+        onTogglePlay={handleToggleMusicPlay}
+        onOpenAudioTab={() => {
+          setActiveTab('audio');
+          setActiveGameId(null);
+        }}
+        onDismiss={() => {
+          setIsMusicPlaying(false);
+          setActiveMusicTrack(null);
+        }}
+      />
     </div>
   );
 }
