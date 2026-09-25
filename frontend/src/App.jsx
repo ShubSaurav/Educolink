@@ -31,6 +31,7 @@ import './styles/decorations.css';
 import './styles/login.css';
 import './styles/workspace.css';
 import './styles/breakzone.css';
+import './styles/productivity.css';
 
 function RoleHome() {
   const { user } = useAuth();
