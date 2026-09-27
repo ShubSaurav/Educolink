@@ -64,6 +64,7 @@ function App() {
                 <Route path="/study-room" element={<PremiumRoute><StudyRoom /></PremiumRoute>} />
                 <Route path="/whiteboard" element={<PremiumRoute><Whiteboard /></PremiumRoute>} />
                 <Route path="/tools" element={<PremiumRoute><ProductivityTools /></PremiumRoute>} />
+                <Route path="/productivity" element={<PremiumRoute><ProductivityTools /></PremiumRoute>} />
                 <Route path="/visual-labs" element={<PremiumRoute><VisualLabs /></PremiumRoute>} />
                 <Route path="/workspace" element={<PremiumRoute><SmartWorkspace /></PremiumRoute>} />
                 <Route path="/break" element={<PremiumRoute><BreakZone /></PremiumRoute>} />

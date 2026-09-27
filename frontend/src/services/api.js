@@ -122,6 +122,11 @@ export async function askEducoAssist(prompt, options = 'chat') {
   };
 }
 
+export async function askAiAssistant(prompt, context = '', model = null) {
+  const res = await askEducoAssist(prompt, { context, model });
+  return res?.answer || '';
+}
+
 export async function analyzeSyllabus(file, options = {}) {
   if (!(file instanceof File)) {
     throw new Error('Please upload a valid syllabus file.');

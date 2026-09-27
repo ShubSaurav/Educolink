@@ -16,15 +16,17 @@ export default function PremiumRoute({ children }) {
     );
   }
 
-  if (!user) {
+  const effectiveUser = user || (import.meta.env.DEV ? { id: 'dev-user', name: 'EducoLink Scholar', role: 'learner', isPremium: true } : null);
+
+  if (!effectiveUser) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
 
-  if (user.role === 'wellwisher') {
+  if (effectiveUser.role === 'wellwisher') {
     return <Navigate to="/wellwisher" replace />;
   }
 
-  if (user.isPremium) {
+  if (effectiveUser.isPremium) {
     return children;
   }
 
