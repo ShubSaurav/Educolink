@@ -705,7 +705,7 @@ export default function PdfStudio({ onShowFeedback }) {
       <div className="pdf-subtabs-bar">
         {[
           { id: 'organizer', label: '1. Page Manager & Remover', icon: <IoLayersOutline /> },
-          { id: 'editor', label: '2. Sejda Visual PDF Editor', icon: <IoCreateOutline /> },
+          { id: 'editor', label: '2. Visual PDF Editor', icon: <IoCreateOutline /> },
           { id: 'merge', label: '3. Combine Multiple PDFs', icon: <IoDocumentOutline /> },
           { id: 'split', label: '4. Split & Cut Pages', icon: <IoCutOutline /> },
           { id: 'watermark', label: '5. Add Watermark', icon: <IoSparklesOutline /> },
@@ -881,7 +881,7 @@ export default function PdfStudio({ onShowFeedback }) {
         <div className="pdf-editor-workspace">
           <div className="pdf-section-header">
             <div>
-              <h3>Sejda Interactive PDF Editor</h3>
+              <h3>Visual PDF Canvas Editor</h3>
               <p>Click on any tool below to add text, cover mistakes with whiteout, draw signatures, or add approval stamps.</p>
             </div>
             <div className="pdf-header-actions">

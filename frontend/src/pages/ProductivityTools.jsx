@@ -1,9 +1,16 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  IoDocumentOutline, IoCreateOutline, IoEaselOutline,
-  IoGridOutline, IoTimeOutline, IoSparklesOutline,
-  IoCheckmarkCircleOutline, IoBookOutline, IoLayersOutline
+  BsFileEarmarkPptFill,
+  BsFileEarmarkWordFill,
+  BsFileEarmarkPdfFill,
+  BsFileEarmarkExcelFill
+} from 'react-icons/bs';
+import { FaPenNib } from 'react-icons/fa6';
+import {
+  IoChevronForward,
+  IoSparklesOutline,
+  IoCheckmarkCircleOutline
 } from 'react-icons/io5';
 import { FloatingParticles, GradientMesh } from '../components/SVGBackgrounds/SVGBackgrounds';
 import PptStudio from '../components/productivity/PptStudio';
@@ -11,74 +18,52 @@ import WordStudio from '../components/productivity/WordStudio';
 import ExcelStudio from '../components/productivity/ExcelStudio';
 import HandwrittenNotes from '../components/productivity/HandwrittenNotes';
 import PdfStudio from '../components/productivity/PdfStudio';
-import StudyFocusHub from '../components/productivity/StudyFocusHub';
 
 const SUB_MODULES = [
   {
     id: 'ppt',
-    title: 'AI PowerPoint Studio',
-    subtitle: 'AI Slide Deck Generator, Visual Editor, Presenter Mode, Deck Merger & .pptx',
-    badge: 'AI Powered',
-    toolsCount: '5 Tools Inside',
-    icon: <IoEaselOutline />,
-    color: '#e65100',
-    gradient: 'linear-gradient(135deg, #e65100 0%, #f59e0b 100%)',
-    bgLight: 'rgba(230, 81, 0, 0.08)'
+    title: 'PowerPoint Tools',
+    subtitle: 'AI Presentations & Slide Merger',
+    btnLabel: 'Present',
+    icon: <BsFileEarmarkPptFill />,
+    color: '#d24726',
+    bgLight: 'rgba(210, 71, 38, 0.08)'
   },
   {
     id: 'word',
-    title: 'Word & Document Studio',
-    subtitle: 'Full Word Processor, AI Writing Co-Pilot, Document Merger, Templates & .docx',
-    badge: 'Full Suite',
-    toolsCount: 'Word + AI + Merge',
-    icon: <IoBookOutline />,
-    color: '#4338ca',
-    gradient: 'linear-gradient(135deg, #4338ca 0%, #6366f1 100%)',
-    bgLight: 'rgba(67, 56, 202, 0.08)'
-  },
-  {
-    id: 'excel',
-    title: 'Excel & Spreadsheets',
-    subtitle: 'Dynamic Grade Marksheet Calculator, Class Analytics, Roster Merger & .xlsx',
-    badge: 'Spreadsheet',
-    toolsCount: 'Formulas + Merge',
-    icon: <IoGridOutline />,
-    color: '#00685a',
-    gradient: 'linear-gradient(135deg, #00685a 0%, #10b981 100%)',
-    bgLight: 'rgba(0, 104, 90, 0.08)'
-  },
-  {
-    id: 'handwritten',
-    title: 'Handwritten Notes Generator',
-    subtitle: 'Authentic Notebook Paper, English & Hindi Handwriting, Notebook Binder & Merger',
-    badge: 'Notebook Paper',
-    toolsCount: 'Hindi & English + Merge',
-    icon: <IoCreateOutline />,
-    color: '#3730a3',
-    gradient: 'linear-gradient(135deg, #3730a3 0%, #7c3aed 100%)',
-    bgLight: 'rgba(55, 48, 163, 0.08)'
+    title: 'Word Tools',
+    subtitle: 'Documents & Academic AI Writer',
+    btnLabel: 'Write',
+    icon: <BsFileEarmarkWordFill />,
+    color: '#185abd',
+    bgLight: 'rgba(24, 90, 189, 0.08)'
   },
   {
     id: 'pdf',
-    title: 'PDF Master (Sejda Grade)',
-    subtitle: 'PDF Merger, Split & Cut, Page Remover, Visual Canvas Annotator & Watermark',
-    badge: 'Sejda Grade',
-    toolsCount: '6 PDF Tools Inside',
-    icon: <IoDocumentOutline />,
-    color: '#b41340',
-    gradient: 'linear-gradient(135deg, #b41340 0%, #f43f5e 100%)',
-    bgLight: 'rgba(180, 19, 64, 0.08)'
+    title: 'PDF Tools',
+    subtitle: 'Merge, Page Remover & Editor',
+    btnLabel: 'Edit PDF',
+    icon: <BsFileEarmarkPdfFill />,
+    color: '#dc2626',
+    bgLight: 'rgba(220, 38, 38, 0.08)'
   },
   {
-    id: 'study',
-    title: 'Focus Study & Revision Hub',
-    subtitle: 'Interval Pomodoro Clock, Ambient Rain Soundscapes, 3D Flashcards & Math Forge',
-    badge: 'Study Boost',
-    toolsCount: 'Pomodoro + Audio',
-    icon: <IoTimeOutline />,
-    color: '#0284c7',
-    gradient: 'linear-gradient(135deg, #0284c7 0%, #38bdf8 100%)',
-    bgLight: 'rgba(2, 132, 199, 0.08)'
+    id: 'excel',
+    title: 'Excel Tools',
+    subtitle: 'Grade Calculator & Spreadsheets',
+    btnLabel: 'Calculate',
+    icon: <BsFileEarmarkExcelFill />,
+    color: '#107c41',
+    bgLight: 'rgba(16, 124, 65, 0.08)'
+  },
+  {
+    id: 'handwritten',
+    title: 'Handwritten Notes',
+    subtitle: 'Notebook Sheets & Hindi Fonts',
+    btnLabel: 'Generate',
+    icon: <FaPenNib />,
+    color: '#7c3aed',
+    bgLight: 'rgba(124, 58, 237, 0.08)'
   }
 ];
 
@@ -98,13 +83,13 @@ export default function ProductivityTools() {
   const handleSendWordToHandwritten = (text) => {
     setHandwrittenInitialText(text);
     setActiveSubModuleId('handwritten');
-    showFeedback('Transferred document to AI Handwritten Notes!');
+    showFeedback('Transferred document to Handwritten Notes!');
   };
 
   const handleSendWordToPpt = (title, body) => {
     setPptInitialTopic(title || 'Academic Research Presentation');
     setActiveSubModuleId('ppt');
-    showFeedback('Transferred document to AI PowerPoint Studio!');
+    showFeedback('Transferred document to PowerPoint Tools!');
   };
 
   const currentModule = SUB_MODULES.find((m) => m.id === activeSubModuleId) || SUB_MODULES[0];
@@ -125,83 +110,108 @@ export default function ProductivityTools() {
           <div className="productivity-hero-badge">
             <IoSparklesOutline /> EducoLink Productivity Suite
           </div>
-          <h1>All-in-One Productivity Hub</h1>
+          <h1>Academic Productivity Suite</h1>
           <p>
-            Choose a sub-module below. Each sub-module contains a complete set of dedicated power tools including <strong>Merge</strong>, <strong>Split</strong>, <strong>Edit</strong>, and <strong>AI Generation</strong>.
+            Choose a productivity tool below. Each tool provides native editing, AI generation, file merging, and direct exports without compromising brand identity.
           </p>
           <div className="productivity-hero-stats">
             <span className="productivity-hero-stat-pill">
-              <IoEaselOutline /> PowerPoint Studio (.pptx)
+              <BsFileEarmarkPptFill style={{ color: '#d24726' }} /> PowerPoint (.pptx)
             </span>
             <span className="productivity-hero-stat-pill">
-              <IoBookOutline /> Word Processor (.docx)
+              <BsFileEarmarkWordFill style={{ color: '#185abd' }} /> Word (.docx)
             </span>
             <span className="productivity-hero-stat-pill">
-              <IoGridOutline /> Excel Calculator (.xlsx)
+              <BsFileEarmarkPdfFill style={{ color: '#dc2626' }} /> PDF Tools
             </span>
             <span className="productivity-hero-stat-pill">
-              <IoCreateOutline /> Handwritten Notes
+              <BsFileEarmarkExcelFill style={{ color: '#107c41' }} /> Excel (.xlsx)
             </span>
             <span className="productivity-hero-stat-pill">
-              <IoDocumentOutline /> Sejda PDF Editor
+              <FaPenNib style={{ color: '#7c3aed' }} /> Handwritten Notes
             </span>
           </div>
         </div>
 
         <div className="productivity-hero-illustration">
           <div className="hero-quick-actions">
-            <span className="hero-quick-title">Active Sub-Module</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: '#ffffff', fontWeight: '800', fontSize: '1rem' }}>
-              <span style={{ fontSize: '1.4rem' }}>{currentModule.icon}</span>
+            <span className="hero-quick-title">Active Workspace</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: '#ffffff', fontWeight: '800', fontSize: '1.05rem' }}>
+              <span style={{ fontSize: '1.35rem', color: '#ffffff' }}>{currentModule.icon}</span>
               <span>{currentModule.title}</span>
             </div>
-            <span style={{ fontSize: '0.76rem', color: 'rgba(255, 255, 255, 0.85)' }}>
-              {currentModule.toolsCount}
+            <span style={{ fontSize: '0.78rem', color: 'rgba(255, 255, 255, 0.88)' }}>
+              {currentModule.subtitle}
             </span>
           </div>
         </div>
       </motion.div>
 
-      {/* ── Sub-Modules Executive Cards Navigation Grid ── */}
-      <div className="productivity-submodules-grid">
-        {SUB_MODULES.map((mod) => (
-          <button
-            key={mod.id}
-            className={`submodule-card-btn ${activeSubModuleId === mod.id ? 'active' : ''}`}
-            onClick={() => setActiveSubModuleId(mod.id)}
-          >
-            <div className="submodule-card-top">
-              <div
-                className="submodule-icon-box"
-                style={{
-                  color: mod.color,
-                  background: activeSubModuleId === mod.id ? '#ffffff' : mod.bgLight
-                }}
-              >
-                {mod.icon}
+      {/* ── Sub-Modules Executive Cards Navigation Grid (Brand Identity Look) ── */}
+      <div className="productivity-feature-grid">
+        {SUB_MODULES.map((mod) => {
+          const isActive = activeSubModuleId === mod.id;
+          return (
+            <motion.div
+              key={mod.id}
+              className={`feature-card holo-card feature-card-popout prod-brand-card card-${mod.id} ${isActive ? 'is-active active-prod-card' : ''}`}
+              role="button"
+              tabIndex={0}
+              onClick={() => setActiveSubModuleId(mod.id)}
+              whileHover={{ y: -4, scale: 1.015 }}
+              whileTap={{ scale: 0.985 }}
+              style={{
+                borderColor: isActive ? mod.color : undefined,
+                boxShadow: isActive ? `0 14px 28px ${mod.color}20, 0 0 0 2px ${mod.color}` : undefined
+              }}
+            >
+              {/* Background gradient blob matching EducoLink brand */}
+              <div className="card-illustration-blob">
+                <svg viewBox="-50 -50 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id={`blob-grad-${mod.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor={mod.color} stopOpacity="0.25" />
+                      <stop offset="100%" stopColor={mod.color} stopOpacity="0.02" />
+                    </linearGradient>
+                  </defs>
+                  <path fill={`url(#blob-grad-${mod.id})`} d="M44.7,-57.8C57,-49.2,65.7,-34.5,68.9,-18.7C72,-2.8,69.7,14.3,62.2,28.1C54.7,41.8,42,52.3,27.7,58.3C13.4,64.3,-2.6,65.9,-18.2,62.2C-33.8,58.5,-49,49.5,-58,36.5C-67,23.5,-69.8,6.5,-67.2,-9.5C-64.7,-25.5,-56.7,-40.5,-44.6,-49.2C-32.5,-57.8,-16.2,-60.1,0.2,-60.4C16.6,-60.7,32.4,-66.4,44.7,-57.8Z" />
+                </svg>
               </div>
-              <span className="submodule-badge-pill">{mod.badge}</span>
-            </div>
 
-            <div className="submodule-card-body">
-              <div className="submodule-card-title">{mod.title}</div>
-              <div className="submodule-card-sub">{mod.subtitle}</div>
-            </div>
+              {/* Left Side: Icon Container + Titles */}
+              <div className="feature-card-left">
+                <div
+                  className="feature-card-icon"
+                  style={{
+                    backgroundColor: mod.bgLight,
+                    color: mod.color,
+                    fontSize: '1.65rem'
+                  }}
+                >
+                  {mod.icon}
+                </div>
+                <div className="feature-card-text">
+                  <div className="feature-card-title">{mod.title}</div>
+                  <div className="feature-card-subtitle">{mod.subtitle}</div>
+                </div>
+              </div>
 
-            <div className="submodule-card-footer">
-              <span className="submodule-tools-count">{mod.toolsCount}</span>
-              <span className="submodule-open-arrow">→</span>
-            </div>
-
-            {activeSubModuleId === mod.id && (
-              <motion.div
-                layoutId="activeSubmoduleIndicator"
-                className="submodule-active-bar"
-                style={{ background: mod.gradient }}
-              />
-            )}
-          </button>
-        ))}
+              {/* Right Side: Action Button */}
+              <div className="feature-card-action">
+                <div
+                  className="btn-primary prod-action-pill"
+                  style={{
+                    background: mod.color,
+                    color: '#ffffff',
+                    boxShadow: isActive ? `0 4px 14px ${mod.color}40` : 'none'
+                  }}
+                >
+                  {isActive ? 'Active' : mod.btnLabel} <IoChevronForward style={{ marginLeft: '2px' }} />
+                </div>
+              </div>
+            </motion.div>
+          );
+        })}
       </div>
 
       {/* ── Toast Feedback Notification ── */}
@@ -221,7 +231,7 @@ export default function ProductivityTools() {
 
       {/* ── Active Sub-Module Content Card ── */}
       <div className="productivity-workbench-card">
-        {/* SUB-MODULE 1: AI POWERPOINT STUDIO */}
+        {/* SUB-MODULE 1: POWERPOINT TOOLS */}
         {activeSubModuleId === 'ppt' && (
           <PptStudio
             onShowFeedback={showFeedback}
@@ -229,7 +239,7 @@ export default function ProductivityTools() {
           />
         )}
 
-        {/* SUB-MODULE 2: WORD & DOCUMENT STUDIO */}
+        {/* SUB-MODULE 2: WORD TOOLS */}
         {activeSubModuleId === 'word' && (
           <WordStudio
             onShowFeedback={showFeedback}
@@ -238,27 +248,22 @@ export default function ProductivityTools() {
           />
         )}
 
-        {/* SUB-MODULE 3: EXCEL & SPREADSHEETS */}
+        {/* SUB-MODULE 3: PDF TOOLS */}
+        {activeSubModuleId === 'pdf' && (
+          <PdfStudio onShowFeedback={showFeedback} />
+        )}
+
+        {/* SUB-MODULE 4: EXCEL TOOLS */}
         {activeSubModuleId === 'excel' && (
           <ExcelStudio onShowFeedback={showFeedback} />
         )}
 
-        {/* SUB-MODULE 4: AI HANDWRITTEN NOTES GENERATOR */}
+        {/* SUB-MODULE 5: HANDWRITTEN NOTES */}
         {activeSubModuleId === 'handwritten' && (
           <HandwrittenNotes
             onShowFeedback={showFeedback}
             initialText={handwrittenInitialText}
           />
-        )}
-
-        {/* SUB-MODULE 5: SEJDA-GRADE PDF MASTER */}
-        {activeSubModuleId === 'pdf' && (
-          <PdfStudio onShowFeedback={showFeedback} />
-        )}
-
-        {/* SUB-MODULE 6: FOCUS STUDY & REVISION HUB */}
-        {activeSubModuleId === 'study' && (
-          <StudyFocusHub onShowFeedback={showFeedback} />
         )}
       </div>
     </div>
