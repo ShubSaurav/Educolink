@@ -1,8 +1,9 @@
 import { useState, useMemo } from 'react';
+import { motion } from 'framer-motion';
 import {
   IoGridOutline, IoDownloadOutline, IoAddOutline,
   IoTrashOutline, IoStatsChartOutline, IoSearchOutline,
-  IoCheckmarkCircleOutline, IoLayersOutline
+  IoCheckmarkCircleOutline, IoLayersOutline, IoChevronForward
 } from 'react-icons/io5';
 import * as XLSX from 'xlsx';
 import { downloadBlob } from '../../utils/exportHelpers';
@@ -130,23 +131,91 @@ export default function ExcelStudio({ onShowFeedback }) {
     }
   };
 
-  return (
+    const excelSubTools = [
+      {
+        id: 'sheet',
+        title: 'Marksheet & Grade Calculator',
+        subtitle: 'Interactive spreadsheet table with real-time formulas, sums, percentages & letter grades',
+        btnLabel: 'Calculate',
+        icon: <IoGridOutline />,
+        color: '#107c41',
+        bgLight: 'rgba(16, 124, 65, 0.08)'
+      },
+      {
+        id: 'merger',
+        title: 'Merge Student Rosters',
+        subtitle: `Combine multiple class rosters and records into master marksheet (${supplementalRoster.length} queued)`,
+        btnLabel: 'Merge',
+        icon: <IoLayersOutline />,
+        color: '#00685a',
+        bgLight: 'rgba(0, 104, 90, 0.08)'
+      }
+    ];
+
+    return (
     <div className="excel-studio-container">
-      {/* ── Sub Navigation Tabs (Inside Excel Sub-Module) ── */}
-      <div className="pdf-subtabs-bar">
-        {[
-          { id: 'sheet', label: '1. Marksheet & Grade Spreadsheet', icon: <IoGridOutline /> },
-          { id: 'merger', label: `2. Merge & Combine Rosters (${supplementalRoster.length})`, icon: <IoLayersOutline /> }
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            className={`pdf-subtab-btn ${excelSubTab === tab.id ? 'active' : ''}`}
-            onClick={() => setExcelSubTab(tab.id)}
-          >
-            {tab.icon}
-            <span>{tab.label}</span>
-          </button>
-        ))}
+      {/* ── Brand Identity Sub-Tools Grid for Excel ── */}
+      <div className="productivity-feature-grid" style={{ marginBottom: '1.25rem' }}>
+        {excelSubTools.map((subtool) => {
+          const isActive = excelSubTab === subtool.id;
+          return (
+            <motion.div
+              key={subtool.id}
+              className={`feature-card holo-card feature-card-popout prod-brand-card ${isActive ? 'is-active active-prod-card' : ''}`}
+              role="button"
+              tabIndex={0}
+              onClick={() => setExcelSubTab(subtool.id)}
+              whileHover={{ y: -3, scale: 1.01 }}
+              whileTap={{ scale: 0.99 }}
+              style={{
+                borderColor: isActive ? subtool.color : undefined,
+                boxShadow: isActive ? `0 12px 24px ${subtool.color}20, 0 0 0 2px ${subtool.color}` : undefined
+              }}
+            >
+              <div className="card-illustration-blob">
+                <svg viewBox="-50 -50 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id={`excel-sub-${subtool.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor={subtool.color} stopOpacity="0.25" />
+                      <stop offset="100%" stopColor={subtool.color} stopOpacity="0.02" />
+                    </linearGradient>
+                  </defs>
+                  <path fill={`url(#excel-sub-${subtool.id})`} d="M42.2,-55C54.1,-46.7,62.9,-32.9,65.8,-18.2C68.8,-3.4,65.9,12.3,59,26C52.2,39.7,41.4,51.4,28.2,57.6C15,63.7,-0.6,64.3,-15.8,60.8C-31,57.4,-45.8,49.9,-54.9,37.8C-64,25.7,-67.4,9.1,-66,-7C-64.7,-23,-58.5,-38.4,-47.3,-46.8C-36,-55.3,-19.7,-56.8,-3.5,-52.6C12.7,-48.4,30.3,-63.3,42.2,-55Z" />
+                </svg>
+              </div>
+
+              <div className="feature-card-left">
+                <div
+                  className="feature-card-icon"
+                  style={{
+                    backgroundColor: subtool.bgLight,
+                    color: subtool.color,
+                    fontSize: '1.45rem'
+                  }}
+                >
+                  {subtool.icon}
+                </div>
+                <div className="feature-card-text">
+                  <div className="feature-card-title">{subtool.title}</div>
+                  <div className="feature-card-subtitle">{subtool.subtitle}</div>
+                </div>
+              </div>
+
+              <div className="feature-card-action">
+                <div
+                  className="btn-primary prod-action-pill"
+                  style={{
+                    background: subtool.color,
+                    color: '#ffffff',
+                    boxShadow: isActive ? `0 4px 12px ${subtool.color}40` : 'none'
+                  }}
+                >
+                  {isActive ? 'Active' : subtool.btnLabel} <IoChevronForward style={{ marginLeft: '2px' }} />
+                </div>
+              </div>
+            </motion.div>
+          );
+        })}
       </div>
 
       {excelSubTab === 'sheet' && (

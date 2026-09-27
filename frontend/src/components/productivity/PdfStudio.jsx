@@ -6,7 +6,7 @@ import {
   IoColorPaletteOutline, IoTextOutline, IoCreateOutline, IoImageOutline,
   IoCutOutline, IoLayersOutline, IoEyeOutline, IoAddOutline,
   IoCheckmarkCircleOutline, IoCloseOutline, IoCheckmarkOutline,
-  IoSquareOutline, IoSparklesOutline, IoCopyOutline
+  IoSquareOutline, IoSparklesOutline, IoCopyOutline, IoChevronForward
 } from 'react-icons/io5';
 import { PDFDocument, rgb, degrees, StandardFonts } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
@@ -21,8 +21,65 @@ if (typeof window !== 'undefined' && pdfjsLib?.GlobalWorkerOptions) {
   }
 }
 
+const PDF_SUBTOOLS = [
+  {
+    id: 'merge',
+    title: 'Combine Multiple PDFs',
+    subtitle: 'Merge and reorder multiple PDF documents into a single master file',
+    btnLabel: 'Merge',
+    icon: <IoDocumentOutline />,
+    color: '#dc2626',
+    bgLight: 'rgba(220, 38, 38, 0.08)'
+  },
+  {
+    id: 'editor',
+    title: 'Visual PDF Editor',
+    subtitle: 'Add text, whiteout corrections, signatures & approval stamps',
+    btnLabel: 'Edit PDF',
+    icon: <IoCreateOutline />,
+    color: '#0284c7',
+    bgLight: 'rgba(2, 132, 199, 0.08)'
+  },
+  {
+    id: 'organizer',
+    title: 'Page Manager & Remover',
+    subtitle: 'Delete specific pages, rotate pages 90°, and drag to reorder',
+    btnLabel: 'Organize',
+    icon: <IoLayersOutline />,
+    color: '#4338ca',
+    bgLight: 'rgba(67, 56, 202, 0.08)'
+  },
+  {
+    id: 'split',
+    title: 'Split & Cut Pages',
+    subtitle: 'Extract specific page ranges and divide one document into parts',
+    btnLabel: 'Split',
+    icon: <IoCutOutline />,
+    color: '#d97706',
+    bgLight: 'rgba(217, 119, 6, 0.08)'
+  },
+  {
+    id: 'watermark',
+    title: 'Stamp Watermark',
+    subtitle: 'Apply customized diagonal translucent watermarks across all pages',
+    btnLabel: 'Watermark',
+    icon: <IoSparklesOutline />,
+    color: '#059669',
+    bgLight: 'rgba(5, 150, 105, 0.08)'
+  },
+  {
+    id: 'imgToPdf',
+    title: 'Images to PDF',
+    subtitle: 'Convert JPG, PNG, and WebP collections into a clean formatted PDF',
+    btnLabel: 'Convert',
+    icon: <IoImageOutline />,
+    color: '#7c3aed',
+    bgLight: 'rgba(124, 58, 237, 0.08)'
+  }
+];
+
 export default function PdfStudio({ onShowFeedback }) {
-  const [activeSubTab, setActiveSubTab] = useState('organizer'); // 'organizer' | 'editor' | 'merge' | 'split' | 'watermark' | 'imgToPdf'
+  const [activeSubTab, setActiveSubTab] = useState('merge'); // 'merge' | 'editor' | 'organizer' | 'split' | 'watermark' | 'imgToPdf'
   const [loading, setLoading] = useState(false);
 
   // ════════════════════════════════════════════════════════════════════
@@ -701,25 +758,68 @@ export default function PdfStudio({ onShowFeedback }) {
 
   return (
     <div className="pdf-studio-wrapper">
-      {/* ── Sub Navigation Tabs ── */}
-      <div className="pdf-subtabs-bar">
-        {[
-          { id: 'organizer', label: '1. Page Manager & Remover', icon: <IoLayersOutline /> },
-          { id: 'editor', label: '2. Visual PDF Editor', icon: <IoCreateOutline /> },
-          { id: 'merge', label: '3. Combine Multiple PDFs', icon: <IoDocumentOutline /> },
-          { id: 'split', label: '4. Split & Cut Pages', icon: <IoCutOutline /> },
-          { id: 'watermark', label: '5. Add Watermark', icon: <IoSparklesOutline /> },
-          { id: 'imgToPdf', label: '6. Images to PDF', icon: <IoImageOutline /> }
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            className={`pdf-subtab-btn ${activeSubTab === tab.id ? 'active' : ''}`}
-            onClick={() => setActiveSubTab(tab.id)}
-          >
-            {tab.icon}
-            <span>{tab.label}</span>
-          </button>
-        ))}
+      {/* ── Brand Identity Sub-Tools Grid for PDF Tools ── */}
+      <div className="productivity-feature-grid" style={{ marginBottom: '1.25rem' }}>
+        {PDF_SUBTOOLS.map((subtool) => {
+          const isActive = activeSubTab === subtool.id;
+          return (
+            <motion.div
+              key={subtool.id}
+              className={`feature-card holo-card feature-card-popout prod-brand-card ${isActive ? 'is-active active-prod-card' : ''}`}
+              role="button"
+              tabIndex={0}
+              onClick={() => setActiveSubTab(subtool.id)}
+              whileHover={{ y: -3, scale: 1.01 }}
+              whileTap={{ scale: 0.99 }}
+              style={{
+                borderColor: isActive ? subtool.color : undefined,
+                boxShadow: isActive ? `0 12px 24px ${subtool.color}20, 0 0 0 2px ${subtool.color}` : undefined
+              }}
+            >
+              <div className="card-illustration-blob">
+                <svg viewBox="-50 -50 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id={`pdf-sub-${subtool.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor={subtool.color} stopOpacity="0.25" />
+                      <stop offset="100%" stopColor={subtool.color} stopOpacity="0.02" />
+                    </linearGradient>
+                  </defs>
+                  <path fill={`url(#pdf-sub-${subtool.id})`} d="M42.2,-55C54.1,-46.7,62.9,-32.9,65.8,-18.2C68.8,-3.4,65.9,12.3,59,26C52.2,39.7,41.4,51.4,28.2,57.6C15,63.7,-0.6,64.3,-15.8,60.8C-31,57.4,-45.8,49.9,-54.9,37.8C-64,25.7,-67.4,9.1,-66,-7C-64.7,-23,-58.5,-38.4,-47.3,-46.8C-36,-55.3,-19.7,-56.8,-3.5,-52.6C12.7,-48.4,30.3,-63.3,42.2,-55Z" />
+                </svg>
+              </div>
+
+              <div className="feature-card-left">
+                <div
+                  className="feature-card-icon"
+                  style={{
+                    backgroundColor: subtool.bgLight,
+                    color: subtool.color,
+                    fontSize: '1.45rem'
+                  }}
+                >
+                  {subtool.icon}
+                </div>
+                <div className="feature-card-text">
+                  <div className="feature-card-title">{subtool.title}</div>
+                  <div className="feature-card-subtitle">{subtool.subtitle}</div>
+                </div>
+              </div>
+
+              <div className="feature-card-action">
+                <div
+                  className="btn-primary prod-action-pill"
+                  style={{
+                    background: subtool.color,
+                    color: '#ffffff',
+                    boxShadow: isActive ? `0 4px 12px ${subtool.color}40` : 'none'
+                  }}
+                >
+                  {isActive ? 'Active' : subtool.btnLabel} <IoChevronForward style={{ marginLeft: '2px' }} />
+                </div>
+              </div>
+            </motion.div>
+          );
+        })}
       </div>
 
       {/* ══════════════════════════════════════════════════════════════

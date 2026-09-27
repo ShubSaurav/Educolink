@@ -1,9 +1,10 @@
 import { useState, useRef } from 'react';
+import { motion } from 'framer-motion';
 import {
   IoCreateOutline, IoDownloadOutline, IoCopyOutline,
   IoColorPaletteOutline, IoImageOutline, IoDocumentOutline,
   IoLanguageOutline, IoLayersOutline, IoAddOutline, IoTrashOutline,
-  IoArrowBackOutline, IoArrowForwardOutline
+  IoArrowBackOutline, IoArrowForwardOutline, IoChevronForward
 } from 'react-icons/io5';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
@@ -159,23 +160,91 @@ export default function HandwrittenNotes({ onShowFeedback, initialText = '' }) {
     onShowFeedback('Removed page from notebook binder.');
   };
 
-  return (
+    const hwSubTools = [
+      {
+        id: 'canvas',
+        title: 'Realistic Notebook Paper Canvas',
+        subtitle: 'Authentic ruled, legal & grid paper with English & Hindi handwriting fonts',
+        btnLabel: 'Write Notes',
+        icon: <IoCreateOutline />,
+        color: '#7c3aed',
+        bgLight: 'rgba(124, 58, 237, 0.08)'
+      },
+      {
+        id: 'binder',
+        title: 'Multi-Page Notebook Binder',
+        subtitle: `Bind multiple handwritten lecture pages into one continuous PDF notebook (${notebookPages.length} Pages)`,
+        btnLabel: 'Merge Pages',
+        icon: <IoLayersOutline />,
+        color: '#4338ca',
+        bgLight: 'rgba(67, 56, 202, 0.08)'
+      }
+    ];
+
+    return (
     <div className="handwriting-studio-container">
-      {/* ── Sub Navigation Tabs ── */}
-      <div className="pdf-subtabs-bar">
-        {[
-          { id: 'canvas', label: '1. Realistic Notebook Paper Canvas', icon: <IoCreateOutline /> },
-          { id: 'binder', label: `2. Multi-Page Notebook Binder (${notebookPages.length} Pages)`, icon: <IoLayersOutline /> }
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            className={`pdf-subtab-btn ${hwSubTab === tab.id ? 'active' : ''}`}
-            onClick={() => setHwSubTab(tab.id)}
-          >
-            {tab.icon}
-            <span>{tab.label}</span>
-          </button>
-        ))}
+      {/* ── Brand Identity Sub-Tools Grid for Handwritten Notes ── */}
+      <div className="productivity-feature-grid" style={{ marginBottom: '1.25rem' }}>
+        {hwSubTools.map((subtool) => {
+          const isActive = hwSubTab === subtool.id;
+          return (
+            <motion.div
+              key={subtool.id}
+              className={`feature-card holo-card feature-card-popout prod-brand-card ${isActive ? 'is-active active-prod-card' : ''}`}
+              role="button"
+              tabIndex={0}
+              onClick={() => setHwSubTab(subtool.id)}
+              whileHover={{ y: -3, scale: 1.01 }}
+              whileTap={{ scale: 0.99 }}
+              style={{
+                borderColor: isActive ? subtool.color : undefined,
+                boxShadow: isActive ? `0 12px 24px ${subtool.color}20, 0 0 0 2px ${subtool.color}` : undefined
+              }}
+            >
+              <div className="card-illustration-blob">
+                <svg viewBox="-50 -50 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id={`hw-sub-${subtool.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor={subtool.color} stopOpacity="0.25" />
+                      <stop offset="100%" stopColor={subtool.color} stopOpacity="0.02" />
+                    </linearGradient>
+                  </defs>
+                  <path fill={`url(#hw-sub-${subtool.id})`} d="M42.2,-55C54.1,-46.7,62.9,-32.9,65.8,-18.2C68.8,-3.4,65.9,12.3,59,26C52.2,39.7,41.4,51.4,28.2,57.6C15,63.7,-0.6,64.3,-15.8,60.8C-31,57.4,-45.8,49.9,-54.9,37.8C-64,25.7,-67.4,9.1,-66,-7C-64.7,-23,-58.5,-38.4,-47.3,-46.8C-36,-55.3,-19.7,-56.8,-3.5,-52.6C12.7,-48.4,30.3,-63.3,42.2,-55Z" />
+                </svg>
+              </div>
+
+              <div className="feature-card-left">
+                <div
+                  className="feature-card-icon"
+                  style={{
+                    backgroundColor: subtool.bgLight,
+                    color: subtool.color,
+                    fontSize: '1.45rem'
+                  }}
+                >
+                  {subtool.icon}
+                </div>
+                <div className="feature-card-text">
+                  <div className="feature-card-title">{subtool.title}</div>
+                  <div className="feature-card-subtitle">{subtool.subtitle}</div>
+                </div>
+              </div>
+
+              <div className="feature-card-action">
+                <div
+                  className="btn-primary prod-action-pill"
+                  style={{
+                    background: subtool.color,
+                    color: '#ffffff',
+                    boxShadow: isActive ? `0 4px 12px ${subtool.color}40` : 'none'
+                  }}
+                >
+                  {isActive ? 'Active' : subtool.btnLabel} <IoChevronForward style={{ marginLeft: '2px' }} />
+                </div>
+              </div>
+            </motion.div>
+          );
+        })}
       </div>
 
       {hwSubTab === 'canvas' && (

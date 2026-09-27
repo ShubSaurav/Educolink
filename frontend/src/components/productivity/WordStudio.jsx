@@ -7,7 +7,7 @@ import {
   IoGridOutline, IoTextOutline, IoTimeOutline, IoColorPaletteOutline,
   IoArrowForwardOutline, IoArrowBackOutline, IoEaselOutline, IoFlashOutline,
   IoStatsChartOutline, IoLayersOutline, IoTrashOutline, IoAddOutline,
-  IoCloudUploadOutline
+  IoCloudUploadOutline, IoChevronForward
 } from 'react-icons/io5';
 import { jsPDF } from 'jspdf';
 import { exportToDocx, downloadTextFile } from '../../utils/exportHelpers';
@@ -560,24 +560,100 @@ In conclusion, adopting modern methodologies in ${promptQuery} empowers research
     }
   };
 
-  return (
+    const wordSubTools = [
+      {
+        id: 'editor',
+        title: 'Document Editor & AI Co-Pilot',
+        subtitle: 'Formatting toolbar, real-time stats, AI draft generator & grammar enhancer',
+        btnLabel: 'Write',
+        icon: <IoCreateOutline />,
+        color: '#185abd',
+        bgLight: 'rgba(24, 90, 189, 0.08)'
+      },
+      {
+        id: 'merger',
+        title: 'Merge & Bind Documents',
+        subtitle: `Combine multiple research notes & files into one master document (${mergeDocsList.length} queued)`,
+        btnLabel: 'Merge',
+        icon: <IoLayersOutline />,
+        color: '#4338ca',
+        bgLight: 'rgba(67, 56, 202, 0.08)'
+      },
+      {
+        id: 'templates',
+        title: 'Academic Templates Library',
+        subtitle: 'Pre-formatted research papers, formal letters, lab reports & CV resumes',
+        btnLabel: 'Templates',
+        icon: <IoBookOutline />,
+        color: '#0284c7',
+        bgLight: 'rgba(2, 132, 199, 0.08)'
+      }
+    ];
+
+    return (
     <div className="word-studio-wrapper">
-      {/* ── Sub Navigation Tabs (Inside Word Sub-Module) ── */}
-      <div className="pdf-subtabs-bar">
-        {[
-          { id: 'editor', label: '1. Document Editor & AI Co-Pilot', icon: <IoCreateOutline /> },
-          { id: 'merger', label: '2. Combine & Merge Documents', icon: <IoLayersOutline /> },
-          { id: 'templates', label: '3. Academic Templates Library', icon: <IoBookOutline /> }
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            className={`pdf-subtab-btn ${wordSubTab === tab.id ? 'active' : ''}`}
-            onClick={() => setWordSubTab(tab.id)}
-          >
-            {tab.icon}
-            <span>{tab.label}</span>
-          </button>
-        ))}
+      {/* ── Brand Identity Sub-Tools Grid for Word ── */}
+      <div className="productivity-feature-grid" style={{ marginBottom: '1.25rem' }}>
+        {wordSubTools.map((subtool) => {
+          const isActive = wordSubTab === subtool.id;
+          return (
+            <motion.div
+              key={subtool.id}
+              className={`feature-card holo-card feature-card-popout prod-brand-card ${isActive ? 'is-active active-prod-card' : ''}`}
+              role="button"
+              tabIndex={0}
+              onClick={() => setWordSubTab(subtool.id)}
+              whileHover={{ y: -3, scale: 1.01 }}
+              whileTap={{ scale: 0.99 }}
+              style={{
+                borderColor: isActive ? subtool.color : undefined,
+                boxShadow: isActive ? `0 12px 24px ${subtool.color}20, 0 0 0 2px ${subtool.color}` : undefined
+              }}
+            >
+              <div className="card-illustration-blob">
+                <svg viewBox="-50 -50 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id={`word-sub-${subtool.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor={subtool.color} stopOpacity="0.25" />
+                      <stop offset="100%" stopColor={subtool.color} stopOpacity="0.02" />
+                    </linearGradient>
+                  </defs>
+                  <path fill={`url(#word-sub-${subtool.id})`} d="M42.2,-55C54.1,-46.7,62.9,-32.9,65.8,-18.2C68.8,-3.4,65.9,12.3,59,26C52.2,39.7,41.4,51.4,28.2,57.6C15,63.7,-0.6,64.3,-15.8,60.8C-31,57.4,-45.8,49.9,-54.9,37.8C-64,25.7,-67.4,9.1,-66,-7C-64.7,-23,-58.5,-38.4,-47.3,-46.8C-36,-55.3,-19.7,-56.8,-3.5,-52.6C12.7,-48.4,30.3,-63.3,42.2,-55Z" />
+                </svg>
+              </div>
+
+              <div className="feature-card-left">
+                <div
+                  className="feature-card-icon"
+                  style={{
+                    backgroundColor: subtool.bgLight,
+                    color: subtool.color,
+                    fontSize: '1.45rem'
+                  }}
+                >
+                  {subtool.icon}
+                </div>
+                <div className="feature-card-text">
+                  <div className="feature-card-title">{subtool.title}</div>
+                  <div className="feature-card-subtitle">{subtool.subtitle}</div>
+                </div>
+              </div>
+
+              <div className="feature-card-action">
+                <div
+                  className="btn-primary prod-action-pill"
+                  style={{
+                    background: subtool.color,
+                    color: '#ffffff',
+                    boxShadow: isActive ? `0 4px 12px ${subtool.color}40` : 'none'
+                  }}
+                >
+                  {isActive ? 'Active' : subtool.btnLabel} <IoChevronForward style={{ marginLeft: '2px' }} />
+                </div>
+              </div>
+            </motion.div>
+          );
+        })}
       </div>
 
       {/* ── Sub-Tool 1: Main Word Processor & AI Co-Pilot ── */}
