@@ -99,9 +99,9 @@
   to { opacity: 1; }
 }
 
-/* 1. Brand & Logo Header Capsule */
+/* 1. Brand & Logo Header - Borderless Clean Presentation */
 .sidebar-brand-wrapper {
-  padding: 16px 14px 10px 14px;
+  padding: 20px 16px 12px 16px;
   position: relative;
   z-index: 1;
 }
@@ -109,96 +109,33 @@
 .sidebar-brand-card {
   position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 12px 10px 9px 10px;
-  border-radius: 16px;
-  background: linear-gradient(145deg, #ffffff 0%, rgba(248, 250, 252, 0.95) 100%);
-  border: 1px solid rgba(226, 232, 240, 0.95);
-  box-shadow: 
-    0 4px 16px -2px rgba(15, 23, 42, 0.04),
-    inset 0 1px 2px rgba(255, 255, 255, 1);
+  padding: 4px 6px;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
   text-decoration: none;
   cursor: pointer;
-  overflow: hidden;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .sidebar-brand-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(99, 102, 241, 0.3);
-  box-shadow: 
-    0 8px 24px -4px rgba(99, 102, 241, 0.12),
-    inset 0 1px 2px #ffffff;
-}
-
-.sidebar-logo-glow {
-  position: absolute;
-  top: 6px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 130px;
-  height: 48px;
-  background: radial-gradient(ellipse at center, rgba(99, 102, 241, 0.18) 0%, rgba(0, 212, 184, 0.12) 55%, transparent 75%);
-  filter: blur(12px);
-  pointer-events: none;
-  z-index: 0;
+  transform: scale(1.02);
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
 }
 
 .sidebar-logo-img {
   position: relative;
   z-index: 1;
-  max-width: 175px;
+  max-width: 185px;
   width: 100%;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 3px 8px rgba(15, 23, 42, 0.07));
-  transition: transform 0.25s ease;
-}
-
-.sidebar-brand-card:hover .sidebar-logo-img {
-  transform: scale(1.02);
-}
-
-.sidebar-brand-pill {
-  margin-top: 8px;
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2.5px 9px;
-  border-radius: 9999px;
-  background: rgba(99, 102, 241, 0.07);
-  border: 1px solid rgba(99, 102, 241, 0.16);
-}
-
-.brand-pulse-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #00d4b8;
-  box-shadow: 0 0 6px #00d4b8;
-  animation: brandPulse 2s infinite ease-in-out;
-}
-
-@keyframes brandPulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(0.7); opacity: 0.5; }
-}
-
-.brand-pill-text {
-  font-size: 0.61rem;
-  font-weight: 800;
-  letter-spacing: 0.09em;
-  color: #574db3;
-  text-transform: uppercase;
-}
-
-.brand-sparkle-icon {
-  font-size: 0.72rem;
-  color: #f59e0b;
+  filter: drop-shadow(0 2px 8px rgba(15, 23, 42, 0.05));
+  transition: transform 0.2s ease;
 }
 
 /* 2. Scrollable Navigation Viewport */
@@ -206,7 +143,7 @@
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 4px 12px 12px 12px;
+  padding: 4px 12px 14px 12px;
   position: relative;
   z-index: 1;
 }
@@ -226,73 +163,6 @@
 
 .sidebar-scroll-zone::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 163, 184, 0.8);
-}
-
-/* 3. Daily Streak / Productivity Mini-Widget */
-.sidebar-streak-card {
-  margin: 0 2px 12px 2px;
-  padding: 8px 10px;
-  border-radius: 13px;
-  background: linear-gradient(135deg, rgba(254, 243, 199, 0.55) 0%, rgba(254, 215, 170, 0.35) 100%);
-  border: 1px solid rgba(245, 158, 11, 0.28);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  box-shadow: 0 2px 6px rgba(245, 158, 11, 0.06);
-}
-
-.streak-icon-wrap {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 6px rgba(245, 158, 11, 0.2);
-  flex-shrink: 0;
-}
-
-.streak-flame {
-  font-size: 1rem;
-  color: #f97316;
-  filter: drop-shadow(0 2px 4px rgba(249, 115, 22, 0.35));
-}
-
-.streak-info {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 1;
-}
-
-.streak-title {
-  font-size: 0.62rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #92400e;
-}
-
-.streak-meta {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #78350f;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.streak-tier-badge {
-  font-size: 0.58rem;
-  font-weight: 800;
-  padding: 2px 5px;
-  border-radius: 5px;
-  background: #ffffff;
-  color: #d97706;
-  border: 1px solid rgba(245, 158, 11, 0.25);
-  letter-spacing: 0.04em;
-  flex-shrink: 0;
 }
 
 /* 4. Section Containers & Headers */

@@ -12,9 +12,7 @@ import {
   IoCafeOutline, IoCafe,
   IoPlayCircleOutline, IoPlayCircle,
   IoPersonOutline, IoPerson,
-  IoSettingsOutline, IoSettings,
-  IoFlame,
-  IoSparkles
+  IoSettingsOutline, IoSettings
 } from 'react-icons/io5';
 
 const learnerNavItems = [
@@ -160,37 +158,19 @@ export default function Sidebar({ isOpen = true, onClose }) {
 
   return (
     <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
-      {/* Brand & Logo Header Card */}
+      {/* Brand & Logo Header - Clean Without Border */}
       <div className="sidebar-brand-wrapper">
         <NavLink to="/" className="sidebar-brand-card" onClick={onClose} title="EducoLink — Home">
-          <div className="sidebar-logo-glow" />
           <img
             src="/Educolink%20logo.png"
             alt="EducoLink Logo"
             className="sidebar-logo-img"
           />
-          <div className="sidebar-brand-pill">
-            <span className="brand-pulse-dot" />
-            <span className="brand-pill-text">AI LEARNING OS</span>
-            <IoSparkles className="brand-sparkle-icon" />
-          </div>
         </NavLink>
       </div>
 
       {/* Main Scrollable Nav Zone */}
       <div className="sidebar-scroll-zone">
-        {/* Productivity Quick Streak Widget */}
-        <div className="sidebar-streak-card">
-          <div className="streak-icon-wrap">
-            <IoFlame className="streak-flame" />
-          </div>
-          <div className="streak-info">
-            <div className="streak-title">Daily Study Sprint</div>
-            <div className="streak-meta">5-Day Streak 🔥</div>
-          </div>
-          <div className="streak-tier-badge">LVL 1</div>
-        </div>
-
         {/* Modules Section */}
         <div className="sidebar-section">
           <div className="sidebar-section-header">
