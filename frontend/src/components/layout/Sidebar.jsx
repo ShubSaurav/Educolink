@@ -11,8 +11,7 @@ import {
   IoGlobeOutline, IoGlobe,
   IoCafeOutline, IoCafe,
   IoPlayCircleOutline, IoPlayCircle,
-  IoPersonOutline, IoPerson,
-  IoSettingsOutline, IoSettings
+  IoSettingsOutline
 } from 'react-icons/io5';
 
 const learnerNavItems = [
@@ -126,26 +125,7 @@ const wellwisherNavItems = [
   },
 ];
 
-const accountNavItems = [
-  {
-    path: '/profile',
-    label: 'Profile',
-    icon: IoPersonOutline,
-    activeIcon: IoPerson,
-    accent: '#6366f1',
-    accentLight: 'rgba(99, 102, 241, 0.12)',
-    gradient: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
-  },
-  {
-    path: '/settings',
-    label: 'Settings',
-    icon: IoSettingsOutline,
-    activeIcon: IoSettings,
-    accent: '#64748b',
-    accentLight: 'rgba(100, 116, 139, 0.12)',
-    gradient: 'linear-gradient(135deg, #64748b 0%, #475569 100%)',
-  },
-];
+
 
 export default function Sidebar({ isOpen = true, onClose }) {
   const navigate = useNavigate();
@@ -214,40 +194,7 @@ export default function Sidebar({ isOpen = true, onClose }) {
           </nav>
         </div>
 
-        {/* Account Section */}
-        <div className="sidebar-section">
-          <div className="sidebar-section-header">
-            <span className="sidebar-section-title">Account</span>
-          </div>
-          <nav className="sidebar-nav">
-            {accountNavItems.map((item) => {
-              const { path, label, icon: Icon, activeIcon: ActiveIcon, accent, accentLight, gradient } = item;
-              return (
-                <NavLink
-                  key={path}
-                  to={path}
-                  onClick={onClose}
-                  className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
-                  style={{
-                    '--item-accent': accent,
-                    '--item-accent-light': accentLight,
-                    '--item-gradient': gradient,
-                  }}
-                >
-                  {({ isActive }) => (
-                    <>
-                      <span className="sidebar-active-indicator" />
-                      <span className="sidebar-icon-squircle">
-                        {isActive ? <ActiveIcon /> : <Icon />}
-                      </span>
-                      <span className="sidebar-link-label">{label}</span>
-                    </>
-                  )}
-                </NavLink>
-              );
-            })}
-          </nav>
-        </div>
+
       </div>
 
       {/* User Profile Footer Card */}
