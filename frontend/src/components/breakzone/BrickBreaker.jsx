@@ -5,7 +5,6 @@ import {
   IoRefresh,
   IoTrophyOutline,
   IoHeart,
-  IoSparkles,
   IoFlashOutline,
 } from 'react-icons/io5';
 import { soundFx } from '../../utils/breakSoundFx';
@@ -560,7 +559,7 @@ export default function BrickBreaker({ onScoreUpdate }) {
         {gameState === 'victory' && (
           <div className="canvas-overlay victory-overlay">
             <div className="overlay-card">
-              <span className="overlay-emoji">✨</span>
+              <span className="overlay-emoji">🏆</span>
               <h3>Zen Transcendence!</h3>
               <p>All mental clutter &amp; anxiety bricks pulverized.</p>
               <button type="button" className="btn-arcade-play" onClick={startGame}>

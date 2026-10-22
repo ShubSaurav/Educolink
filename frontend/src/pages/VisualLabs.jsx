@@ -14,7 +14,7 @@ import {
   IoBrushOutline,
   IoRefreshOutline,
   IoShapesOutline,
-  IoSparklesOutline,
+  IoPersonOutline,
   IoStopOutline,
   IoTrashOutline,
   IoAddOutline,
@@ -1854,7 +1854,7 @@ export default function VisualLabs() {
   };
 
   const currentLab = LABS.find((lab) => lab.id === activeLab) || LABS[0];
-  const ActiveLabIcon = currentLab?.icon || IoSparklesOutline;
+  const ActiveLabIcon = currentLab?.icon || IoShapesOutline;
   const activePreviewTitle = activeLab === 'mindmap'
     ? 'Holographic Mind Map'
     : activeLab === 'flowchart'
@@ -1963,7 +1963,7 @@ export default function VisualLabs() {
 
                     <div className="vl-btn-row">
                       <button className="btn-primary mm-btn-generate" onClick={runMindmapGenerator} disabled={mindmapLoading || !mindmapPrompt.trim()}>
-                        <IoSparklesOutline /> {mindmapLoading ? 'Generating...' : 'Generate Mind Map'}
+                        <IoShapesOutline /> {mindmapLoading ? 'Generating...' : 'Generate Mind Map'}
                       </button>
                     </div>
 
@@ -2081,7 +2081,7 @@ export default function VisualLabs() {
                   </div>
 
                   <button className="btn-primary mm-btn-surprise" onClick={mmSurpriseMe}>
-                    ✨ Surprise Me
+                    Surprise Me
                   </button>
                 </div>
               </div>
@@ -2789,7 +2789,7 @@ export default function VisualLabs() {
 
                     <div className="vl-btn-row">
                       <button className="btn-primary fc-btn-generate" onClick={runFlowchartGenerator} disabled={flowchartLoading || !flowchartPrompt.trim()}>
-                        <IoSparklesOutline /> {flowchartLoading ? 'Generating...' : 'Generate Flowchart'}
+                        <IoGitNetworkOutline /> {flowchartLoading ? 'Generating...' : 'Generate Flowchart'}
                       </button>
                     </div>
 
@@ -2883,7 +2883,7 @@ export default function VisualLabs() {
                   </div>
 
                   <button className="btn-primary fc-btn-surprise" onClick={surpriseMe}>
-                    ✨ Surprise Me
+                    Surprise Me
                   </button>
                 </div>
               </div>
@@ -3753,7 +3753,7 @@ export default function VisualLabs() {
               {/* Top: 5 Navigation Tabs (including Onboarding) */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', width: '100%', alignItems: 'center' }}>
                 {[
-                  { id: 'onboarding', title: 'AI Mentor Onboarding', icon: IoSparklesOutline },
+                  { id: 'onboarding', title: 'AI Mentor Onboarding', icon: IoPersonOutline },
                   { id: 'overview', title: 'Roadmap Overview', icon: IoBookOutline },
                   { id: 'timeline', title: 'Timeline View', icon: IoGitNetworkOutline },
                   { id: 'daily', title: 'Daily Scheduler', icon: IoCalendarOutline },
@@ -4334,7 +4334,7 @@ export default function VisualLabs() {
                         onClick={generateRoadmap}
                         style={{ padding: '0.75rem', width: '100%', fontSize: '0.9rem', fontWeight: 'bold' }}
                       >
-                        ✨ Generate My Learning Roadmap
+                        Generate My Learning Roadmap
                       </button>
                     )}
                   </div>
@@ -5264,7 +5264,7 @@ export default function VisualLabs() {
       {toast.visible && (
         <div className={`vl-toast ${toast.type}`}>
           <div className="vl-toast-icon">
-            {toast.type === 'success' ? '✨' : toast.type === 'info' ? 'ℹ️' : '⚠️'}
+            {toast.type === 'success' ? '✅' : toast.type === 'info' ? 'ℹ️' : '⚠️'}
           </div>
           <div className="vl-toast-message">{toast.message}</div>
           <button className="vl-toast-close" onClick={() => setToast(prev => ({ ...prev, visible: false }))}>×</button>

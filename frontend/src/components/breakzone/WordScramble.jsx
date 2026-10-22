@@ -5,7 +5,6 @@ import {
   IoClose,
   IoBulbOutline,
   IoTrophyOutline,
-  IoSparkles,
   IoFlameOutline,
   IoTimeOutline,
 } from 'react-icons/io5';

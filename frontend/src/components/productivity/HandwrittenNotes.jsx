@@ -331,7 +331,7 @@ export default function HandwrittenNotes({ onShowFeedback, initialText = '' }) {
                     { id: 'font-dancing', label: '🖋️ Cursive Script' },
                     { id: 'font-indie', label: '📝 Neat Print' },
                     { id: 'font-architect', label: '📐 Technical Notes' },
-                    { id: 'font-shadows', label: '✨ Quick Scribble' }
+                    { id: 'font-shadows', label: '⚡ Quick Scribble' }
                   ].map((f) => (
                     <button
                       key={f.id}

@@ -136,7 +136,7 @@ export default function ReflexTest({ onScoreUpdate }) {
   const getTier = (ms) => {
     if (ms < 190) return { label: 'Top 1% (Esports Elite)', color: '#ffd166', emoji: '⚡' };
     if (ms < 240) return { label: 'Top 10% (Peak Alertness)', color: '#9c93fe', emoji: '🔥' };
-    if (ms < 310) return { label: 'Average Focus (Optimal)', color: '#00e5b0', emoji: '✨' };
+    if (ms < 310) return { label: 'Average Focus (Optimal)', color: '#00e5b0', emoji: '🎯' };
     if (ms < 400) return { label: 'Mild Fatigue (Need Water)', color: '#f7aaaa', emoji: '☕' };
     return { label: 'Fatigued (Take a 5m Break)', color: '#ff4d6d', emoji: '😴' };
   };

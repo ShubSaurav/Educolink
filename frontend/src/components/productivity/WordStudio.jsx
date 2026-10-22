@@ -1,7 +1,7 @@
 import { useState, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  IoDocumentOutline, IoCreateOutline, IoSparklesOutline,
+  IoDocumentOutline, IoCreateOutline,
   IoDownloadOutline, IoCopyOutline, IoBookOutline,
   IoCheckmarkCircleOutline, IoRefreshOutline, IoListOutline,
   IoGridOutline, IoTextOutline, IoTimeOutline, IoColorPaletteOutline,
@@ -781,7 +781,7 @@ In conclusion, adopting modern methodologies in ${promptQuery} empowers research
               <div className="ai-assistant-card">
                 <div className="ai-card-header">
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <IoSparklesOutline style={{ color: '#4338ca', fontSize: '1.25rem' }} />
+                    <IoCreateOutline style={{ color: '#4338ca', fontSize: '1.25rem' }} />
                     <strong>AI Writing Co-Pilot</strong>
                   </div>
                   <span className="ai-badge-live">Ready</span>
@@ -795,7 +795,7 @@ In conclusion, adopting modern methodologies in ${promptQuery} empowers research
                   <label className="prod-form-label">AI Action</label>
                   <div className="ai-action-grid">
                     {[
-                      { id: 'generate', label: '✨ Draft New', icon: '✨' },
+                      { id: 'generate', label: 'Draft New', icon: '📝' },
                       { id: 'rewrite', label: '🖋️ Polish & Elevate', icon: '🖋️' },
                       { id: 'summarize', label: '📌 Summarize', icon: '📌' },
                       { id: 'grammar', label: '🔍 Check Grammar', icon: '🔍' },
@@ -839,7 +839,7 @@ In conclusion, adopting modern methodologies in ${promptQuery} empowers research
                   onClick={runAiAssistant}
                   disabled={isAiLoading}
                 >
-                  <IoSparklesOutline /> {isAiLoading ? 'Writing with AI...' : 'Apply AI Co-Pilot'}
+                  <IoCreateOutline /> {isAiLoading ? 'Writing with AI...' : 'Apply AI Co-Pilot'}
                 </button>
 
                 <div className="ai-tips-card">

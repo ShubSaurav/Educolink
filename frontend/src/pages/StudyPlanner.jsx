@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  IoCalendarOutline, IoCalendar, IoSparkles, IoSparklesOutline,
+  IoCalendarOutline, IoCalendar,
   IoCheckmarkCircle, IoCheckmarkCircleOutline, IoTimeOutline,
   IoFlame, IoTrendingUp, IoPlay, IoPause, IoRefresh,
   IoAdd, IoCloudUploadOutline, IoDownloadOutline, IoBookOutline,
@@ -350,7 +350,7 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
       readyToFinalize: false
     });
     setViewMode('architect');
-    showToast('✨ Started a new AI Study Architect session!');
+    showToast('Started a new AI Study Architect session!');
   };
 
   // Switch between existing study plans
@@ -601,7 +601,7 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
       setActionLoading(true);
       const updated = await rebalanceRoadmap(token);
       setActiveRoadmap(updated);
-      showToast('All pending tasks rebalanced evenly across remaining days! ✨');
+      showToast('All pending tasks rebalanced evenly across remaining days!');
     } catch (err) {
       showToast(err.message || 'Rebalance failed', 'error');
     } finally {
@@ -627,7 +627,7 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
       setShowCustomTaskModal(false);
       setCustomTaskInput('');
       setCustomTaskCategory('indigo');
-      showToast('✨ Custom task added to your schedule!');
+      showToast('Custom task added to your schedule!');
     } catch (err) {
       showToast(err.message || 'Failed to add custom task', 'error');
     } finally {
@@ -784,7 +784,7 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
 
         {/* Start Fresh AI Plan Chat */}
         <button className="sp-btn-new-plan-chat" onClick={startNewPlanSession}>
-          <IoSparkles size={15} /> + New Plan Chat
+          <IoAdd size={16} /> + New Plan Chat
         </button>
       </div>
 
@@ -836,7 +836,7 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
             <div className="sp-chat-header">
               <div className="sp-chat-header-title">
                 <div className="sp-chat-avatar">
-                  <IoSparkles />
+                  <IoChatbubblesOutline />
                 </div>
                 <div>
                   <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#1e293b' }}>
@@ -929,7 +929,7 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
           <div className="sp-blueprint-card">
             <div className="sp-blueprint-header">
               <div className="sp-blueprint-badge">
-                <IoSparkles /> Live Plan Blueprint
+                <IoDocumentTextOutline /> Live Plan Blueprint
               </div>
               <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#10b981' }}>
                 Auto-Updating
@@ -995,7 +995,7 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
               disabled={actionLoading}
             >
               <IoCheckmark size={18} />
-              {actionLoading ? 'Assigning Deadlines to Calendar...' : '✨ Finalize & Assign to Calendar'}
+              {actionLoading ? 'Assigning Deadlines to Calendar...' : 'Finalize & Assign to Calendar'}
             </button>
             <div style={{ textAlign: 'center', fontSize: '0.72rem', color: '#64748b' }}>
               Assigns all tasks, review sessions, and deadlines to your dedicated calendar timetable.
@@ -1013,7 +1013,7 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
           <div className="sp-hero">
             <div className="sp-hero-content">
               <div className="sp-hero-badge">
-                <IoSparkles /> Intelligent Learning Architecture
+                <IoCompassOutline /> Intelligent Learning Architecture
               </div>
               <h1 className="sp-hero-title">
                 {activeRoadmap?.title || 'Personalized AI Study Planner'}
@@ -1583,7 +1583,7 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
                             }}
                             onClick={() => handleOpenStudyAids(milestone)}
                           >
-                            <IoSparkles size={14} /> AI Flashcards & Quiz
+                            <IoBookOutline size={14} /> AI Flashcards & Quiz
                           </button>
                         </div>
                       ))}
@@ -1625,7 +1625,7 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
                 onClick={handleRebalance}
                 disabled={actionLoading}
               >
-                <IoSparkles size={18} /> {actionLoading ? 'Rebalancing...' : '✨ Run Smart Rebalancing Now'}
+                <IoRefresh size={18} /> {actionLoading ? 'Rebalancing...' : 'Run Smart Rebalancing Now'}
               </button>
             </div>
           )}

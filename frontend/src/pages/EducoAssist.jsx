@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   IoChatbubblesOutline, IoCalendarOutline, IoDocumentOutline,
-  IoMicOutline, IoChevronForward, IoSparkles, IoBookOutline,
+  IoMicOutline, IoChevronForward, IoBookOutline,
   IoSchoolOutline, IoLanguageOutline, IoSendOutline, IoDownloadOutline, IoChevronDown,
   IoVideocamOutline, IoPeopleOutline, IoDocumentTextOutline,
   IoChatbubbleEllipsesOutline, IoMapOutline, IoAnalyticsOutline,
@@ -699,7 +699,7 @@ export default function EducoAssist() {
 
   const illustrations = [
     <IllustrationMind key="0" />,
-    <IoSparkles key="1" />,
+    <IoSchoolOutline key="1" />,
     <IoBookOutline key="2" />,
     <IoCalendarOutline key="3" />
   ];

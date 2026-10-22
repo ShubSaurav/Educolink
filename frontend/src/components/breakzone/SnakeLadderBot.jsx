@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import {
   IoDiceOutline,
   IoRefresh,
-  IoSparkles,
   IoPersonOutline,
   IoHardwareChipOutline,
   IoArrowUpOutline,

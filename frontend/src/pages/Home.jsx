@@ -6,7 +6,7 @@ import {
   IoStatsChartOutline, IoBriefcaseOutline, IoDocumentTextOutline,
   IoRocketOutline, IoPeopleOutline, IoPlayCircleOutline,
   IoColorPaletteOutline, IoMoonSharp, IoBarChartOutline,
-  IoCheckmarkSharp, IoTrophyOutline, IoSparklesOutline, IoCloseOutline,
+  IoCheckmarkSharp, IoTrophyOutline, IoCloseOutline,
   IoTrashOutline, IoClipboardOutline, IoChatbubblesOutline, IoSendOutline,
   IoCalendarOutline,
 } from 'react-icons/io5';
@@ -1356,7 +1356,7 @@ export default function Home() {
           <IoTrophyOutline style={{ color: 'var(--primary-container)' }} />
         </div>
         <div className="quote-label">
-          <IoSparklesOutline style={{ verticalAlign: 'middle', marginRight: '4px' }} />
+          <IoTrophyOutline style={{ verticalAlign: 'middle', marginRight: '6px' }} />
           Motivational Quote of the Day
         </div>
         <motion.div
@@ -1411,7 +1411,7 @@ export default function Home() {
 
           const illustration = cardIllustrations[mod.id] || (
             <div style={{ width: 200, height: 200, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <IoSparklesOutline size={90} style={{ opacity: 0.25, color: '#574db3' }} />
+              <IoRocketOutline size={90} style={{ opacity: 0.25, color: '#574db3' }} />
             </div>
           );
 

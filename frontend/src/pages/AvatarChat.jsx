@@ -7,7 +7,6 @@ import {
   IoSendOutline,
   IoVolumeHighOutline,
   IoDownloadOutline,
-  IoSparkles,
   IoCheckmarkCircleOutline,
   IoCopyOutline,
   IoSchoolOutline,
@@ -1015,7 +1014,7 @@ export default function AvatarChat() {
                 </>
               ) : apiLoading ? (
                 <>
-                  <IoSparkles style={{ color: '#d97706' }} />
+                  <IoSchoolOutline style={{ color: '#d97706' }} />
                   <span>Preparing notes...</span>
                 </>
               ) : (

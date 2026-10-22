@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import {
   IoChatbubblesOutline,
-  IoSparkles,
+  IoSchoolOutline,
   IoHandLeftOutline,
   IoSendOutline,
   IoCloseOutline,
@@ -85,7 +85,7 @@ export default function CollabChatDrawer({
           className={`collab-drawer-tab ${activeTab === 'ai' ? 'active' : ''}`}
           onClick={() => setActiveTab('ai')}
         >
-          <IoSparkles style={{ color: '#00d4b8' }} /> Alex AI
+          <IoSchoolOutline style={{ color: '#00d4b8' }} /> Alex AI
         </button>
         <button
           className={`collab-drawer-tab ${activeTab === 'hands' ? 'active' : ''}`}
@@ -173,7 +173,7 @@ export default function CollabChatDrawer({
               <div key={msg.id} className={`collab-bubble ${msg.role === 'user' ? 'mine' : 'ai'}`}>
                 {msg.role === 'assistant' && (
                   <div className="collab-ai-badge">
-                    <IoSparkles /> Alex AI Co-Pilot
+                    <IoSchoolOutline /> Alex AI Co-Pilot
                   </div>
                 )}
                 <div>{msg.text}</div>

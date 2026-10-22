@@ -11,7 +11,6 @@ import {
   IoOpenOutline,
   IoCheckmarkCircleOutline,
   IoWarningOutline,
-  IoSparkles,
   IoSearchOutline,
   IoTrashOutline,
   IoEyeOutline,
@@ -261,7 +260,7 @@ export default function NotesHub() {
               title="Folder containing lecture notes saved from Professor Alex & EducoAssist"
             >
               <div className="notes-folder-icon">
-                <IoSparkles />
+                <IoDocumentTextOutline />
               </div>
               <div className="notes-folder-info">
                 <h4>AI Generated Notes</h4>
@@ -313,7 +312,7 @@ export default function NotesHub() {
                 className={`notes-filter-pill ai-pill ${selectedFolder === 'AI Generated Notes' ? 'active' : ''}`}
                 onClick={() => setSelectedFolder('AI Generated Notes')}
               >
-                ✨ AI Generated Notes ({aiNotes.length})
+                AI Generated Notes ({aiNotes.length})
               </button>
               <button
                 type="button"
@@ -428,11 +427,7 @@ export default function NotesHub() {
             <div className="notes-viewer-header">
               <div className="notes-viewer-title-group">
                 <div className="notes-viewer-icon">
-                  {viewingFile.folder === 'AI Generated Notes' || viewingFile.category === 'ai-note' ? (
-                    <IoSparkles />
-                  ) : (
-                    <IoDocumentTextOutline />
-                  )}
+                  <IoDocumentTextOutline />
                 </div>
                 <div>
                   <h3>{viewingFile.title || viewingFile.originalName || viewingFile.name}</h3>

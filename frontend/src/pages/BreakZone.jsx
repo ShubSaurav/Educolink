@@ -8,7 +8,6 @@ import {
   IoVolumeHighOutline,
   IoVolumeMuteOutline,
   IoTimeOutline,
-  IoSparkles,
   IoPlay,
   IoPause,
   IoRefresh,
@@ -336,7 +335,7 @@ export default function BreakZone() {
             <h1>
               <span>Break Zone</span>
               <span className="bz-score-pill">
-                <IoSparkles /> {mindfulStars} Mindful Stars
+                <IoTrophyOutline /> {mindfulStars} Mindful Stars
               </span>
             </h1>
             <p>

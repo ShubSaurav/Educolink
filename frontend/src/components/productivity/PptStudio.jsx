@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  IoEaselOutline, IoSparklesOutline, IoDownloadOutline,
+  IoEaselOutline, IoDownloadOutline,
   IoPlayOutline, IoPauseOutline, IoRefreshOutline, IoArrowBackOutline,
   IoArrowForwardOutline, IoAddOutline, IoTrashOutline, IoCopyOutline,
   IoExpandOutline, IoContractOutline, IoGridOutline, IoCreateOutline,
@@ -545,7 +545,7 @@ Return JSON array with objects containing: title, subtitle, badge, layout ('titl
         title: 'AI Presentation Generator',
         subtitle: 'Generate complete slide decks with topics, bullet points & notes',
         btnLabel: 'AI Deck',
-        icon: <IoSparklesOutline />,
+        icon: <IoCreateOutline />,
         color: '#e65100',
         bgLight: 'rgba(230, 81, 0, 0.08)'
       },
@@ -933,7 +933,7 @@ Return JSON array with objects containing: title, subtitle, badge, layout ('titl
               onClick={generateSlidesWithAi}
               disabled={isAiLoading}
             >
-              <IoSparklesOutline /> {isAiLoading ? 'Building Deck with AI...' : 'Generate Complete Slide Deck'}
+              <IoCreateOutline /> {isAiLoading ? 'Building Deck with AI...' : 'Generate Complete Slide Deck'}
             </button>
           </div>
         </div>

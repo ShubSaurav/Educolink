@@ -4,7 +4,6 @@ import {
   IoCloseCircle,
   IoRefresh,
   IoTrophyOutline,
-  IoSparkles,
   IoArrowForward,
   IoBulbOutline,
 } from 'react-icons/io5';
@@ -124,7 +123,7 @@ export default function StudyTrivia({ onScoreUpdate }) {
         </div>
 
         <div className="trivia-tag-badge">
-          <IoSparkles />
+          <IoBulbOutline />
           <span>{currentQ?.category || 'Cognitive Science'}</span>
         </div>
 
@@ -187,7 +186,7 @@ export default function StudyTrivia({ onScoreUpdate }) {
                 {currentIdx + 1 < TRIVIA_DATA.length ? (
                   <>Next Question <IoArrowForward /></>
                 ) : (
-                  <>View Final Results <IoSparkles /></>
+                  <>View Final Results <IoTrophyOutline /></>
                 )}
               </button>
             </div>
@@ -203,7 +202,7 @@ export default function StudyTrivia({ onScoreUpdate }) {
             {Math.round((score / TRIVIA_DATA.length) * 100)}%)
           </p>
           <div className="results-badge-pill">
-            {score >= 7 ? 'Master of Neuro-Focus 🧠⚡' : score >= 5 ? 'Sharp Cognitive Strategist ✨' : 'Curious Learner 📚'}
+            {score >= 7 ? 'Master of Neuro-Focus 🧠⚡' : score >= 5 ? 'Sharp Cognitive Strategist 💡' : 'Curious Learner 📚'}
           </div>
           <p className="results-tip">
             Applying these active recall &amp; recovery principles into your daily study sessions will multiply your retention and study efficiency.

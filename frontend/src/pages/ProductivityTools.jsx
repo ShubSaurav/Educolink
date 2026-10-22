@@ -9,7 +9,6 @@ import {
 import { FaPenNib } from 'react-icons/fa6';
 import {
   IoChevronForward,
-  IoSparklesOutline,
   IoCheckmarkCircleOutline,
   IoArrowBackOutline
 } from 'react-icons/io5';
@@ -119,7 +118,7 @@ export default function ProductivityTools() {
             >
               <div className="productivity-hero-content">
                 <div className="productivity-hero-badge">
-                  <IoSparklesOutline /> EducoLink Productivity Suite
+                  <IoCheckmarkCircleOutline /> EducoLink Productivity Suite
                 </div>
                 <h1>Academic Productivity Suite</h1>
                 <p>

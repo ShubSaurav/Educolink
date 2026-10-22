@@ -5,7 +5,7 @@ import {
   IoPause,
   IoVolumeHighOutline,
   IoVolumeMuteOutline,
-  IoSparkles,
+  IoShieldCheckmarkOutline,
   IoWaterOutline,
   IoCafeOutline,
   IoMusicalNotesOutline,
@@ -254,7 +254,7 @@ export default function MusicSurferPlayer({
           <div className="ambient-layer-section">
             <div className="ambient-layer-head">
               <span className="layer-title">
-                <IoSparkles /> Acoustic Focus Shield (Overlay)
+                <IoShieldCheckmarkOutline /> Acoustic Focus Shield (Overlay)
               </span>
               <span className="layer-subtitle">Mix background frequency over music</span>
             </div>

@@ -5,7 +5,6 @@ import {
   IoRefresh,
   IoTrophyOutline,
   IoFlashOutline,
-  IoSparkles,
   IoChevronUp,
   IoChevronDown,
   IoChevronBack,

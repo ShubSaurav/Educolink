@@ -6,7 +6,6 @@ import {
   IoMicOutline,
   IoMicOffOutline,
   IoEnterOutline,
-  IoSparklesOutline,
   IoEaselOutline,
   IoCodeSlashOutline,
   IoDocumentTextOutline,
@@ -172,7 +171,7 @@ export default function CollabLobby({
         <div className="collab-lobby-form-col">
           <div>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#9c93fe', fontSize: '0.82rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' }}>
-              <IoSparklesOutline /> Collaborative Study Studio
+              <IoPeopleOutline /> Collaborative Study Studio
             </div>
             <h1 className="collab-lobby-title">Study Better Together</h1>
             <p className="collab-lobby-subtitle">

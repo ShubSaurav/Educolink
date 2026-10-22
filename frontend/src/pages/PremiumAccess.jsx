@@ -6,7 +6,6 @@ import {
   IoLockClosedOutline,
   IoOpenOutline,
   IoShieldCheckmarkOutline,
-  IoSparklesOutline,
   IoWalletOutline,
 } from 'react-icons/io5';
 import { useAuth } from '../context/AuthContext';
@@ -240,7 +239,7 @@ export default function PremiumAccess({ lockedPath = '' }) {
           </p>
           <div className="premium-hero-chips">
             <span className="premium-chip"><IoShieldCheckmarkOutline /> Secure Razorpay checkout</span>
-            <span className="premium-chip"><IoSparklesOutline /> Full module access</span>
+            <span className="premium-chip"><IoCheckmarkCircleOutline /> Full module access</span>
             <span className="premium-chip"><IoWalletOutline /> Instant payment verification</span>
           </div>
         </div>
@@ -309,7 +308,7 @@ export default function PremiumAccess({ lockedPath = '' }) {
         <motion.div className="feature-card premium-modules-card" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
           <div className="feature-card-header">
             <div className="feature-card-icon" style={{ background: 'rgba(180, 19, 64, 0.12)', color: '#b41340' }}>
-              <IoSparklesOutline />
+              <IoCheckmarkCircleOutline />
             </div>
             <div>
               <div className="feature-card-title">Premium modules</div>

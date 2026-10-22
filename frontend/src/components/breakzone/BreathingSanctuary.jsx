@@ -4,7 +4,6 @@ import {
   IoPlay,
   IoPause,
   IoRefresh,
-  IoSparkles,
   IoHeartOutline,
   IoLeafOutline,
   IoFlashOutline,
@@ -218,7 +217,7 @@ export default function BreathingSanctuary() {
       {/* Mindfulness Affirmation Strip */}
       <div className="mindful-affirmation-card">
         <div className="affirmation-icon">
-          <IoSparkles />
+          <IoLeafOutline />
         </div>
         <AnimatePresence mode="wait">
           <motion.p

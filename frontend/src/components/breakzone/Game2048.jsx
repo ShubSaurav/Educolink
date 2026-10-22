@@ -3,7 +3,6 @@ import {
   IoRefresh,
   IoArrowUndoOutline,
   IoTrophyOutline,
-  IoSparkles,
   IoChevronUp,
   IoChevronDown,
   IoChevronBack,
@@ -334,7 +333,7 @@ export default function Game2048({ onScoreUpdate }) {
                   className="btn-arcade-play"
                   onClick={() => setKeepPlaying(true)}
                 >
-                  <IoSparkles /> Keep Playing
+                  <IoTrophyOutline /> Keep Playing
                 </button>
                 <button
                   type="button"

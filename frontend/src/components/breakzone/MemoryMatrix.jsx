@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import {
   IoRefresh,
   IoTrophyOutline,
-  IoSparkles,
+  IoCompassOutline,
   IoStar,
   IoTimeOutline,
   IoFlameOutline,
@@ -20,7 +20,7 @@ import {
 import { soundFx } from '../../utils/breakSoundFx';
 
 const ALL_CARD_SYMBOLS = [
-  { key: 'sparkles', icon: <IoSparkles />, name: 'Focus' },
+  { key: 'compass', icon: <IoCompassOutline />, name: 'Focus' },
   { key: 'flame', icon: <IoFlameOutline />, name: 'Energy' },
   { key: 'book', icon: <IoBookOutline />, name: 'Wisdom' },
   { key: 'headset', icon: <IoHeadsetOutline />, name: 'Rhythm' },

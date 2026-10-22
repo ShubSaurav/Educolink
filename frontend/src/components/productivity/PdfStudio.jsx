@@ -6,7 +6,7 @@ import {
   IoColorPaletteOutline, IoTextOutline, IoCreateOutline, IoImageOutline,
   IoCutOutline, IoLayersOutline, IoEyeOutline, IoAddOutline,
   IoCheckmarkCircleOutline, IoCloseOutline, IoCheckmarkOutline,
-  IoSquareOutline, IoSparklesOutline, IoCopyOutline, IoChevronForward
+  IoSquareOutline, IoCopyOutline, IoChevronForward
 } from 'react-icons/io5';
 import { PDFDocument, rgb, degrees, StandardFonts } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
@@ -63,7 +63,7 @@ const PDF_SUBTOOLS = [
     title: 'Stamp Watermark',
     subtitle: 'Apply customized diagonal translucent watermarks across all pages',
     btnLabel: 'Watermark',
-    icon: <IoSparklesOutline />,
+    icon: <IoCheckmarkOutline />,
     color: '#059669',
     bgLight: 'rgba(5, 150, 105, 0.08)'
   },
@@ -1192,7 +1192,7 @@ export default function PdfStudio({ onShowFeedback }) {
                 {/* Tool 4: Stamps */}
                 <div className="toolbox-card">
                   <div className="toolbox-card-header">
-                    <IoSparklesOutline />
+                    <IoCheckmarkOutline />
                     <strong>Approval Stamps</strong>
                   </div>
                   <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>

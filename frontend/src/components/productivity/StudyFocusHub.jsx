@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import {
   IoTimeOutline, IoPlayOutline, IoPauseOutline, IoRefreshOutline,
-  IoVolumeHighOutline, IoVolumeMuteOutline, IoSparklesOutline,
+  IoVolumeHighOutline, IoVolumeMuteOutline,
   IoArrowBackOutline, IoArrowForwardOutline, IoAddOutline,
   IoCopyOutline, IoBookOutline
 } from 'react-icons/io5';
