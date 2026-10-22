@@ -20,6 +20,8 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import WellwisherDashboard from './pages/WellwisherDashboard';
 import { useAuth } from './context/AuthContext';
+import { IdleProvider } from './context/IdleContext';
+import ServerWarmupSentinel from './components/common/ServerWarmupSentinel';
 import './App.css';
 import './styles/layout.css';
 import './styles/modern.css';
@@ -32,6 +34,7 @@ import './styles/login.css';
 import './styles/workspace.css';
 import './styles/breakzone.css';
 import './styles/productivity.css';
+import './styles/inactivity.css';
 
 function RoleHome() {
   const { user } = useAuth();
@@ -43,40 +46,43 @@ function RoleHome() {
 
 function App() {
   return (
-    <Router>
-      <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="/wellwisher/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/wellwisher/register" element={<Register />} />
-        <Route
-          path="*"
-          element={
-            <Layout>
-              <Routes>
-                <Route path="/" element={<RoleHome />} />
-                <Route path="/wellwisher" element={<WellwisherDashboard />} />
-                <Route path="/premium" element={<PremiumAccess />} />
-                <Route path="/educoassist" element={<PremiumRoute><EducoAssist /></PremiumRoute>} />
-                <Route path="/educoassist/avatar" element={<PremiumRoute><AvatarChat /></PremiumRoute>} />
-                <Route path="/study-planner" element={<PremiumRoute><StudyPlanner /></PremiumRoute>} />
-                <Route path="/notes" element={<PremiumRoute><NotesHub /></PremiumRoute>} />
-                <Route path="/study-room" element={<PremiumRoute><StudyRoom /></PremiumRoute>} />
-                <Route path="/whiteboard" element={<PremiumRoute><Whiteboard /></PremiumRoute>} />
-                <Route path="/tools" element={<PremiumRoute><ProductivityTools /></PremiumRoute>} />
-                <Route path="/productivity" element={<PremiumRoute><ProductivityTools /></PremiumRoute>} />
-                <Route path="/visual-labs" element={<PremiumRoute><VisualLabs /></PremiumRoute>} />
-                <Route path="/workspace" element={<PremiumRoute><SmartWorkspace /></PremiumRoute>} />
-                <Route path="/break" element={<PremiumRoute><BreakZone /></PremiumRoute>} />
-                <Route path="/lectures" element={<PremiumRoute><LectureZone /></PremiumRoute>} />
-                <Route path="/profile" element={<Profile />} />
-                <Route path="/settings" element={<Settings />} />
-              </Routes>
-            </Layout>
-          }
-        />
-      </Routes>
-    </Router>
+    <IdleProvider>
+      <ServerWarmupSentinel />
+      <Router>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/wellwisher/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/wellwisher/register" element={<Register />} />
+          <Route
+            path="*"
+            element={
+              <Layout>
+                <Routes>
+                  <Route path="/" element={<RoleHome />} />
+                  <Route path="/wellwisher" element={<WellwisherDashboard />} />
+                  <Route path="/premium" element={<PremiumAccess />} />
+                  <Route path="/educoassist" element={<PremiumRoute><EducoAssist /></PremiumRoute>} />
+                  <Route path="/educoassist/avatar" element={<PremiumRoute><AvatarChat /></PremiumRoute>} />
+                  <Route path="/study-planner" element={<PremiumRoute><StudyPlanner /></PremiumRoute>} />
+                  <Route path="/notes" element={<PremiumRoute><NotesHub /></PremiumRoute>} />
+                  <Route path="/study-room" element={<PremiumRoute><StudyRoom /></PremiumRoute>} />
+                  <Route path="/whiteboard" element={<PremiumRoute><Whiteboard /></PremiumRoute>} />
+                  <Route path="/tools" element={<PremiumRoute><ProductivityTools /></PremiumRoute>} />
+                  <Route path="/productivity" element={<PremiumRoute><ProductivityTools /></PremiumRoute>} />
+                  <Route path="/visual-labs" element={<PremiumRoute><VisualLabs /></PremiumRoute>} />
+                  <Route path="/workspace" element={<PremiumRoute><SmartWorkspace /></PremiumRoute>} />
+                  <Route path="/break" element={<PremiumRoute><BreakZone /></PremiumRoute>} />
+                  <Route path="/lectures" element={<PremiumRoute><LectureZone /></PremiumRoute>} />
+                  <Route path="/profile" element={<Profile />} />
+                  <Route path="/settings" element={<Settings />} />
+                </Routes>
+              </Layout>
+            }
+          />
+        </Routes>
+      </Router>
+    </IdleProvider>
   );
 }
 

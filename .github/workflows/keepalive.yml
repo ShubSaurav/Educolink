@@ -1,0 +1,46 @@
+name: EducoLink Smart Keep-Alive Auto-Trigger
+
+# Smart Hybrid Keep-Alive:
+# Keeps the backend awake and instant throughout all daily study hours (6:30 AM to 12:30 AM IST)
+# while saving ~210 free tier hours every month so Render free tier NEVER runs out or charges anything!
+# During night hours (12:30 AM - 6:30 AM), the frontend ServerWarmupSentinel automatically wakes the server on-demand.
+
+on:
+  schedule:
+    # Every 14 minutes from UTC 01:00 to 18:59 (6:30 AM to 12:30 AM IST)
+    - cron: '*/14 1-18 * * *'
+  workflow_dispatch:
+    inputs:
+      target_url_override:
+        description: 'Optional custom URL to ping (defaults to BACKEND_URL secret or fallback)'
+        required: false
+        default: ''
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping EducoLink Backend Health
+        run: |
+          OVERRIDE="${{ github.event.inputs.target_url_override }}"
+          SECRET_URL="${{ secrets.BACKEND_URL }}"
+          TARGET_URL="${OVERRIDE:-$SECRET_URL}"
+          
+          if [ -z "$TARGET_URL" ]; then
+            TARGET_URL="https://educolink-backend.onrender.com"
+          fi
+          
+          echo "================================================="
+          echo "⏰ Timestamp: $(date -u)"
+          echo "🎯 Target URL: $TARGET_URL/api/health"
+          echo "================================================="
+          
+          RESPONSE=$(curl -s -w "\nHTTP_STATUS:%{http_code}\nTIME_TOTAL:%{time_total}s" --max-time 30 "$TARGET_URL/api/health")
+          echo "$RESPONSE"
+          
+          STATUS_CODE=$(echo "$RESPONSE" | grep "HTTP_STATUS" | cut -d':' -f2)
+          if [ "$STATUS_CODE" -ge 200 ] && [ "$STATUS_CODE" -lt 400 ]; then
+            echo "✅ Keep-Alive successful! Backend is warm and active."
+          else
+            echo "⚠️ Unexpected status code: $STATUS_CODE (Backend may be waking up)."
+          fi

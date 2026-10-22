@@ -140,6 +140,41 @@ export default function Home() {
   const [codeCopied, setCodeCopied] = useState(false);
   const isAutoExitingRef = useRef(false);
   const focusDurationRef = useRef(45);
+  const wasPomodoroRunningRef = useRef(false);
+  const wasTaskFocusRunningRef = useRef(false);
+
+  // Inactivity auto-pause and auto-resume integration
+  useEffect(() => {
+    const handleInactivityPause = () => {
+      if (isRunning) {
+        wasPomodoroRunningRef.current = true;
+        setIsRunning(false);
+      }
+      if (taskFocusRunning) {
+        wasTaskFocusRunningRef.current = true;
+        setTaskFocusRunning(false);
+      }
+    };
+
+    const handleInactivityResume = () => {
+      if (wasPomodoroRunningRef.current) {
+        wasPomodoroRunningRef.current = false;
+        setIsRunning(true);
+      }
+      if (wasTaskFocusRunningRef.current) {
+        wasTaskFocusRunningRef.current = false;
+        setTaskFocusRunning(true);
+      }
+    };
+
+    window.addEventListener('educolink:inactivity-pause', handleInactivityPause);
+    window.addEventListener('educolink:inactivity-resume', handleInactivityResume);
+
+    return () => {
+      window.removeEventListener('educolink:inactivity-pause', handleInactivityPause);
+      window.removeEventListener('educolink:inactivity-resume', handleInactivityResume);
+    };
+  }, [isRunning, taskFocusRunning]);
 
   const loadLearnerDashboard = useCallback(async ({ silent = false } = {}) => {
     if (!token || userRoleRef.current === 'wellwisher') {

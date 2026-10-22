@@ -59,6 +59,7 @@ export default function WellwisherDashboard() {
 
   // Real-time tracking
   const [onlineLearnerIds, setOnlineLearnerIds] = useState([]);
+  const [idleLearnerIds, setIdleLearnerIds] = useState([]);
   const [toasts, setToasts] = useState([]);
   const socketRef = useRef(null);
 
@@ -87,8 +88,13 @@ export default function WellwisherDashboard() {
     socket.on('learner:presence', ({ learnerId, status }) => {
       if (status === 'online') {
         setOnlineLearnerIds((prev) => Array.from(new Set([...prev, learnerId])));
+        setIdleLearnerIds((prev) => prev.filter((id) => id !== learnerId));
+      } else if (status === 'idle') {
+        setOnlineLearnerIds((prev) => Array.from(new Set([...prev, learnerId])));
+        setIdleLearnerIds((prev) => Array.from(new Set([...prev, learnerId])));
       } else {
         setOnlineLearnerIds((prev) => prev.filter((id) => id !== learnerId));
+        setIdleLearnerIds((prev) => prev.filter((id) => id !== learnerId));
       }
     });
 
@@ -323,6 +329,7 @@ export default function WellwisherDashboard() {
 
         {/* Linear Layout Flow (mapped for each linked learner) */}
         {!loading && learnerOptions.map((learner) => {
+          const isIdle = idleLearnerIds.includes(learner.id);
           const isOnline = onlineLearnerIds.includes(learner.id);
           const msgs = chatMessages[learner.id] || [];
           const focusStatus = learner?.preferences?.managedFocus?.status || 'idle';
@@ -350,8 +357,8 @@ export default function WellwisherDashboard() {
                       <div className="ww-learner-email">{learner.email}</div>
                     </div>
                   </div>
-                  <div className={`ww-status-badge ${isOnline ? 'ww-status-online' : 'ww-status-offline'}`}>
-                    <span className="ww-status-dot"></span> {isOnline ? 'Online' : 'Offline'}
+                  <div className={`ww-status-badge ${isIdle ? 'ww-status-idle' : isOnline ? 'ww-status-online' : 'ww-status-offline'}`}>
+                    <span className="ww-status-dot"></span> {isIdle ? 'Idle (Services Paused)' : isOnline ? 'Online' : 'Offline'}
                   </div>
                 </div>
 

@@ -53,6 +53,42 @@ export default function StudyFocusHub({ onShowFeedback }) {
   // ── Ambient Soundscapes State ──
   const [activeAudioSound, setActiveAudioSound] = useState(null); // 'rain' | 'white' | 'gamma'
   const ambientNodesRef = useRef(null);
+  const wasTimerActiveRef = useRef(false);
+  const wasAudioSoundRef = useRef(null);
+
+  // Inactivity auto-pause and auto-resume integration
+  useEffect(() => {
+    const handleInactivityPause = () => {
+      if (isTimerActive) {
+        wasTimerActiveRef.current = true;
+        setIsTimerActive(false);
+      }
+      if (activeAudioSound) {
+        wasAudioSoundRef.current = activeAudioSound;
+        setActiveAudioSound(null);
+      }
+    };
+
+    const handleInactivityResume = () => {
+      if (wasTimerActiveRef.current) {
+        wasTimerActiveRef.current = false;
+        setIsTimerActive(true);
+      }
+      if (wasAudioSoundRef.current) {
+        const prevSound = wasAudioSoundRef.current;
+        wasAudioSoundRef.current = null;
+        setActiveAudioSound(prevSound);
+      }
+    };
+
+    window.addEventListener('educolink:inactivity-pause', handleInactivityPause);
+    window.addEventListener('educolink:inactivity-resume', handleInactivityResume);
+
+    return () => {
+      window.removeEventListener('educolink:inactivity-pause', handleInactivityPause);
+      window.removeEventListener('educolink:inactivity-resume', handleInactivityResume);
+    };
+  }, [isTimerActive, activeAudioSound]);
 
   // ── Flashcards State ──
   const [flashcards, setFlashcards] = useState([

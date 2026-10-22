@@ -151,3 +151,26 @@ Cause:
 Fix:
 
 - Correct env values and redeploy backend
+
+---
+
+## ⚡ Prevent Free-Tier Services From Sleeping / Pausing (Auto-Trigger Keep-Alive)
+
+On Render's free tier, web services automatically **pause / spin down after 15 minutes of inactivity**, causing the next request to take 50–90 seconds to wake up (cold-start).
+
+EducoLink includes **3 layers of auto-trigger keep-alive** to prevent this:
+
+1. **Automatic Built-In Ping (`RENDER_EXTERNAL_URL` / `KEEP_ALIVE_URL`)**:
+   - Render automatically provides `RENDER_EXTERNAL_URL` in production.
+   - The backend includes a built-in keepalive service (`backend/src/lib/keepAlive.js`) that automatically pings `/api/health` every 12 minutes so the service never idles out.
+   - You can also explicitly set `KEEP_ALIVE_URL=https://your-backend.onrender.com/api/health` in Render environment variables.
+
+2. **GitHub Actions Auto-Trigger Cron (`.github/workflows/keepalive.yml`)**:
+   - Runs every 14 minutes during active study hours (**6:30 AM – 12:30 AM IST**), keeping the server permanently awake when students study.
+   - Lets the server sleep for a few hours overnight, consuming only **~540 hours/month** (out of Render's 750 free hours limit).
+   - Leaves a safe **~210-hour safety buffer** every month so Render **never runs out of free hours or requires payment**.
+   - If a student visits during night hours, the frontend **ServerWarmupSentinel** automatically wakes the backend on-demand and keeps it warm while they study.
+   - To configure: In GitHub repo **Settings → Secrets and variables → Actions**, add a secret named `BACKEND_URL` with your public backend URL (e.g., `https://educolink-backend.onrender.com`).
+
+3. **External Free Monitors (Optional)**:
+   - You can also set up a free monitor at [UptimeRobot.com](https://uptimerobot.com) or [cron-job.org](https://cron-job.org) targeting `https://your-backend.onrender.com/api/health`.

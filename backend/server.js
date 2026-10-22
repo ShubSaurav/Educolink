@@ -4,6 +4,7 @@ import { randomUUID } from 'crypto';
 import { Server as SocketIOServer } from 'socket.io';
 import { verifyToken } from './src/lib/token.js';
 import { findUserById, upsertSessionLog, findSessionLogById } from './src/lib/db.js';
+import { startKeepAliveService } from './src/lib/keepAlive.js';
 
 dotenv.config();
 
@@ -120,6 +121,25 @@ io.on('connection', (socket) => {
       }
     } catch (e) {
       // Invalid token
+    }
+  });
+
+  socket.on('learner:idle-state', ({ isIdle }) => {
+    const learnerId = socket.data.userId;
+    const wellwisherId = socket.data.linkedWellwisherId;
+    if (socket.data.role === 'learner' && learnerId && wellwisherId) {
+      const status = isIdle ? 'idle' : 'online';
+      io.to(`wellwisher:${wellwisherId}`).emit('learner:presence', {
+        learnerId,
+        status,
+        name: socket.data.userName,
+      });
+      io.to(`wellwisher:${wellwisherId}`).emit('learner:notification', {
+        message: isIdle
+          ? `⏸️ ${socket.data.userName} stepped away — timers & services auto-paused.`
+          : `▶️ ${socket.data.userName} is active — services resumed.`,
+        type: isIdle ? 'idle' : 'active',
+      });
     }
   });
 
@@ -346,4 +366,5 @@ function handleVideoDisconnect(socket) {
 httpServer.listen(port, () => {
   console.log(`EducoLink backend running on http://localhost:${port}`);
   console.log(`Socket.IO enabled for whiteboard rooms`);
+  startKeepAliveService({ port });
 });

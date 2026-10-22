@@ -189,6 +189,41 @@ export default function BreakZone() {
   const [timeLeft, setTimeLeft] = useState(300);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const theaterStageRef = useRef(null);
+  const wasMusicPlayingRef = useRef(false);
+  const wasTimerRunningRef = useRef(false);
+
+  // Inactivity auto-pause and auto-resume integration
+  useEffect(() => {
+    const handleInactivityPause = () => {
+      if (isMusicPlaying) {
+        wasMusicPlayingRef.current = true;
+        setIsMusicPlaying(false);
+      }
+      if (isTimerRunning) {
+        wasTimerRunningRef.current = true;
+        setIsTimerRunning(false);
+      }
+    };
+
+    const handleInactivityResume = () => {
+      if (wasMusicPlayingRef.current) {
+        wasMusicPlayingRef.current = false;
+        setIsMusicPlaying(true);
+      }
+      if (wasTimerRunningRef.current) {
+        wasTimerRunningRef.current = false;
+        setIsTimerRunning(true);
+      }
+    };
+
+    window.addEventListener('educolink:inactivity-pause', handleInactivityPause);
+    window.addEventListener('educolink:inactivity-resume', handleInactivityResume);
+
+    return () => {
+      window.removeEventListener('educolink:inactivity-pause', handleInactivityPause);
+      window.removeEventListener('educolink:inactivity-resume', handleInactivityResume);
+    };
+  }, [isMusicPlaying, isTimerRunning]);
 
   // Timer Tick
   useEffect(() => {

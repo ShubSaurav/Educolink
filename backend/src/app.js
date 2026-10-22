@@ -70,11 +70,33 @@ app.get('/', (_req, res) => {
   });
 });
 
+import { getKeepAliveStatus } from './lib/keepAlive.js';
+
+app.get('/api/ping', (_req, res) => {
+  return res.json({
+    ok: true,
+    service: 'educolink-backend',
+    status: 'pong',
+    timestamp: Date.now(),
+  });
+});
+
+app.get('/api/keepalive', (_req, res) => {
+  return res.json({
+    ok: true,
+    service: 'educolink-backend',
+    ...getKeepAliveStatus(),
+  });
+});
+
 app.get('/api/health', (_req, res) => {
   return res.json({
     ok: true,
     service: 'educolink-backend',
+    status: 'healthy',
+    uptime: Math.floor(process.uptime()),
     time: new Date().toISOString(),
+    keepAlive: getKeepAliveStatus(),
   });
 });
 
