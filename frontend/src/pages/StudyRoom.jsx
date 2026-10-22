@@ -461,31 +461,38 @@ export default function StudyRoom() {
             className={`collab-tab-btn ${stageMode === 'gallery' ? 'active' : ''}`}
             onClick={() => setStageMode('gallery')}
           >
-            <IoPeopleOutline /> Gallery ({totalParticipants})
+            <IoPeopleOutline />
+            <span className="collab-tab-label">Gallery</span>
+            <span className="collab-tab-pill">{totalParticipants}</span>
           </button>
           <button
             className={`collab-tab-btn ${stageMode === 'whiteboard' ? 'active' : ''}`}
             onClick={() => setStageMode('whiteboard')}
           >
-            <IoEaselOutline /> Whiteboard
+            <IoEaselOutline />
+            <span className="collab-tab-label">Whiteboard</span>
           </button>
           <button
             className={`collab-tab-btn ${stageMode === 'code' ? 'active' : ''}`}
             onClick={() => setStageMode('code')}
           >
-            <IoCodeSlashOutline /> Code Studio
+            <IoCodeSlashOutline />
+            <span className="collab-tab-label">Code Studio</span>
           </button>
           <button
             className={`collab-tab-btn ${stageMode === 'notes' ? 'active' : ''}`}
             onClick={() => setStageMode('notes')}
           >
-            <IoDocumentTextOutline /> Notes & Agenda
+            <IoDocumentTextOutline />
+            <span className="collab-tab-label">Notes &amp; Agenda</span>
           </button>
           <button
             className={`collab-tab-btn ${stageMode === 'resources' ? 'active' : ''}`}
             onClick={() => setStageMode('resources')}
           >
-            <IoShareSocialOutline /> Resources ({resources.length})
+            <IoShareSocialOutline />
+            <span className="collab-tab-label">Resources</span>
+            <span className="collab-tab-pill">{resources.length}</span>
           </button>
         </nav>
 

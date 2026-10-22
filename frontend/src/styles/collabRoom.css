@@ -41,37 +41,47 @@
 
 /* ---------- Studio Topbar ---------- */
 .collab-topbar {
-  height: 64px;
-  padding: 0 20px;
+  height: 60px;
+  min-height: 60px;
+  padding: 0 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(12, 14, 25, 0.75);
+  gap: 12px;
+  background: rgba(12, 14, 25, 0.88);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--collab-border);
   z-index: 40;
+  box-sizing: border-box;
 }
 
 .collab-brand-section {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .collab-live-indicator {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  height: 26px;
+  padding: 0 8px;
   border-radius: 9999px;
   background: rgba(239, 68, 68, 0.15);
   border: 1px solid rgba(239, 68, 68, 0.35);
   color: #f87171;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  white-space: nowrap !important;
+  flex-shrink: 0;
+  line-height: 1;
+  box-sizing: border-box;
 }
 
 .collab-live-dot {
@@ -81,6 +91,7 @@
   background: #ef4444;
   box-shadow: 0 0 10px #ef4444;
   animation: livePulse 1.4s infinite;
+  flex-shrink: 0;
 }
 
 @keyframes livePulse {
@@ -89,26 +100,45 @@
 }
 
 .collab-room-title {
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   font-weight: 800;
   color: #ffffff;
   letter-spacing: -0.01em;
+  white-space: nowrap !important;
+  flex-shrink: 0;
+  line-height: 1;
 }
 
 .collab-room-code-badge {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
-  border-radius: 10px;
+  justify-content: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #cbd5e1;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-family: 'JetBrains Mono', monospace;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
+  white-space: nowrap !important;
+  flex-shrink: 0;
+  line-height: 1;
+  box-sizing: border-box;
+}
+
+.collab-room-code-badge span {
+  white-space: nowrap !important;
+  line-height: 1;
+}
+
+.collab-room-code-badge svg {
+  font-size: 0.95rem;
+  flex-shrink: 0;
 }
 
 .collab-room-code-badge:hover {
@@ -119,29 +149,59 @@
 
 /* Topbar Center: Stage View Switcher */
 .collab-stage-tabs {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 14px;
-  background: rgba(18, 20, 36, 0.9);
+  gap: 3px;
+  padding: 3px;
+  border-radius: 11px;
+  background: rgba(18, 20, 36, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+  white-space: nowrap;
+  box-sizing: border-box;
 }
 
 .collab-tab-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 7px 14px;
-  border-radius: 10px;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
   border: none;
   background: transparent;
   color: #94a3b8;
   font-family: inherit;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap !important;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  line-height: 1;
+}
+
+.collab-tab-btn svg {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.collab-tab-label {
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.collab-tab-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+  line-height: 1.2;
+  box-sizing: border-box;
 }
 
 .collab-tab-btn:hover {
@@ -152,28 +212,40 @@
 .collab-tab-btn.active {
   background: linear-gradient(135deg, #7c6fe0 0%, #574db3 100%);
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(124, 111, 224, 0.35);
+  box-shadow: 0 3px 12px rgba(124, 111, 224, 0.35);
+}
+
+.collab-tab-btn.active .collab-tab-pill {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
 }
 
 .collab-topbar-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 /* Synced Timer Pill in Topbar */
 .collab-synced-timer {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px;
   border-radius: 9999px;
   background: rgba(245, 158, 11, 0.12);
   border: 1px solid rgba(245, 158, 11, 0.3);
   color: #fbbf24;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-family: 'JetBrains Mono', monospace;
   font-weight: 700;
+  white-space: nowrap !important;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  line-height: 1;
 }
 
 .collab-timer-trigger-btn {
@@ -181,26 +253,33 @@
   border: none;
   color: #fbbf24;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   padding: 0;
-  font-size: 1rem;
+  font-size: 0.95rem;
+  line-height: 1;
 }
 
 /* Soundscapes dropdown toggle */
 .collab-sound-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
-  border-radius: 10px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #cbd5e1;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
+  white-space: nowrap !important;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  line-height: 1;
 }
 
 .collab-sound-btn:hover,
@@ -1128,11 +1207,36 @@
   outline: none;
 }
 
+@media (max-width: 1180px) {
+  .collab-topbar {
+    padding: 0 10px;
+    gap: 8px;
+  }
+  .collab-room-title {
+    display: none;
+  }
+  .collab-tab-btn {
+    padding: 0 9px;
+    font-size: 0.78rem;
+    gap: 5px;
+  }
+}
+
 @media (max-width: 900px) {
   .collab-lobby-card {
     grid-template-columns: 1fr;
   }
-  .collab-stage-tabs {
+  .collab-topbar {
+    padding: 0 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .collab-topbar::-webkit-scrollbar {
     display: none;
+  }
+  .collab-stage-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: none;
   }
 }
