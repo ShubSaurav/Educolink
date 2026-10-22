@@ -959,12 +959,14 @@ export default function Home() {
               <div className="goal-empty">No active goals. Add a new one above.</div>
             )}
           </div>
-          <div className="progress-bar" style={{ marginTop: '0.5rem' }}>
-            <div className="progress-bar-fill" style={{ width: `${monthlyCompletionRate}%` }} />
-          </div>
-          <div className="goal-monthly-summary">
-            <span>30d set: {monthlySetGoals}</span>
-            <span>done: {monthlyDoneGoals}</span>
+          <div className="goal-tracker-footer">
+            <div className="progress-bar">
+              <div className="progress-bar-fill" style={{ width: `${monthlyCompletionRate}%` }} />
+            </div>
+            <div className="goal-monthly-summary">
+              <span>30d set: {monthlySetGoals}</span>
+              <span>done: {monthlyDoneGoals}</span>
+            </div>
           </div>
         </motion.div>
 
@@ -1006,8 +1008,7 @@ export default function Home() {
             ))}
           </div>
           <button
-            className="btn-primary"
-            style={{ width: '100%', marginTop: '0.5rem', padding: '0.5rem', fontSize: '0.75rem' }}
+            className="btn-primary pomodoro-start-btn"
             onClick={() => setIsRunning(!isRunning)}
           >
             {isRunning ? 'Pause' : 'Start'}
@@ -1071,7 +1072,7 @@ export default function Home() {
             <div className="mini-card-icon"><IoMoonOutline /></div>
           </div>
           <div className="mini-card-title">Focus Mode</div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: '0.5rem' }}>
+          <div className="focus-toggle-row">
             <div
               className={`toggle-track ${dndActive ? 'active' : ''}`}
               onClick={handleToggleFocus}
@@ -1082,7 +1083,7 @@ export default function Home() {
               {dndActive ? 'Active' : 'Off'}
             </span>
           </div>
-          <div className="focus-presets" style={{ marginTop: '0.45rem' }}>
+          <div className="focus-presets">
             {[15, 25, 30, 45, 60, 90, 120, 180, 240].map((mins) => (
               <button
                 key={mins}

@@ -15,13 +15,26 @@
   background: var(--surface-container-lowest);
   border-radius: var(--radius-lg);
   box-shadow: var(--clay-elevation-1);
-  padding: var(--space-4) var(--space-5);
+  padding: 1.1rem;
   cursor: pointer;
   transition: transform var(--transition-bounce), box-shadow var(--transition-bounce);
   position: relative;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.4);
   will-change: transform;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.mini-modules .mini-card {
+  height: 350px;
+  min-height: 350px;
+  max-height: 350px;
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem;
+  box-sizing: border-box;
 }
 
 .mini-card::after {
@@ -54,19 +67,200 @@
 .mini-card.wellwisher-chat-card::after { background: linear-gradient(90deg, #6f4cb3, #c0b3ff); }
 
 .mini-card.goal-tracker {
-  height: 300px;
   display: flex;
   flex-direction: column;
 }
 
-.mini-card.quick-notes {
-  height: 300px;
+.mini-card.goal-tracker .goal-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-top: 0.35rem;
   display: flex;
   flex-direction: column;
+  gap: 0.35rem;
+}
+
+.mini-card.goal-tracker .goal-tracker-footer {
+  margin-top: auto;
+  padding-top: 0.4rem;
+  flex-shrink: 0;
+}
+
+.mini-card.quick-notes {
+  display: flex;
+  flex-direction: column;
+}
+
+.mini-card.quick-notes .quick-note-input {
+  width: 100%;
+  height: 54px;
+  min-height: 54px;
+  max-height: 54px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.mini-card.quick-notes .quick-note-actions {
+  margin-top: 0.35rem;
+  display: flex;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.mini-card.quick-notes .quick-notes-list {
+  margin-top: 0.35rem;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 0.2rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.mini-card.quick-notes .quick-notes-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--on-surface-variant);
+  opacity: 0.7;
 }
 
 .mini-card.pomodoro {
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
+}
+
+.mini-card.pomodoro .pomodoro-display {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: var(--on-surface);
+  letter-spacing: 0.03em;
+  text-align: center;
+  margin: 0.35rem 0 0.5rem 0;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 16px rgba(87, 77, 179, 0.14);
+}
+
+.mini-card.pomodoro .pomodoro-buttons {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 0.4rem;
+}
+
+.mini-card.pomodoro .pomodoro-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 0.35rem 0.15rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mini-card.pomodoro .pomodoro-start-btn {
+  margin-top: auto !important;
+  width: 100%;
+  padding: 0.5rem;
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+
+.mini-card.dnd {
+  display: flex;
+  flex-direction: column;
+}
+
+.mini-card.dnd .focus-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.15rem;
+  margin-bottom: 0.35rem;
+  flex-shrink: 0;
+}
+
+.mini-card.dnd .focus-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25rem;
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+
+.mini-card.dnd .focus-preset-btn {
+  border: 1px solid rgba(134, 74, 75, 0.22);
+  border-radius: 999px;
+  background: rgba(247, 170, 170, 0.14);
+  color: #864a4b;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 0.24rem 0.2rem;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.mini-card.dnd .focus-manual-row {
+  margin-top: 0.35rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.mini-card.dnd .focus-manual-input,
+.mini-card.dnd .focus-manual-unit,
+.mini-card.dnd .focus-manual-apply {
+  min-height: 28px;
+  height: 28px;
+}
+
+.mini-card.dnd .focus-next-session {
+  margin-top: auto;
+  font-size: 0.68rem;
+  color: var(--on-surface-variant);
+  padding-top: 0.4rem;
+  text-align: center;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.mini-card.analytics {
+  display: flex;
+  flex-direction: column;
+}
+
+.mini-card.analytics .mini-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.35rem;
+  height: 40px;
+  margin: 0.25rem 0 0.45rem 0;
+  flex-shrink: 0;
+}
+
+.mini-card.analytics .insights-monthly-block {
+  border-radius: 10px;
+  padding: 0.45rem 0.55rem;
+  background: rgba(1, 163, 104, 0.06);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  min-height: 0;
+}
+
+.mini-card.analytics .history-open-btn {
+  margin-top: auto;
+  width: 100%;
+  padding: 0.48rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 
 .mini-card.pomodoro > :not(.pomodoro-water-bg) {
@@ -203,7 +397,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--space-2);
+  height: 36px;
+  min-height: 36px;
+  margin-bottom: 6px;
+  flex-shrink: 0;
 }
 
 .goal-add-row {
@@ -239,12 +436,17 @@
 }
 
 .mini-card-title {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--on-surface-variant);
-  margin-bottom: var(--space-1);
+  height: 16px;
+  min-height: 16px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
 }
 
 /* Goal Tracker */
