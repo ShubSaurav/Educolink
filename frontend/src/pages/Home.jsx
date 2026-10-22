@@ -1101,7 +1101,7 @@ export default function Home() {
               type="text"
               inputMode="numeric"
               className="focus-manual-input"
-              placeholder="Custom time"
+              placeholder="Custom"
               value={customFocusValue}
               onChange={(e) => setCustomFocusValue(e.target.value.replace(/[^\d]/g, ''))}
               onKeyDown={(e) => {
