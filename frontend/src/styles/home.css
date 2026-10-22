@@ -28,12 +28,12 @@
 }
 
 .mini-modules .mini-card {
-  height: 310px;
-  min-height: 310px;
-  max-height: 310px;
+  height: 260px;
+  min-height: 260px;
+  max-height: 260px;
   display: flex;
   flex-direction: column;
-  padding: 0.85rem 0.95rem;
+  padding: 0.75rem 0.85rem;
   box-sizing: border-box;
 }
 
@@ -75,15 +75,15 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  margin-top: 0.25rem;
+  margin-top: 0.2rem;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.2rem;
 }
 
 .mini-card.goal-tracker .goal-tracker-footer {
   margin-top: auto;
-  padding-top: 0.35rem;
+  padding-top: 0.25rem;
   flex-shrink: 0;
 }
 
@@ -94,22 +94,22 @@
 
 .mini-card.quick-notes .quick-note-input {
   width: 100%;
-  height: 48px;
-  min-height: 48px;
-  max-height: 48px;
+  height: 40px;
+  min-height: 40px;
+  max-height: 40px;
   flex-shrink: 0;
   box-sizing: border-box;
 }
 
 .mini-card.quick-notes .quick-note-actions {
-  margin-top: 0.25rem;
+  margin-top: 0.2rem;
   display: flex;
-  gap: 0.35rem;
+  gap: 0.3rem;
   flex-shrink: 0;
 }
 
 .mini-card.quick-notes .quick-notes-list {
-  margin-top: 0.25rem;
+  margin-top: 0.2rem;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -123,7 +123,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.68rem;
+  font-size: 0.65rem;
   font-weight: 600;
   color: var(--on-surface-variant);
   opacity: 0.7;
@@ -136,27 +136,27 @@
 }
 
 .mini-card.pomodoro .pomodoro-display {
-  font-size: 1.65rem;
+  font-size: 1.45rem;
   font-weight: 800;
   color: var(--on-surface);
   letter-spacing: 0.03em;
   text-align: center;
-  margin: 0.15rem 0 0.35rem 0;
+  margin: 0.1rem 0 0.25rem 0;
   font-variant-numeric: tabular-nums;
   text-shadow: 0 2px 16px rgba(87, 77, 179, 0.14);
 }
 
 .mini-card.pomodoro .pomodoro-buttons {
   display: flex;
-  gap: 0.2rem;
-  margin-bottom: 0.3rem;
+  gap: 0.18rem;
+  margin-bottom: 0.25rem;
 }
 
 .mini-card.pomodoro .pomodoro-btn {
   flex: 1;
   min-width: 0;
-  padding: 0.28rem 0.1rem;
-  font-size: 0.62rem;
+  padding: 0.24rem 0.1rem;
+  font-size: 0.58rem;
   font-weight: 700;
   text-align: center;
 }
@@ -164,8 +164,8 @@
 .mini-card.pomodoro .pomodoro-start-btn {
   margin-top: auto !important;
   width: 100%;
-  padding: 0.44rem;
-  font-size: 0.74rem;
+  padding: 0.38rem;
+  font-size: 0.7rem;
   flex-shrink: 0;
 }
 
@@ -177,17 +177,17 @@
 .mini-card.dnd .focus-toggle-row {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  margin-top: 0.1rem;
-  margin-bottom: 0.25rem;
+  gap: 0.45rem;
+  margin-top: 0.05rem;
+  margin-bottom: 0.2rem;
   flex-shrink: 0;
 }
 
 .mini-card.dnd .focus-presets {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0.2rem;
-  margin-top: 0.15rem;
+  gap: 0.18rem;
+  margin-top: 0.1rem;
   flex-shrink: 0;
 }
 
@@ -196,19 +196,19 @@
   border-radius: 999px;
   background: rgba(247, 170, 170, 0.14);
   color: #864a4b;
-  font-size: 0.58rem;
+  font-size: 0.55rem;
   font-weight: 700;
-  padding: 0.18rem 0.15rem;
+  padding: 0.15rem 0.1rem;
   text-align: center;
   box-sizing: border-box;
   line-height: 1.1;
 }
 
 .mini-card.dnd .focus-manual-row {
-  margin-top: 0.25rem;
+  margin-top: 0.2rem;
   display: flex;
   align-items: center;
-  gap: 0.2rem;
+  gap: 0.18rem;
   width: 100%;
   flex-shrink: 0;
 }
@@ -216,16 +216,16 @@
 .mini-card.dnd .focus-manual-input,
 .mini-card.dnd .focus-manual-unit,
 .mini-card.dnd .focus-manual-apply {
-  min-height: 25px;
-  height: 25px;
-  font-size: 0.6rem;
+  min-height: 23px;
+  height: 23px;
+  font-size: 0.58rem;
 }
 
 .mini-card.dnd .focus-next-session {
   margin-top: auto;
-  font-size: 0.65rem;
+  font-size: 0.62rem;
   color: var(--on-surface-variant);
-  padding-top: 0.25rem;
+  padding-top: 0.2rem;
   text-align: center;
   font-weight: 600;
   flex-shrink: 0;
@@ -240,14 +240,14 @@
   display: flex;
   align-items: flex-end;
   gap: 0.35rem;
-  height: 32px;
-  margin: 0.15rem 0 0.35rem 0;
+  height: 26px;
+  margin: 0.1rem 0 0.25rem 0;
   flex-shrink: 0;
 }
 
 .mini-card.analytics .insights-monthly-block {
   border-radius: 10px;
-  padding: 0.35rem 0.45rem;
+  padding: 0.28rem 0.4rem;
   background: rgba(1, 163, 104, 0.06);
   flex: 1;
   display: flex;
@@ -257,14 +257,15 @@
 }
 
 .mini-card.analytics .insights-monthly-block p {
-  font-size: 0.65rem;
+  font-size: 0.62rem;
+  line-height: 1.25;
 }
 
 .mini-card.analytics .history-open-btn {
   margin-top: auto;
   width: 100%;
-  padding: 0.42rem 0.45rem;
-  font-size: 0.68rem;
+  padding: 0.36rem 0.4rem;
+  font-size: 0.66rem;
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -403,9 +404,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 36px;
-  min-height: 36px;
-  margin-bottom: 6px;
+  height: 32px;
+  min-height: 32px;
+  margin-bottom: 4px;
   flex-shrink: 0;
 }
 
@@ -417,8 +418,8 @@
   width: 100%;
   border: 1px solid rgba(87, 77, 179, 0.2);
   border-radius: 8px;
-  padding: 0.38rem 0.5rem;
-  font-size: 0.72rem;
+  padding: 0.32rem 0.48rem;
+  font-size: 0.7rem;
   color: var(--on-surface);
   background: var(--surface-container-low);
 }
@@ -429,27 +430,27 @@
 }
 
 .mini-card-icon {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.125rem;
+  font-size: 1rem;
   background: var(--surface-container-low);
   box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 0.8), inset -1px -1px 2px rgba(206, 213, 219, 0.2);
   color: var(--primary);
 }
 
 .mini-card-title {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--on-surface-variant);
-  height: 16px;
-  min-height: 16px;
-  margin-bottom: 8px;
+  height: 15px;
+  min-height: 15px;
+  margin-bottom: 5px;
   display: flex;
   align-items: center;
   flex-shrink: 0;
