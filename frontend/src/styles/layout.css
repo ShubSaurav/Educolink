@@ -138,31 +138,13 @@
   transition: transform 0.2s ease;
 }
 
-/* 2. Scrollable Navigation Viewport */
+/* 2. Navigation Viewport - No Scroll */
 .sidebar-scroll-zone {
   flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
+  overflow: hidden;
   padding: 2px 12px 6px 12px;
   position: relative;
   z-index: 1;
-}
-
-.sidebar-scroll-zone::-webkit-scrollbar {
-  width: 4px;
-}
-
-.sidebar-scroll-zone::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.sidebar-scroll-zone::-webkit-scrollbar-thumb {
-  background: rgba(203, 213, 225, 0.5);
-  border-radius: 999px;
-}
-
-.sidebar-scroll-zone::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.8);
 }
 
 /* 4. Section Containers & Headers */
