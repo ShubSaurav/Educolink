@@ -1,24 +1,55 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useSearchParams } from 'react-router-dom';
 import { io } from 'socket.io-client';
 import {
-  IoPeopleOutline, IoChatbubblesOutline,
-  IoVideocamOutline, IoVideocamOffOutline,
-  IoMicOutline, IoMicOffOutline,
-  IoCallOutline, IoCopyOutline, IoCheckmarkOutline,
-  IoSendOutline, IoChevronForward, IoDesktopOutline,
-  IoHandLeftOutline, IoExpandOutline, IoContractOutline,
-  IoEaselOutline, IoLinkOutline, IoShareSocialOutline,
-  IoCodeSlashOutline, IoDocumentTextOutline, IoTrashOutline,
-  IoAddOutline, IoArrowBackOutline, IoOpenOutline,
-  IoTimeOutline, IoCloudUploadOutline,
+  IoVideocamOutline,
+  IoVideocamOffOutline,
+  IoMicOutline,
+  IoMicOffOutline,
+  IoCallOutline,
+  IoCopyOutline,
+  IoCheckmarkOutline,
+  IoDesktopOutline,
+  IoHandLeftOutline,
+  IoExpandOutline,
+  IoContractOutline,
+  IoEaselOutline,
+  IoCodeSlashOutline,
+  IoDocumentTextOutline,
+  IoShareSocialOutline,
+  IoChatbubblesOutline,
+  IoMusicalNotesOutline,
+  IoPeopleOutline,
+  IoSendOutline,
+  IoLinkOutline,
+  IoTrashOutline,
+  IoAddOutline,
+  IoOpenOutline,
+  IoTimeOutline,
 } from 'react-icons/io5';
-import { FloatingParticles, GradientMesh } from '../components/SVGBackgrounds/SVGBackgrounds';
+
 import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL } from '../services/api';
+import '../styles/collabRoom.css';
 
-const ICE_SERVERS = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] };
+import CollabLobby from '../components/collab/CollabLobby';
+import CollabWhiteboard from '../components/collab/CollabWhiteboard';
+import CollabCodeStudio from '../components/collab/CollabCodeStudio';
+import CollabNotesStudio from '../components/collab/CollabNotesStudio';
+import CollabReactions from '../components/collab/CollabReactions';
+import CollabTimer from '../components/collab/CollabTimer';
+import CollabChatDrawer from '../components/collab/CollabChatDrawer';
+import CollabSoundscapes from '../components/collab/CollabSoundscapes';
+
+const ICE_SERVERS = {
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+  ],
+};
+
+const QUICK_EMOJIS = ['👍', '🔥', '💡', '🧠', '🚀', '❤️', '👏', '🎉'];
 
 function generateRoomCode() {
   const chars = 'abcdefghijklmnopqrstuvwxyz';
@@ -27,40 +58,37 @@ function generateRoomCode() {
 }
 
 export default function StudyRoom() {
-  const { user } = useAuth();
-  const userName = user?.name || 'Student';
-  const navigate = useNavigate();
+  const { user, token } = useAuth();
+  const userName = user?.name || user?.email?.split('@')[0] || 'Scholar';
+  const [searchParams] = useSearchParams();
 
-  // ── State ──
-  const [view, setView] = useState('lobby'); // lobby | room | resources
+  // ── Room State ──
+  const [view, setView] = useState('lobby'); // 'lobby' | 'room'
+  const [stageMode, setStageMode] = useState('gallery'); // 'gallery' | 'whiteboard' | 'code' | 'notes' | 'resources'
   const [roomId, setRoomId] = useState('');
-  const [joinInput, setJoinInput] = useState('');
-  const [resourceJoinInput, setResourceJoinInput] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [copiedCode, setCopiedCode] = useState(false);
 
+  // ── Media & Controls ──
   const [camOn, setCamOn] = useState(true);
   const [micOn, setMicOn] = useState(true);
   const [screenSharing, setScreenSharing] = useState(false);
   const [handRaised, setHandRaised] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
-  const [pinnedPeer, setPinnedPeer] = useState(null);
+  const [spotlightPeer, setSpotlightPeer] = useState(null);
 
+  // ── Peers & Communication ──
   const [peers, setPeers] = useState([]); // [{ socketId, userName }]
   const [chatMessages, setChatMessages] = useState([]);
-  const [chatInput, setChatInput] = useState('');
-  const [showChat, setShowChat] = useState(false);
-  const [showCodeModal, setShowCodeModal] = useState(false);
-  const [showCodeBadge, setShowCodeBadge] = useState(false);
-  const [copiedLink, setCopiedLink] = useState(false);
-  const codeTimerRef = useRef(null);
+  const [raisedHands, setRaisedHands] = useState([]);
+  const [showChatDrawer, setShowChatDrawer] = useState(false);
+  const [showSoundscapes, setShowSoundscapes] = useState(false);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
-  // ── Shared Resources State ──
+  // ── Resources state ──
   const [resources, setResources] = useState([]);
-  const [resourceForm, setResourceForm] = useState({ type: 'link', title: '', content: '', language: 'javascript' });
+  const [resourceForm, setResourceForm] = useState({ type: 'link', title: '', content: '' });
   const [showResourceForm, setShowResourceForm] = useState(false);
-  const [copiedResourceId, setCopiedResourceId] = useState(null);
-  const [resourceRoomId, setResourceRoomId] = useState('');
-  const resourceSocketRef = useRef(null);
+  const [copiedResId, setCopiedResId] = useState(null);
 
   // ── Refs ──
   const socketRef = useRef(null);
@@ -69,17 +97,18 @@ export default function StudyRoom() {
   const localVideoRef = useRef(null);
   const peerConnectionsRef = useRef({}); // socketId → RTCPeerConnection
   const remoteVideosRef = useRef({}); // socketId → HTMLVideoElement
-  const roomContainerRef = useRef(null);
-  const chatEndRef = useRef(null);
+  const containerRef = useRef(null);
 
   // ── Cleanup ──
   const cleanup = useCallback(() => {
     Object.values(peerConnectionsRef.current).forEach((pc) => pc.close());
     peerConnectionsRef.current = {};
+
     localStreamRef.current?.getTracks().forEach((t) => t.stop());
     screenStreamRef.current?.getTracks().forEach((t) => t.stop());
     localStreamRef.current = null;
     screenStreamRef.current = null;
+
     if (socketRef.current) {
       socketRef.current.emit('room:leave');
       socketRef.current.disconnect();
@@ -89,33 +118,35 @@ export default function StudyRoom() {
 
   useEffect(() => () => cleanup(), [cleanup]);
 
-  // ── Attach local stream to video element when room view mounts ──
+  // ── Attach Local Stream When Room Mounts ──
   useEffect(() => {
     if (view === 'room' && localVideoRef.current && localStreamRef.current) {
       localVideoRef.current.srcObject = localStreamRef.current;
     }
   }, [view]);
 
-  // ── Scroll chat ──
-  useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [chatMessages]);
-
-  // ── Create Peer Connection ──
+  // ── Peer Connection Helper ──
   const createPeerConnection = useCallback((remoteSocketId, remoteUserName) => {
-    if (peerConnectionsRef.current[remoteSocketId]) return peerConnectionsRef.current[remoteSocketId];
+    if (peerConnectionsRef.current[remoteSocketId]) {
+      return peerConnectionsRef.current[remoteSocketId];
+    }
 
     const pc = new RTCPeerConnection(ICE_SERVERS);
     peerConnectionsRef.current[remoteSocketId] = pc;
 
-    // Add local tracks
-    localStreamRef.current?.getTracks().forEach((track) => {
-      pc.addTrack(track, localStreamRef.current);
-    });
+    // Attach local tracks
+    if (localStreamRef.current) {
+      localStreamRef.current.getTracks().forEach((track) => {
+        pc.addTrack(track, localStreamRef.current);
+      });
+    }
 
     pc.onicecandidate = (event) => {
       if (event.candidate) {
-        socketRef.current?.emit('room:ice-candidate', { to: remoteSocketId, candidate: event.candidate });
+        socketRef.current?.emit('room:ice-candidate', {
+          to: remoteSocketId,
+          candidate: event.candidate,
+        });
       }
     };
 
@@ -137,26 +168,33 @@ export default function StudyRoom() {
     return pc;
   }, []);
 
-  // ── Join Room ──
-  const joinRoom = async (id) => {
-    const code = (id || '').trim().toLowerCase();
+  // ── Join Room Flow ──
+  const joinStudioRoom = useCallback(async (codeToJoin, initialDevices = {}) => {
+    const code = (codeToJoin || '').trim().toLowerCase();
     if (!code) return;
 
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-      localStreamRef.current = stream;
-      if (localVideoRef.current) localVideoRef.current.srcObject = stream;
-    } catch {
-      // Camera/mic denied — join audio-only or view-only
+    let mediaStream = initialDevices.stream;
+    if (!mediaStream) {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
-        localStreamRef.current = stream;
-        setCamOn(false);
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: initialDevices.camOn !== false,
+          audio: initialDevices.micOn !== false,
+        });
       } catch {
-        localStreamRef.current = new MediaStream();
-        setCamOn(false);
-        setMicOn(false);
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+          setCamOn(false);
+        } catch {
+          mediaStream = new MediaStream();
+          setCamOn(false);
+          setMicOn(false);
+        }
       }
+    }
+
+    localStreamRef.current = mediaStream;
+    if (localVideoRef.current) {
+      localVideoRef.current.srcObject = mediaStream;
     }
 
     setRoomId(code);
@@ -167,19 +205,19 @@ export default function StudyRoom() {
 
     socket.on('connect', () => {
       socket.emit('room:join', { roomId: code, userName });
+      socket.emit('room:resources:join', { roomId: code, userName });
     });
 
-    socket.on('room:peers', async ({ peers: existing }) => {
-      setPeers(existing);
-      // Create offers to all existing peers
-      for (const peer of existing) {
+    socket.on('room:peers', async ({ peers: existingPeers }) => {
+      setPeers(existingPeers || []);
+      for (const peer of existingPeers || []) {
         const pc = createPeerConnection(peer.socketId, peer.userName);
         try {
           const offer = await pc.createOffer();
           await pc.setLocalDescription(offer);
           socket.emit('room:offer', { to: peer.socketId, offer });
         } catch (err) {
-          console.error('Offer error:', err);
+          console.error('[WebRTC] Offer error:', err);
         }
       }
     });
@@ -199,7 +237,7 @@ export default function StudyRoom() {
         await pc.setLocalDescription(answer);
         socket.emit('room:answer', { to: from, answer });
       } catch (err) {
-        console.error('Answer error:', err);
+        console.error('[WebRTC] Answer error:', err);
       }
 
       setPeers((prev) => {
@@ -214,7 +252,7 @@ export default function StudyRoom() {
         try {
           await pc.setRemoteDescription(new RTCSessionDescription(answer));
         } catch (err) {
-          console.error('Set answer error:', err);
+          console.error('[WebRTC] Set answer error:', err);
         }
       }
     });
@@ -225,7 +263,7 @@ export default function StudyRoom() {
         try {
           await pc.addIceCandidate(new RTCIceCandidate(candidate));
         } catch (err) {
-          console.error('ICE candidate error:', err);
+          console.error('[WebRTC] ICE candidate error:', err);
         }
       }
     });
@@ -237,66 +275,70 @@ export default function StudyRoom() {
         delete peerConnectionsRef.current[socketId];
       }
       setPeers((prev) => prev.filter((p) => p.socketId !== socketId));
-      if (pinnedPeer === socketId) setPinnedPeer(null);
+      setRaisedHands((prev) => prev.filter((h) => h.socketId !== socketId));
+      if (spotlightPeer === socketId) setSpotlightPeer(null);
     });
 
     socket.on('room:chat', (msg) => {
       setChatMessages((prev) => [...prev, msg]);
     });
-  };
 
-  const leaveRoom = () => {
+    socket.on('room:hand-raise', ({ socketId, userName: speaker, raised, timestamp }) => {
+      setRaisedHands((prev) => {
+        if (raised) {
+          if (prev.find((h) => h.socketId === socketId)) return prev;
+          return [...prev, { socketId, userName: speaker, timestamp }];
+        }
+        return prev.filter((h) => h.socketId !== socketId);
+      });
+    });
+
+    // Resources sync
+    socket.on('room:resources:list', ({ resources: list }) => setResources(list || []));
+    socket.on('room:resources:new', ({ resource }) => setResources((prev) => [...prev, resource]));
+    socket.on('room:resources:deleted', ({ id }) => setResources((prev) => prev.filter((r) => r.id !== id)));
+  }, [createPeerConnection, userName, spotlightPeer]);
+
+  // Auto-join from URL parameter ?code=xxx
+  useEffect(() => {
+    const codeParam = searchParams.get('code');
+    if (codeParam && view === 'lobby') {
+      joinStudioRoom(codeParam);
+    }
+  }, [searchParams, view, joinStudioRoom]);
+
+  const leaveStudio = () => {
     cleanup();
     setView('lobby');
     setRoomId('');
     setPeers([]);
     setChatMessages([]);
-    setShowChat(false);
+    setRaisedHands([]);
+    setShowChatDrawer(false);
     setScreenSharing(false);
     setHandRaised(false);
-    setPinnedPeer(null);
+    setSpotlightPeer(null);
   };
 
-  const createRoom = () => {
+  const handleCreateRoom = (initialDevices) => {
     const code = generateRoomCode();
-    joinRoom(code);
-    setShowCodeModal(true);
-    setShowCodeBadge(false);
-    clearTimeout(codeTimerRef.current);
-    codeTimerRef.current = setTimeout(() => {
-      setShowCodeModal(false);
-      setShowCodeBadge(true);
-    }, 6000);
+    joinStudioRoom(code, initialDevices);
   };
 
-  const dismissModal = () => {
-    setShowCodeModal(false);
-    setShowCodeBadge(true);
-    clearTimeout(codeTimerRef.current);
-  };
-
-  const meetingLink = `${window.location.origin}/study-room?code=${roomId}`;
-
-  const copyLink = () => {
-    navigator.clipboard.writeText(meetingLink);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
-  };
-
-  // ── Controls ──
+  // ── Media Toggles ──
   const toggleCam = () => {
-    const videoTrack = localStreamRef.current?.getVideoTracks()[0];
-    if (videoTrack) {
-      videoTrack.enabled = !videoTrack.enabled;
-      setCamOn(videoTrack.enabled);
+    const vTrack = localStreamRef.current?.getVideoTracks()[0];
+    if (vTrack) {
+      vTrack.enabled = !vTrack.enabled;
+      setCamOn(vTrack.enabled);
     }
   };
 
   const toggleMic = () => {
-    const audioTrack = localStreamRef.current?.getAudioTracks()[0];
-    if (audioTrack) {
-      audioTrack.enabled = !audioTrack.enabled;
-      setMicOn(audioTrack.enabled);
+    const aTrack = localStreamRef.current?.getAudioTracks()[0];
+    if (aTrack) {
+      aTrack.enabled = !aTrack.enabled;
+      setMicOn(aTrack.enabled);
     }
   };
 
@@ -304,7 +346,6 @@ export default function StudyRoom() {
     if (screenSharing) {
       screenStreamRef.current?.getTracks().forEach((t) => t.stop());
       screenStreamRef.current = null;
-      // Replace screen track back with camera
       const camTrack = localStreamRef.current?.getVideoTracks()[0];
       if (camTrack) {
         Object.values(peerConnectionsRef.current).forEach((pc) => {
@@ -317,9 +358,9 @@ export default function StudyRoom() {
     }
 
     try {
-      const screen = await navigator.mediaDevices.getDisplayMedia({ video: true });
-      screenStreamRef.current = screen;
-      const screenTrack = screen.getVideoTracks()[0];
+      const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+      screenStreamRef.current = screenStream;
+      const screenTrack = screenStream.getVideoTracks()[0];
 
       Object.values(peerConnectionsRef.current).forEach((pc) => {
         const sender = pc.getSenders().find((s) => s.track?.kind === 'video');
@@ -329,17 +370,43 @@ export default function StudyRoom() {
       screenTrack.onended = () => {
         toggleScreenShare();
       };
-
       setScreenSharing(true);
     } catch {
-      // User cancelled screen share
+      // Cancelled
     }
   };
 
+  const toggleHandRaise = () => {
+    const next = !handRaised;
+    setHandRaised(next);
+    if (socketRef.current?.connected) {
+      socketRef.current.emit('room:hand-raise', { raised: next });
+    }
+  };
+
+  const triggerReaction = (emoji) => {
+    if (socketRef.current?.connected) {
+      socketRef.current.emit('room:reaction', { emoji });
+    }
+    setShowEmojiPicker(false);
+  };
+
+  const sendChatMessage = (text) => {
+    if (socketRef.current?.connected) {
+      socketRef.current.emit('room:chat', { text });
+    }
+  };
+
+  const copyRoomCode = () => {
+    navigator.clipboard.writeText(roomId);
+    setCopiedCode(true);
+    setTimeout(() => setCopiedCode(false), 2000);
+  };
+
   const toggleFullscreen = () => {
-    if (!roomContainerRef.current) return;
+    if (!containerRef.current) return;
     if (!document.fullscreenElement) {
-      roomContainerRef.current.requestFullscreen().catch(() => {});
+      containerRef.current.requestFullscreen().catch(() => {});
       setFullscreen(true);
     } else {
       document.exitFullscreen().catch(() => {});
@@ -347,539 +414,405 @@ export default function StudyRoom() {
     }
   };
 
-  const sendChat = () => {
-    const text = chatInput.trim();
-    if (!text) return;
-    socketRef.current?.emit('room:chat', { text });
-    setChatInput('');
-  };
-
-  const copyRoomCode = () => {
-    navigator.clipboard.writeText(roomId);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  // Shared Resources submit
+  const submitResource = () => {
+    if (!resourceForm.content.trim()) return;
+    socketRef.current?.emit('room:resources:share', {
+      type: resourceForm.type,
+      title: resourceForm.title,
+      content: resourceForm.content,
+    });
+    setResourceForm({ type: 'link', title: '', content: '' });
+    setShowResourceForm(false);
   };
 
   const totalParticipants = peers.length + 1;
 
-  // ── Shared Resources Handlers ──
-  const joinResourceRoom = (id) => {
-    const code = (id || '').trim().toLowerCase();
-    if (!code) return;
-
-    setResourceRoomId(code);
-    setView('resources');
-    setResources([]);
-
-    const socket = io(API_BASE_URL, { transports: ['websocket', 'polling'] });
-    resourceSocketRef.current = socket;
-
-    socket.on('connect', () => {
-      socket.emit('room:resources:join', { roomId: code, userName });
-    });
-
-    socket.on('room:resources:list', ({ resources: list }) => {
-      setResources(list || []);
-    });
-
-    socket.on('room:resources:new', ({ resource }) => {
-      setResources((prev) => [...prev, resource]);
-    });
-
-    socket.on('room:resources:deleted', ({ id: resId }) => {
-      setResources((prev) => prev.filter((r) => r.id !== resId));
-    });
-  };
-
-  const createResourceRoom = () => {
-    const code = generateRoomCode();
-    joinResourceRoom(code);
-  };
-
-  const leaveResourceRoom = () => {
-    if (resourceSocketRef.current) {
-      resourceSocketRef.current.emit('room:resources:leave');
-      resourceSocketRef.current.disconnect();
-      resourceSocketRef.current = null;
-    }
-    setView('lobby');
-    setResourceRoomId('');
-    setResources([]);
-    setShowResourceForm(false);
-  };
-
-  const shareResource = () => {
-    if (!resourceForm.content.trim()) return;
-    resourceSocketRef.current?.emit('room:resources:share', {
-      type: resourceForm.type,
-      title: resourceForm.title,
-      content: resourceForm.content,
-      language: resourceForm.type === 'code' ? resourceForm.language : '',
-    });
-    setResourceForm({ type: 'link', title: '', content: '', language: 'javascript' });
-    setShowResourceForm(false);
-  };
-
-  const deleteResource = (id) => {
-    resourceSocketRef.current?.emit('room:resources:delete', { id });
-  };
-
-  const copyResourceContent = (id, content) => {
-    navigator.clipboard.writeText(content);
-    setCopiedResourceId(id);
-    setTimeout(() => setCopiedResourceId(null), 2000);
-  };
-
-  const formatTime = (ts) => {
-    const d = new Date(ts);
-    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  };
-
-  const LANGUAGES = ['javascript', 'python', 'java', 'c++', 'html', 'css', 'typescript', 'go', 'rust', 'sql', 'bash', 'json', 'other'];
-
-  // ── LOBBY VIEW ──
+  // ── Render Lobby ──
   if (view === 'lobby') {
     return (
-      <div className="module-page">
-        <FloatingParticles />
-        <GradientMesh colors={['#c49000', '#f0c040', '#ffe082']} />
-
-        <motion.div
-          className="module-hero"
-          style={{ background: 'linear-gradient(135deg, rgba(196,144,0,0.7), rgba(240,192,64,0.5), rgba(255,224,130,0.4))' }}
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <div className="module-hero-content">
-            <h1>Collaborative Room</h1>
-            <p>Video call, whiteboard, and real-time collaboration — all in one place.</p>
-          </div>
-        </motion.div>
-
-        {/* Module cards */}
-        <div className="sr-hub-grid">
-          {/* Video Study Room */}
-          <motion.div className="sr-hub-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <div className="sr-hub-card-inner">
-              <div className="sr-hub-card-icon video"><IoVideocamOutline /></div>
-              <h3>Study Room</h3>
-              <p>Start or join a video study room — collaborate face-to-face with your group like Google Meet.</p>
-              <div className="sr-hub-actions">
-                <button className="btn-primary sr-lobby-btn" onClick={createRoom}>
-                  <IoVideocamOutline /> New Meeting
-                </button>
-                <div className="sr-join-row">
-                  <input
-                    className="sr-join-input"
-                    value={joinInput}
-                    onChange={(e) => setJoinInput(e.target.value)}
-                    placeholder="Enter code to join"
-                    onKeyDown={(e) => { if (e.key === 'Enter') joinRoom(joinInput); }}
-                  />
-                  <button
-                    className="btn-primary sr-lobby-btn sr-join-btn"
-                    onClick={() => joinRoom(joinInput)}
-                    disabled={!joinInput.trim()}
-                  >
-                    <IoChevronForward />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Collaborative Whiteboard */}
-          <motion.div className="sr-hub-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-            <div className="sr-hub-card-inner">
-              <div className="sr-hub-card-icon board"><IoEaselOutline /></div>
-              <h3>Collaborative Whiteboard</h3>
-              <p>Draw, sketch, and explain ideas together on a shared real-time canvas with your study group.</p>
-              <div className="sr-hub-actions">
-                <button className="btn-primary sr-lobby-btn" onClick={() => navigate('/whiteboard')}>
-                  <IoEaselOutline /> Open Whiteboard
-                </button>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Shared Resources */}
-          <motion.div className="sr-hub-card sr-hub-card-resources" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-            <div className="sr-hub-card-inner">
-              <div className="sr-hub-card-icon resources"><IoShareSocialOutline /></div>
-              <h3>Shared Resources</h3>
-              <p>Share links, code snippets, and notes with your group in real-time using a shared room code.</p>
-              <div className="sr-hub-actions">
-                <button className="btn-primary sr-lobby-btn" onClick={createResourceRoom}>
-                  <IoCloudUploadOutline /> New Resource Room
-                </button>
-                <div className="sr-join-row">
-                  <input
-                    className="sr-join-input"
-                    value={resourceJoinInput}
-                    onChange={(e) => setResourceJoinInput(e.target.value)}
-                    placeholder="Enter code to join"
-                    onKeyDown={(e) => { if (e.key === 'Enter') joinResourceRoom(resourceJoinInput); }}
-                  />
-                  <button
-                    className="btn-primary sr-lobby-btn sr-join-btn"
-                    onClick={() => joinResourceRoom(resourceJoinInput)}
-                    disabled={!resourceJoinInput.trim()}
-                  >
-                    <IoChevronForward />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </div>
+      <CollabLobby
+        userName={userName}
+        onJoinRoom={(code, devices) => joinStudioRoom(code, devices)}
+        onCreateRoom={(devices) => handleCreateRoom(devices)}
+      />
     );
   }
 
-  // ── SHARED RESOURCES VIEW ──
-  if (view === 'resources') {
-    return (
-      <div className="sres-container">
-        {/* Top bar */}
-        <div className="sres-topbar">
-          <button className="sres-back-btn" onClick={leaveResourceRoom}>
-            <IoArrowBackOutline /> Back
-          </button>
-          <div className="sres-topbar-center">
-            <h2>Shared Resources</h2>
-            <button className="sres-code-badge" onClick={() => { navigator.clipboard.writeText(resourceRoomId); setCopied(true); setTimeout(() => setCopied(false), 2000); }}>
-              <span>{resourceRoomId}</span>
-              {copied ? <IoCheckmarkOutline /> : <IoCopyOutline />}
-            </button>
+  // ── Render Active Collab Studio Room ──
+  return (
+    <div className="collab-studio-container" ref={containerRef}>
+      {/* 1. Ultra-Sleek Topbar */}
+      <header className="collab-topbar">
+        <div className="collab-brand-section">
+          <div className="collab-live-indicator">
+            <span className="collab-live-dot" /> Live
           </div>
-          <button className="btn-primary sres-add-btn" onClick={() => setShowResourceForm(!showResourceForm)}>
-            <IoAddOutline /> Share
+          <span className="collab-room-title">Study Studio</span>
+          <button className="collab-room-code-badge" onClick={copyRoomCode} title="Copy Room Code">
+            <span>{roomId}</span>
+            {copiedCode ? <IoCheckmarkOutline style={{ color: '#34d399' }} /> : <IoCopyOutline />}
           </button>
         </div>
 
-        {/* Share form */}
-        {showResourceForm && (
-          <motion.div
-            className="sres-form-card"
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
+        {/* Center Stage Switcher Tabs */}
+        <nav className="collab-stage-tabs" aria-label="Studio Mode Selection">
+          <button
+            className={`collab-tab-btn ${stageMode === 'gallery' ? 'active' : ''}`}
+            onClick={() => setStageMode('gallery')}
           >
-            <div className="sres-form-header">
-              <h3>Share a Resource</h3>
-              <button className="sres-form-close" onClick={() => setShowResourceForm(false)}>&times;</button>
-            </div>
+            <IoPeopleOutline /> Gallery ({totalParticipants})
+          </button>
+          <button
+            className={`collab-tab-btn ${stageMode === 'whiteboard' ? 'active' : ''}`}
+            onClick={() => setStageMode('whiteboard')}
+          >
+            <IoEaselOutline /> Whiteboard
+          </button>
+          <button
+            className={`collab-tab-btn ${stageMode === 'code' ? 'active' : ''}`}
+            onClick={() => setStageMode('code')}
+          >
+            <IoCodeSlashOutline /> Code Studio
+          </button>
+          <button
+            className={`collab-tab-btn ${stageMode === 'notes' ? 'active' : ''}`}
+            onClick={() => setStageMode('notes')}
+          >
+            <IoDocumentTextOutline /> Notes & Agenda
+          </button>
+          <button
+            className={`collab-tab-btn ${stageMode === 'resources' ? 'active' : ''}`}
+            onClick={() => setStageMode('resources')}
+          >
+            <IoShareSocialOutline /> Resources ({resources.length})
+          </button>
+        </nav>
 
-            <div className="sres-type-tabs">
-              {[{ key: 'link', icon: <IoLinkOutline />, label: 'Link' },
-                { key: 'code', icon: <IoCodeSlashOutline />, label: 'Code' },
-                { key: 'note', icon: <IoDocumentTextOutline />, label: 'Note' },
-              ].map((t) => (
-                <button
-                  key={t.key}
-                  className={`sres-type-tab ${resourceForm.type === t.key ? 'active' : ''}`}
-                  onClick={() => setResourceForm((f) => ({ ...f, type: t.key }))}
-                >
-                  {t.icon} {t.label}
-                </button>
-              ))}
-            </div>
+        {/* Right Topbar Accessories: Synced Sprint Timer & Soundscapes */}
+        <div className="collab-topbar-right">
+          <CollabTimer socket={socketRef.current} />
 
-            <input
-              className="sres-input"
-              placeholder="Title (optional)"
-              value={resourceForm.title}
-              onChange={(e) => setResourceForm((f) => ({ ...f, title: e.target.value }))}
-            />
+          <button
+            className={`collab-sound-btn ${showSoundscapes ? 'active' : ''}`}
+            onClick={() => setShowSoundscapes(!showSoundscapes)}
+            title="Ambient Study Soundscapes"
+          >
+            <IoMusicalNotesOutline /> Vibes
+          </button>
+        </div>
+      </header>
 
-            {resourceForm.type === 'link' && (
-              <input
-                className="sres-input"
-                placeholder="Paste URL here..."
-                value={resourceForm.content}
-                onChange={(e) => setResourceForm((f) => ({ ...f, content: e.target.value }))}
-              />
-            )}
+      {/* Floating Soundscapes Popover */}
+      <CollabSoundscapes isOpen={showSoundscapes} onClose={() => setShowSoundscapes(false)} />
 
-            {resourceForm.type === 'code' && (
-              <>
-                <select
-                  className="sres-input sres-select"
-                  value={resourceForm.language}
-                  onChange={(e) => setResourceForm((f) => ({ ...f, language: e.target.value }))}
-                >
-                  {LANGUAGES.map((l) => <option key={l} value={l}>{l}</option>)}
-                </select>
-                <textarea
-                  className="sres-textarea sres-code-area"
-                  placeholder="Paste your code here..."
-                  rows={8}
-                  value={resourceForm.content}
-                  onChange={(e) => setResourceForm((f) => ({ ...f, content: e.target.value }))}
+      {/* Floating Reaction Cannon */}
+      <CollabReactions socket={socketRef.current} />
+
+      {/* 2. Main Stage Viewport */}
+      <div className="collab-main-viewport">
+        <main className="collab-stage-content">
+          {/* A. Video Gallery Stage Mode */}
+          {stageMode === 'gallery' && (
+            <div
+              className={`collab-video-grid ${spotlightPeer ? 'has-spotlight' : ''} count-${Math.min(
+                totalParticipants,
+                6,
+              )}`}
+            >
+              {/* Local Participant Tile */}
+              <div
+                className={`collab-video-tile ${spotlightPeer === 'local' ? 'pinned' : ''}`}
+                onClick={() => setSpotlightPeer(spotlightPeer === 'local' ? null : 'local')}
+              >
+                <video
+                  ref={(el) => {
+                    localVideoRef.current = el;
+                    if (el && localStreamRef.current) el.srcObject = localStreamRef.current;
+                  }}
+                  autoPlay
+                  muted
+                  playsInline
                 />
-              </>
-            )}
-
-            {resourceForm.type === 'note' && (
-              <textarea
-                className="sres-textarea"
-                placeholder="Write your note..."
-                rows={5}
-                value={resourceForm.content}
-                onChange={(e) => setResourceForm((f) => ({ ...f, content: e.target.value }))}
-              />
-            )}
-
-            <button
-              className="btn-primary sres-share-btn"
-              onClick={shareResource}
-              disabled={!resourceForm.content.trim()}
-            >
-              <IoSendOutline /> Share with Room
-            </button>
-          </motion.div>
-        )}
-
-        {/* Resources list */}
-        <div className="sres-list">
-          {resources.length === 0 && (
-            <div className="sres-empty">
-              <IoShareSocialOutline />
-              <p>No resources shared yet</p>
-              <span>Click &ldquo;Share&rdquo; to add a link, code snippet, or note for your group.</span>
-            </div>
-          )}
-
-          {[...resources].reverse().map((res) => (
-            <motion.div
-              key={res.id}
-              className={`sres-card sres-card-${res.type}`}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              <div className="sres-card-header">
-                <div className="sres-card-type">
-                  {res.type === 'link' && <IoLinkOutline />}
-                  {res.type === 'code' && <IoCodeSlashOutline />}
-                  {res.type === 'note' && <IoDocumentTextOutline />}
-                  <span className="sres-type-label">{res.type}</span>
-                  {res.language && res.type === 'code' && (
-                    <span className="sres-lang-badge">{res.language}</span>
-                  )}
-                </div>
-                <div className="sres-card-actions">
-                  <button
-                    className="sres-action-btn"
-                    onClick={() => copyResourceContent(res.id, res.content)}
-                    title="Copy content"
-                  >
-                    {copiedResourceId === res.id ? <IoCheckmarkOutline /> : <IoCopyOutline />}
-                  </button>
-                  {res.type === 'link' && (
-                    <a
-                      className="sres-action-btn"
-                      href={res.content}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title="Open link"
-                    >
-                      <IoOpenOutline />
-                    </a>
-                  )}
-                  {res.socketId === resourceSocketRef.current?.id && (
-                    <button
-                      className="sres-action-btn sres-delete-btn"
-                      onClick={() => deleteResource(res.id)}
-                      title="Delete"
-                    >
-                      <IoTrashOutline />
-                    </button>
-                  )}
+                {!camOn && (
+                  <div className="collab-video-avatar">
+                    <div className="collab-avatar-orb">{userName.charAt(0).toUpperCase()}</div>
+                  </div>
+                )}
+                <div className="collab-video-overlay-info">
+                  <span className="collab-user-badge">{userName} (You)</span>
+                  <div className="collab-tile-indicators">
+                    {!micOn && <span className="collab-badge-icon muted"><IoMicOffOutline /></span>}
+                    {handRaised && <span className="collab-badge-icon hand"><IoHandLeftOutline /></span>}
+                  </div>
                 </div>
               </div>
 
-              <h4 className="sres-card-title">{res.title}</h4>
+              {/* Remote Participant Tiles */}
+              {peers.map((peer) => {
+                const isPeerHandRaised = raisedHands.some((h) => h.socketId === peer.socketId);
+                return (
+                  <div
+                    key={peer.socketId}
+                    className={`collab-video-tile ${spotlightPeer === peer.socketId ? 'pinned' : ''}`}
+                    onClick={() => setSpotlightPeer(spotlightPeer === peer.socketId ? null : peer.socketId)}
+                  >
+                    <video
+                      ref={(el) => {
+                        if (el) remoteVideosRef.current[peer.socketId] = el;
+                      }}
+                      autoPlay
+                      playsInline
+                    />
+                    <div className="collab-video-overlay-info">
+                      <span className="collab-user-badge">{peer.userName}</span>
+                      <div className="collab-tile-indicators">
+                        {isPeerHandRaised && <span className="collab-badge-icon hand"><IoHandLeftOutline /></span>}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
-              {res.type === 'code' ? (
-                <pre className="sres-code-block"><code>{res.content}</code></pre>
-              ) : res.type === 'link' ? (
-                <a className="sres-link" href={res.content} target="_blank" rel="noopener noreferrer">
-                  {res.content}
-                </a>
-              ) : (
-                <p className="sres-note-content">{res.content}</p>
+          {/* B. Collaborative Whiteboard Mode */}
+          {stageMode === 'whiteboard' && (
+            <CollabWhiteboard socket={socketRef.current} roomId={roomId} />
+          )}
+
+          {/* C. Collaborative Code Studio Mode */}
+          {stageMode === 'code' && (
+            <CollabCodeStudio socket={socketRef.current} roomId={roomId} />
+          )}
+
+          {/* D. Collaborative Notes Mode */}
+          {stageMode === 'notes' && (
+            <CollabNotesStudio socket={socketRef.current} roomId={roomId} />
+          )}
+
+          {/* E. Shared Resources Mode */}
+          {stageMode === 'resources' && (
+            <div className="collab-res-stage">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <h3 style={{ margin: 0, color: '#f1f5f9', fontSize: '1.2rem' }}>Shared Group Vault</h3>
+                <button
+                  className="collab-btn-large"
+                  style={{ width: 'auto', padding: '8px 16px', fontSize: '0.85rem' }}
+                  onClick={() => setShowResourceForm(!showResourceForm)}
+                >
+                  <IoAddOutline /> Add Resource
+                </button>
+              </div>
+
+              {showResourceForm && (
+                <div style={{ background: '#1c1f36', padding: '16px', borderRadius: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <input
+                    className="collab-join-input"
+                    placeholder="Title (optional)"
+                    value={resourceForm.title}
+                    onChange={(e) => setResourceForm({ ...resourceForm, title: e.target.value })}
+                  />
+                  <input
+                    className="collab-join-input"
+                    placeholder="Paste link, note, or snippet..."
+                    value={resourceForm.content}
+                    onChange={(e) => setResourceForm({ ...resourceForm, content: e.target.value })}
+                  />
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <button className="collab-btn-large" style={{ width: 'auto', padding: '8px 16px' }} onClick={submitResource}>
+                      Share with Room
+                    </button>
+                    <button className="collab-tab-btn" onClick={() => setShowResourceForm(false)}>
+                      Cancel
+                    </button>
+                  </div>
+                </div>
               )}
 
-              <div className="sres-card-footer">
-                <span className="sres-shared-by">{res.sharedBy}</span>
-                <span className="sres-timestamp"><IoTimeOutline /> {formatTime(res.timestamp)}</span>
+              <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {resources.length === 0 ? (
+                  <p style={{ textAlign: 'center', color: '#64748b', marginTop: '40px' }}>
+                    No resources shared in this studio session yet.
+                  </p>
+                ) : (
+                  resources.map((res) => (
+                    <div
+                      key={res.id}
+                      style={{
+                        padding: '12px 16px',
+                        borderRadius: '12px',
+                        background: 'rgba(255, 255, 255, 0.05)',
+                        border: '1px solid rgba(255, 255, 255, 0.08)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontWeight: 700, color: '#f1f5f9' }}>{res.title || res.content}</div>
+                        <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Shared by {res.sharedBy}</div>
+                      </div>
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <button
+                          className="collab-tab-btn"
+                          style={{ padding: '6px 10px' }}
+                          onClick={() => {
+                            navigator.clipboard.writeText(res.content);
+                            setCopiedResId(res.id);
+                            setTimeout(() => setCopiedResId(null), 2000);
+                          }}
+                        >
+                          {copiedResId === res.id ? <IoCheckmarkOutline style={{ color: '#34d399' }} /> : <IoCopyOutline />}
+                        </button>
+                        {res.type === 'link' && (
+                          <a href={res.content} target="_blank" rel="noreferrer" className="collab-tab-btn" style={{ padding: '6px 10px' }}>
+                            <IoOpenOutline />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  // ── ROOM VIEW ──
-  return (
-    <div className="sr-room" ref={roomContainerRef}>
-      {/* Top bar */}
-      <div className="sr-topbar">
-        <div className="sr-topbar-left">
-          <span className="sr-room-title">Study Room</span>
-          <button className="sr-code-badge" onClick={copyRoomCode} title="Copy room code">
-            <span>{roomId}</span>
-            {copied ? <IoCheckmarkOutline /> : <IoCopyOutline />}
-          </button>
-        </div>
-        <div className="sr-topbar-right">
-          <span className="sr-participant-count"><IoPeopleOutline /> {totalParticipants}</span>
-        </div>
-      </div>
-
-      {/* Meeting code modal */}
-      {showCodeModal && (
-        <div className="sr-code-modal-overlay" onClick={dismissModal}>
-          <motion.div className="sr-code-modal" initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} onClick={(e) => e.stopPropagation()}>
-            <h3>Your meeting is ready</h3>
-            <p>Share the code or link with others to join:</p>
-            <div className="sr-code-modal-code">
-              <span>{roomId}</span>
-              <button onClick={copyRoomCode} title="Copy code">
-                {copied ? <IoCheckmarkOutline /> : <IoCopyOutline />}
-              </button>
-            </div>
-            <div className="sr-code-modal-link">
-              <span>{meetingLink}</span>
-              <button onClick={copyLink} title="Copy link">
-                {copiedLink ? <IoCheckmarkOutline /> : <IoLinkOutline />}
-              </button>
-            </div>
-            <button className="btn-primary sr-lobby-btn" onClick={dismissModal}>
-              Got it
-            </button>
-          </motion.div>
-        </div>
-      )}
-
-      {/* Persistent code badge (bottom-right) */}
-      {showCodeBadge && !showCodeModal && (
-        <motion.div
-          className="sr-code-badge-float"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <span className="sr-badge-label">Meeting Code</span>
-          <span className="sr-badge-code">{roomId}</span>
-          <button onClick={copyRoomCode} title="Copy code">
-            {copied ? <IoCheckmarkOutline /> : <IoCopyOutline />}
-          </button>
-          <button onClick={copyLink} title="Copy link">
-            {copiedLink ? <IoCheckmarkOutline /> : <IoLinkOutline />}
-          </button>
-        </motion.div>
-      )}
-
-      {/* Video grid */}
-      <div className={`sr-video-grid ${pinnedPeer ? 'has-pinned' : ''} participants-${Math.min(totalParticipants, 6)}`}>
-        {/* Local video */}
-        <div
-          className={`sr-video-tile ${pinnedPeer === 'local' ? 'pinned' : ''}`}
-          onClick={() => setPinnedPeer(pinnedPeer === 'local' ? null : 'local')}
-        >
-          <video
-            ref={(el) => {
-              localVideoRef.current = el;
-              if (el && localStreamRef.current) el.srcObject = localStreamRef.current;
-            }}
-            autoPlay muted playsInline
-          />
-          <div className="sr-video-label">
-            <span>{userName} (You)</span>
-            {handRaised && <IoHandLeftOutline className="sr-hand-icon" />}
-            {!micOn && <IoMicOffOutline className="sr-muted-icon" />}
-          </div>
-          {!camOn && (
-            <div className="sr-video-avatar">
-              <span>{userName.charAt(0).toUpperCase()}</span>
             </div>
           )}
-        </div>
 
-        {/* Remote videos */}
-        {peers.map((peer) => (
-          <div
-            key={peer.socketId}
-            className={`sr-video-tile ${pinnedPeer === peer.socketId ? 'pinned' : ''}`}
-            onClick={() => setPinnedPeer(pinnedPeer === peer.socketId ? null : peer.socketId)}
-          >
-            <video
-              ref={(el) => {
-                if (el) remoteVideosRef.current[peer.socketId] = el;
-              }}
-              autoPlay
-              playsInline
-            />
-            <div className="sr-video-label">
-              <span>{peer.userName}</span>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Chat panel */}
-      {showChat && (
-        <div className="sr-chat-panel">
-          <div className="sr-chat-header">
-            <h4>Room Chat</h4>
-            <button className="sr-chat-close" onClick={() => setShowChat(false)}>&times;</button>
-          </div>
-          <div className="sr-chat-messages">
-            {chatMessages.length === 0 && <p className="sr-chat-empty">No messages yet</p>}
-            {chatMessages.map((msg, i) => (
-              <div key={i} className={`sr-chat-msg ${msg.from === socketRef.current?.id ? 'mine' : ''}`}>
-                <span className="sr-chat-msg-name">{msg.userName}</span>
-                <span className="sr-chat-msg-text">{msg.text}</span>
+          {/* Picture-in-Picture Video Strip for Non-Gallery Modes */}
+          {stageMode !== 'gallery' && (
+            <aside className="collab-pip-dock" aria-label="Picture in Picture Tiles">
+              <div className="collab-pip-tile" title="You">
+                <video
+                  ref={(el) => {
+                    if (el && localStreamRef.current) el.srcObject = localStreamRef.current;
+                  }}
+                  autoPlay
+                  muted
+                  playsInline
+                />
               </div>
-            ))}
-            <div ref={chatEndRef} />
-          </div>
-          <div className="sr-chat-input-row">
-            <input
-              value={chatInput}
-              onChange={(e) => setChatInput(e.target.value)}
-              placeholder="Type a message..."
-              onKeyDown={(e) => { if (e.key === 'Enter') sendChat(); }}
-            />
-            <button onClick={sendChat} disabled={!chatInput.trim()}><IoSendOutline /></button>
-          </div>
-        </div>
-      )}
+              {peers.slice(0, 2).map((peer) => (
+                <div key={peer.socketId} className="collab-pip-tile" title={peer.userName}>
+                  <video
+                    ref={(el) => {
+                      if (el) remoteVideosRef.current[peer.socketId] = el;
+                    }}
+                    autoPlay
+                    playsInline
+                  />
+                </div>
+              ))}
+            </aside>
+          )}
+        </main>
 
-      {/* Bottom controls bar */}
-      <div className="sr-controls">
-        <button className={`sr-ctrl-btn ${!micOn ? 'off' : ''}`} onClick={toggleMic} title={micOn ? 'Mute' : 'Unmute'}>
-          {micOn ? <IoMicOutline /> : <IoMicOffOutline />}
-        </button>
-        <button className={`sr-ctrl-btn ${!camOn ? 'off' : ''}`} onClick={toggleCam} title={camOn ? 'Camera off' : 'Camera on'}>
-          {camOn ? <IoVideocamOutline /> : <IoVideocamOffOutline />}
-        </button>
-        <button className={`sr-ctrl-btn ${screenSharing ? 'active' : ''}`} onClick={toggleScreenShare} title="Share screen">
-          <IoDesktopOutline />
-        </button>
-        <button className={`sr-ctrl-btn ${handRaised ? 'active' : ''}`} onClick={() => setHandRaised(!handRaised)} title="Raise hand">
-          <IoHandLeftOutline />
-        </button>
-        <button className={`sr-ctrl-btn ${showChat ? 'active' : ''}`} onClick={() => setShowChat(!showChat)} title="Chat">
-          <IoChatbubblesOutline />
-        </button>
-        <button className="sr-ctrl-btn" onClick={toggleFullscreen} title="Fullscreen">
-          {fullscreen ? <IoContractOutline /> : <IoExpandOutline />}
-        </button>
-        <button className="sr-ctrl-btn leave" onClick={leaveRoom} title="Leave">
-          <IoCallOutline />
-        </button>
+        {/* 3. In-Meeting Side Drawer (Chat + Alex AI + Hands Queue) */}
+        <CollabChatDrawer
+          isOpen={showChatDrawer}
+          onClose={() => setShowChatDrawer(false)}
+          socket={socketRef.current}
+          chatMessages={chatMessages}
+          onSendChat={sendChatMessage}
+          userName={userName}
+          token={token}
+          raisedHands={raisedHands}
+        />
       </div>
+
+      {/* 4. Futuristic Floating Control Dock */}
+      <footer className="collab-dock-wrapper">
+        <div className="collab-dock">
+          {/* Mic */}
+          <button
+            className={`collab-dock-btn ${!micOn ? 'off' : ''}`}
+            onClick={toggleMic}
+            title={micOn ? 'Mute Mic (M)' : 'Unmute Mic (M)'}
+          >
+            {micOn ? <IoMicOutline /> : <IoMicOffOutline />}
+          </button>
+
+          {/* Camera */}
+          <button
+            className={`collab-dock-btn ${!camOn ? 'off' : ''}`}
+            onClick={toggleCam}
+            title={camOn ? 'Turn Camera Off (V)' : 'Turn Camera On (V)'}
+          >
+            {camOn ? <IoVideocamOutline /> : <IoVideocamOffOutline />}
+          </button>
+
+          {/* Screen Share */}
+          <button
+            className={`collab-dock-btn ${screenSharing ? 'active' : ''}`}
+            onClick={toggleScreenShare}
+            title={screenSharing ? 'Stop Screen Share' : 'Share Screen'}
+          >
+            <IoDesktopOutline />
+          </button>
+
+          {/* Hand Raise */}
+          <button
+            className={`collab-dock-btn ${handRaised ? 'active' : ''}`}
+            onClick={toggleHandRaise}
+            title="Raise Hand"
+          >
+            <IoHandLeftOutline />
+          </button>
+
+          {/* Quick Reaction Cannon Popover Trigger */}
+          <div style={{ position: 'relative' }}>
+            <button
+              className={`collab-dock-btn ${showEmojiPicker ? 'active' : ''}`}
+              onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+              title="React with Emoji"
+            >
+              🎉
+            </button>
+            {showEmojiPicker && (
+              <div
+                className="collab-emoji-bar"
+                style={{
+                  position: 'absolute',
+                  bottom: 'calc(100% + 10px)',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                }}
+              >
+                {QUICK_EMOJIS.map((emoji) => (
+                  <button
+                    key={emoji}
+                    className="collab-emoji-btn"
+                    onClick={() => triggerReaction(emoji)}
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Chat / AI Drawer Toggle */}
+          <button
+            className={`collab-dock-btn ${showChatDrawer ? 'active' : ''}`}
+            onClick={() => setShowChatDrawer(!showChatDrawer)}
+            title="Chat & Alex AI Tutor"
+          >
+            <IoChatbubblesOutline />
+            {chatMessages.length > 0 && !showChatDrawer && (
+              <span className="collab-badge-count">{chatMessages.length}</span>
+            )}
+          </button>
+
+          {/* Fullscreen */}
+          <button className="collab-dock-btn" onClick={toggleFullscreen} title="Toggle Fullscreen">
+            {fullscreen ? <IoContractOutline /> : <IoExpandOutline />}
+          </button>
+
+          {/* Leave Call Button */}
+          <button className="collab-dock-btn leave-btn" onClick={leaveStudio} title="Leave Studio Meeting">
+            <IoCallOutline />
+          </button>
+        </div>
+      </footer>
     </div>
   );
 }

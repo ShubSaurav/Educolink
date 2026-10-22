@@ -229,6 +229,78 @@ io.on('connection', (socket) => {
     });
   });
 
+  // ── Live Room Reactions ──
+  socket.on('room:reaction', (payload = {}) => {
+    const roomId = socket.data.videoRoom;
+    if (!roomId) return;
+    const emoji = String(payload.emoji || '👍').slice(0, 10);
+    io.in(`video:${roomId}`).emit('room:reaction', {
+      from: socket.id,
+      userName: socket.data.userName || 'Anonymous',
+      emoji,
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    });
+  });
+
+  // ── Synchronized Study Sprint Timer ──
+  socket.on('room:timer:action', (payload = {}) => {
+    const roomId = socket.data.videoRoom;
+    if (!roomId) return;
+    io.in(`video:${roomId}`).emit('room:timer:sync', {
+      action: payload.action,
+      durationMinutes: Number(payload.durationMinutes) || 25,
+      remainingSeconds: Number(payload.remainingSeconds) || 25 * 60,
+      startedBy: socket.data.userName || 'Student',
+      timestamp: Date.now(),
+    });
+  });
+
+  // ── Live Hand Raise ──
+  socket.on('room:hand-raise', (payload = {}) => {
+    const roomId = socket.data.videoRoom;
+    if (!roomId) return;
+    io.in(`video:${roomId}`).emit('room:hand-raise', {
+      socketId: socket.id,
+      userName: socket.data.userName || 'Anonymous',
+      raised: Boolean(payload.raised),
+      timestamp: Date.now(),
+    });
+  });
+
+  // ── Live In-Meeting Whiteboard Sync ──
+  socket.on('room:whiteboard:stroke', (stroke) => {
+    const roomId = socket.data.videoRoom;
+    if (!roomId || !stroke) return;
+    socket.to(`video:${roomId}`).emit('room:whiteboard:stroke', stroke);
+  });
+
+  socket.on('room:whiteboard:clear', () => {
+    const roomId = socket.data.videoRoom;
+    if (!roomId) return;
+    socket.to(`video:${roomId}`).emit('room:whiteboard:clear');
+  });
+
+  // ── Live Collaborative Code Sync ──
+  socket.on('room:code:update', (payload = {}) => {
+    const roomId = socket.data.videoRoom;
+    if (!roomId) return;
+    socket.to(`video:${roomId}`).emit('room:code:update', {
+      code: String(payload.code || '').slice(0, 100000),
+      language: String(payload.language || 'javascript').slice(0, 30),
+      senderName: socket.data.userName || 'Anonymous',
+    });
+  });
+
+  // ── Live Collaborative Notes Sync ──
+  socket.on('room:notes:update', (payload = {}) => {
+    const roomId = socket.data.videoRoom;
+    if (!roomId) return;
+    socket.to(`video:${roomId}`).emit('room:notes:update', {
+      notes: String(payload.notes || '').slice(0, 100000),
+      senderName: socket.data.userName || 'Anonymous',
+    });
+  });
+
   // ── Shared Resources ──
 
   socket.on('room:resources:join', (payload = {}) => {
