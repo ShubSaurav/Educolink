@@ -19,7 +19,6 @@ import {
   IoDocumentTextOutline,
   IoShareSocialOutline,
   IoChatbubblesOutline,
-  IoMusicalNotesOutline,
   IoPeopleOutline,
   IoSendOutline,
   IoLinkOutline,
@@ -40,7 +39,6 @@ import CollabNotesStudio from '../components/collab/CollabNotesStudio';
 import CollabReactions from '../components/collab/CollabReactions';
 import CollabTimer from '../components/collab/CollabTimer';
 import CollabChatDrawer from '../components/collab/CollabChatDrawer';
-import CollabSoundscapes from '../components/collab/CollabSoundscapes';
 
 const ICE_SERVERS = {
   iceServers: [
@@ -81,7 +79,6 @@ export default function StudyRoom() {
   const [chatMessages, setChatMessages] = useState([]);
   const [raisedHands, setRaisedHands] = useState([]);
   const [showChatDrawer, setShowChatDrawer] = useState(false);
-  const [showSoundscapes, setShowSoundscapes] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
   // ── Resources state ──
@@ -97,12 +94,15 @@ export default function StudyRoom() {
   const localVideoRef = useRef(null);
   const peerConnectionsRef = useRef({}); // socketId → RTCPeerConnection
   const remoteVideosRef = useRef({}); // socketId → HTMLVideoElement
+  const remoteStreamsRef = useRef({}); // socketId → MediaStream
   const containerRef = useRef(null);
 
   // ── Cleanup ──
   const cleanup = useCallback(() => {
     Object.values(peerConnectionsRef.current).forEach((pc) => pc.close());
     peerConnectionsRef.current = {};
+    remoteStreamsRef.current = {};
+    remoteVideosRef.current = {};
 
     localStreamRef.current?.getTracks().forEach((t) => t.stop());
     screenStreamRef.current?.getTracks().forEach((t) => t.stop());
@@ -121,9 +121,12 @@ export default function StudyRoom() {
   // ── Attach Local Stream When Room Mounts ──
   useEffect(() => {
     if (view === 'room' && localVideoRef.current && localStreamRef.current) {
-      localVideoRef.current.srcObject = localStreamRef.current;
+      if (localVideoRef.current.srcObject !== localStreamRef.current) {
+        localVideoRef.current.srcObject = localStreamRef.current;
+      }
+      localVideoRef.current.play().catch(() => {});
     }
-  }, [view]);
+  }, [view, stageMode, camOn]);
 
   // ── Peer Connection Helper ──
   const createPeerConnection = useCallback((remoteSocketId, remoteUserName) => {
@@ -151,9 +154,14 @@ export default function StudyRoom() {
     };
 
     pc.ontrack = (event) => {
-      const videoEl = remoteVideosRef.current[remoteSocketId];
-      if (videoEl && event.streams[0]) {
-        videoEl.srcObject = event.streams[0];
+      const stream = event.streams[0];
+      if (stream) {
+        remoteStreamsRef.current[remoteSocketId] = stream;
+        const videoEl = remoteVideosRef.current[remoteSocketId];
+        if (videoEl) {
+          videoEl.srcObject = stream;
+          videoEl.play().catch(() => {});
+        }
       }
     };
 
@@ -161,6 +169,8 @@ export default function StudyRoom() {
       if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
         pc.close();
         delete peerConnectionsRef.current[remoteSocketId];
+        delete remoteStreamsRef.current[remoteSocketId];
+        delete remoteVideosRef.current[remoteSocketId];
         setPeers((prev) => prev.filter((p) => p.socketId !== remoteSocketId));
       }
     };
@@ -173,14 +183,23 @@ export default function StudyRoom() {
     const code = (codeToJoin || '').trim().toLowerCase();
     if (!code) return;
 
+    const wantsCam = initialDevices.camOn !== false;
+    const wantsMic = initialDevices.micOn !== false;
+    setCamOn(wantsCam);
+    setMicOn(wantsMic);
+
     let mediaStream = initialDevices.stream;
-    if (!mediaStream) {
+    const hasLiveVideoTrack = mediaStream && mediaStream.getVideoTracks().some((t) => t.readyState === 'live');
+
+    // If stream is missing, tracks were ended, or camera is requested but not live:
+    if (!mediaStream || (wantsCam && !hasLiveVideoTrack)) {
       try {
         mediaStream = await navigator.mediaDevices.getUserMedia({
-          video: initialDevices.camOn !== false,
-          audio: initialDevices.micOn !== false,
+          video: wantsCam,
+          audio: wantsMic,
         });
-      } catch {
+      } catch (err) {
+        console.warn('getUserMedia room init fallback:', err);
         try {
           mediaStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
           setCamOn(false);
@@ -190,15 +209,22 @@ export default function StudyRoom() {
           setMicOn(false);
         }
       }
+    } else {
+      const vTrack = mediaStream.getVideoTracks()[0];
+      if (vTrack) vTrack.enabled = wantsCam;
+      const aTrack = mediaStream.getAudioTracks()[0];
+      if (aTrack) aTrack.enabled = wantsMic;
     }
 
     localStreamRef.current = mediaStream;
     if (localVideoRef.current) {
       localVideoRef.current.srcObject = mediaStream;
+      localVideoRef.current.play().catch(() => {});
     }
 
     setRoomId(code);
     setView('room');
+    setStageMode('gallery');
 
     const socket = io(API_BASE_URL, { transports: ['websocket', 'polling'] });
     socketRef.current = socket;
@@ -325,12 +351,46 @@ export default function StudyRoom() {
     joinStudioRoom(code, initialDevices);
   };
 
-  // ── Media Toggles ──
-  const toggleCam = () => {
+  const toggleCam = async () => {
     const vTrack = localStreamRef.current?.getVideoTracks()[0];
-    if (vTrack) {
+    if (vTrack && vTrack.readyState === 'live') {
       vTrack.enabled = !vTrack.enabled;
       setCamOn(vTrack.enabled);
+      if (vTrack.enabled && localVideoRef.current && localStreamRef.current) {
+        localVideoRef.current.srcObject = localStreamRef.current;
+        localVideoRef.current.play().catch(() => {});
+      }
+    } else {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        const newTrack = stream.getVideoTracks()[0];
+        if (newTrack) {
+          if (!localStreamRef.current) {
+            localStreamRef.current = new MediaStream();
+          } else {
+            localStreamRef.current.getVideoTracks().forEach((t) => {
+              localStreamRef.current.removeTrack(t);
+              t.stop();
+            });
+          }
+          localStreamRef.current.addTrack(newTrack);
+          if (localVideoRef.current) {
+            localVideoRef.current.srcObject = localStreamRef.current;
+            localVideoRef.current.play().catch(() => {});
+          }
+          Object.values(peerConnectionsRef.current).forEach((pc) => {
+            const sender = pc.getSenders().find((s) => s.track?.kind === 'video');
+            if (sender) {
+              sender.replaceTrack(newTrack);
+            } else {
+              pc.addTrack(newTrack, localStreamRef.current);
+            }
+          });
+          setCamOn(true);
+        }
+      } catch (err) {
+        console.warn('Unable to enable cam:', err);
+      }
     }
   };
 
@@ -496,22 +556,11 @@ export default function StudyRoom() {
           </button>
         </nav>
 
-        {/* Right Topbar Accessories: Synced Sprint Timer & Soundscapes */}
+        {/* Right Topbar Accessories: Synced Sprint Timer */}
         <div className="collab-topbar-right">
           <CollabTimer socket={socketRef.current} />
-
-          <button
-            className={`collab-sound-btn ${showSoundscapes ? 'active' : ''}`}
-            onClick={() => setShowSoundscapes(!showSoundscapes)}
-            title="Ambient Study Soundscapes"
-          >
-            <IoMusicalNotesOutline /> Vibes
-          </button>
         </div>
       </header>
-
-      {/* Floating Soundscapes Popover */}
-      <CollabSoundscapes isOpen={showSoundscapes} onClose={() => setShowSoundscapes(false)} />
 
       {/* Floating Reaction Cannon */}
       <CollabReactions socket={socketRef.current} />
@@ -535,7 +584,10 @@ export default function StudyRoom() {
                 <video
                   ref={(el) => {
                     localVideoRef.current = el;
-                    if (el && localStreamRef.current) el.srcObject = localStreamRef.current;
+                    if (el && localStreamRef.current && el.srcObject !== localStreamRef.current) {
+                      el.srcObject = localStreamRef.current;
+                      el.play().catch(() => {});
+                    }
                   }}
                   autoPlay
                   muted
@@ -566,7 +618,16 @@ export default function StudyRoom() {
                   >
                     <video
                       ref={(el) => {
-                        if (el) remoteVideosRef.current[peer.socketId] = el;
+                        if (el) {
+                          remoteVideosRef.current[peer.socketId] = el;
+                          if (
+                            remoteStreamsRef.current[peer.socketId] &&
+                            el.srcObject !== remoteStreamsRef.current[peer.socketId]
+                          ) {
+                            el.srcObject = remoteStreamsRef.current[peer.socketId];
+                            el.play().catch(() => {});
+                          }
+                        }
                       }}
                       autoPlay
                       playsInline

@@ -23,6 +23,7 @@ export default function CollabLobby({
   const [micOn, setMicOn] = useState(true);
   const [stream, setStream] = useState(null);
   const videoRef = useRef(null);
+  const isHandedOverRef = useRef(false);
 
   useEffect(() => {
     let currentStream = null;
@@ -37,9 +38,10 @@ export default function CollabLobby({
         setStream(userStream);
         if (videoRef.current) {
           videoRef.current.srcObject = userStream;
+          videoRef.current.play().catch(() => {});
         }
-      } catch {
-        // Permissions not granted or no webcam
+      } catch (err) {
+        console.warn('Webcam preview permissions error:', err);
         setCamOn(false);
         setMicOn(false);
       }
@@ -48,7 +50,8 @@ export default function CollabLobby({
     initPreview();
 
     return () => {
-      if (currentStream) {
+      // Only stop preview tracks if the user closes/leaves without entering the room
+      if (currentStream && !isHandedOverRef.current) {
         currentStream.getTracks().forEach((t) => t.stop());
       }
     };
@@ -60,6 +63,10 @@ export default function CollabLobby({
       if (vTrack) {
         vTrack.enabled = !vTrack.enabled;
         setCamOn(vTrack.enabled);
+        if (vTrack.enabled && videoRef.current && videoRef.current.srcObject !== stream) {
+          videoRef.current.srcObject = stream;
+          videoRef.current.play().catch(() => {});
+        }
       }
     } else {
       setCamOn(!camOn);
@@ -81,10 +88,12 @@ export default function CollabLobby({
   const handleJoin = (e) => {
     e?.preventDefault();
     if (!roomCodeInput.trim()) return;
+    isHandedOverRef.current = true;
     onJoinRoom(roomCodeInput.trim(), { camOn, micOn, stream });
   };
 
   const handleCreate = () => {
+    isHandedOverRef.current = true;
     onCreateRoom({ camOn, micOn, stream });
   };
 
@@ -95,7 +104,18 @@ export default function CollabLobby({
         <div>
           <div className="collab-preview-box">
             {camOn ? (
-              <video ref={videoRef} autoPlay playsInline muted />
+              <video
+                ref={(el) => {
+                  videoRef.current = el;
+                  if (el && stream && el.srcObject !== stream) {
+                    el.srcObject = stream;
+                    el.play().catch(() => {});
+                  }
+                }}
+                autoPlay
+                playsInline
+                muted
+              />
             ) : (
               <div
                 style={{
