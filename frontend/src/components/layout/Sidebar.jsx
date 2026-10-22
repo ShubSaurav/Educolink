@@ -6,7 +6,6 @@ import {
   IoCalendarOutline, IoCalendar,
   IoDocumentTextOutline, IoDocumentText,
   IoPeopleOutline, IoPeople,
-  IoSparklesOutline, IoSparkles,
   IoConstructOutline, IoConstruct,
   IoColorPaletteOutline, IoColorPalette,
   IoGlobeOutline, IoGlobe,
@@ -41,12 +40,7 @@ const bottomItems = [
 export default function Sidebar({ isOpen = true }) {
   const { user } = useAuth();
   const navItems = user?.role === 'wellwisher' ? wellwisherNavItems : learnerNavItems;
-  const accountItems = user?.role === 'learner'
-    ? [
-        { path: '/premium', label: user?.isPremium ? 'Premium' : 'Go Premium', icon: IoSparklesOutline, activeIcon: IoSparkles },
-        ...bottomItems,
-      ]
-    : bottomItems;
+  const accountItems = bottomItems;
 
   return (
     <aside className={`sidebar ${isOpen ? 'open' : ''}`}>

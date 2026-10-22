@@ -40,12 +40,6 @@ export function requireRole(...roles) {
 }
 
 export function requirePremium(req, res, next) {
-  if (isPremiumActive(req.auth?.user)) {
-    return next();
-  }
-
-  return res.status(402).json({
-    message: 'Premium subscription required to access this feature.',
-    code: 'PREMIUM_REQUIRED',
-  });
+  // All features are 100% free and unlocked for all users
+  return next();
 }

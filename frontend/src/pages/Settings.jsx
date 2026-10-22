@@ -6,7 +6,6 @@ import {
   IoMoonOutline,
   IoShieldCheckmarkOutline,
   IoLanguageOutline,
-  IoSparklesOutline,
 } from 'react-icons/io5';
 
 const options = [
@@ -14,7 +13,6 @@ const options = [
   { title: 'Appearance', desc: 'Tune theme density and visual comfort.', icon: <IoMoonOutline /> },
   { title: 'Privacy', desc: 'Control account data and permissions.', icon: <IoShieldCheckmarkOutline /> },
   { title: 'Language', desc: 'Set your preferred app language.', icon: <IoLanguageOutline /> },
-  { title: 'Premium', desc: 'Upgrade, manage billing, and unlock all modules.', icon: <IoSparklesOutline />, path: '/premium' },
 ];
 
 export default function Settings() {

@@ -26,9 +26,6 @@ export default function PremiumRoute({ children }) {
     return <Navigate to="/wellwisher" replace />;
   }
 
-  if (effectiveUser.isPremium) {
-    return children;
-  }
-
-  return <PremiumAccess lockedPath={location.pathname} />;
+  // All features and modules are 100% free and unlocked
+  return children;
 }

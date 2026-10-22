@@ -15,7 +15,6 @@ import LectureZone from './pages/LectureZone';
 import Profile from './pages/Profile';
 import Settings from './pages/Settings';
 import StudyPlanner from './pages/StudyPlanner';
-import PremiumAccess from './pages/PremiumAccess';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import WellwisherDashboard from './pages/WellwisherDashboard';
@@ -61,7 +60,7 @@ function App() {
                 <Routes>
                   <Route path="/" element={<RoleHome />} />
                   <Route path="/wellwisher" element={<WellwisherDashboard />} />
-                  <Route path="/premium" element={<PremiumAccess />} />
+                  <Route path="/premium" element={<Navigate to="/" replace />} />
                   <Route path="/educoassist" element={<PremiumRoute><EducoAssist /></PremiumRoute>} />
                   <Route path="/educoassist/avatar" element={<PremiumRoute><AvatarChat /></PremiumRoute>} />
                   <Route path="/study-planner" element={<PremiumRoute><StudyPlanner /></PremiumRoute>} />
