@@ -41,8 +41,6 @@ const learnerNavItems = [
     accent: '#06b6d4',
     accentLight: 'rgba(6, 182, 212, 0.12)',
     gradient: 'linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%)',
-    badge: 'AI',
-    badgeType: 'ai',
   },
   {
     path: '/notes',
@@ -61,8 +59,6 @@ const learnerNavItems = [
     accent: '#ec4899',
     accentLight: 'rgba(236, 72, 153, 0.12)',
     gradient: 'linear-gradient(135deg, #ec4899 0%, #f43f5e 100%)',
-    badge: 'LIVE',
-    badgeType: 'live',
   },
   {
     path: '/tools',
@@ -81,8 +77,6 @@ const learnerNavItems = [
     accent: '#8b5cf6',
     accentLight: 'rgba(139, 92, 246, 0.12)',
     gradient: 'linear-gradient(135deg, #8b5cf6 0%, #d946ef 100%)',
-    badge: '3D',
-    badgeType: 'new',
   },
   {
     path: '/workspace',
