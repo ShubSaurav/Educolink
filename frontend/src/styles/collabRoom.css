@@ -41,25 +41,26 @@
 
 /* ---------- Studio Topbar ---------- */
 .collab-topbar {
-  height: 60px;
-  min-height: 60px;
-  padding: 0 16px;
+  height: 66px;
+  min-height: 66px;
+  padding: 0 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  background: rgba(12, 14, 25, 0.88);
+  gap: 20px;
+  background: rgba(12, 14, 25, 0.94);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--collab-border);
   z-index: 40;
   box-sizing: border-box;
+  width: 100%;
 }
 
 .collab-brand-section {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   flex-shrink: 0;
   white-space: nowrap;
 }
@@ -68,8 +69,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
-  padding: 0 8px;
+  height: 28px;
+  padding: 0 10px;
   border-radius: 9999px;
   background: rgba(239, 68, 68, 0.15);
   border: 1px solid rgba(239, 68, 68, 0.35);
@@ -109,18 +110,24 @@
   line-height: 1;
 }
 
+@media (max-width: 1400px) {
+  .collab-room-title {
+    display: none;
+  }
+}
+
 .collab-room-code-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 8px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 9px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #cbd5e1;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-family: 'JetBrains Mono', monospace;
   font-weight: 600;
   cursor: pointer;
@@ -151,14 +158,16 @@
 .collab-stage-tabs {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 3px;
-  border-radius: 11px;
-  background: rgba(18, 20, 36, 0.92);
+  gap: 4px;
+  padding: 4px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(18, 20, 36, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.08);
   flex-shrink: 0;
   white-space: nowrap;
   box-sizing: border-box;
+  margin: 0 auto;
 }
 
 .collab-tab-btn {
@@ -166,7 +175,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 32px;
+  height: 34px;
   padding: 0 12px;
   border-radius: 8px;
   border: none;
@@ -206,7 +215,7 @@
 
 .collab-tab-btn:hover {
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .collab-tab-btn.active {
@@ -223,7 +232,7 @@
 .collab-topbar-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   flex-shrink: 0;
   white-space: nowrap;
 }
@@ -232,8 +241,8 @@
 .collab-synced-timer {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 32px;
+  gap: 8px;
+  height: 34px;
   padding: 0 12px;
   border-radius: 9999px;
   background: rgba(245, 158, 11, 0.12);
@@ -266,9 +275,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 32px;
+  height: 34px;
   padding: 0 12px;
-  border-radius: 8px;
+  border-radius: 9px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #cbd5e1;

@@ -477,14 +477,14 @@ export default function StudyRoom() {
             onClick={() => setStageMode('code')}
           >
             <IoCodeSlashOutline />
-            <span className="collab-tab-label">Code Studio</span>
+            <span className="collab-tab-label">Code</span>
           </button>
           <button
             className={`collab-tab-btn ${stageMode === 'notes' ? 'active' : ''}`}
             onClick={() => setStageMode('notes')}
           >
             <IoDocumentTextOutline />
-            <span className="collab-tab-label">Notes &amp; Agenda</span>
+            <span className="collab-tab-label">Notes</span>
           </button>
           <button
             className={`collab-tab-btn ${stageMode === 'resources' ? 'active' : ''}`}
