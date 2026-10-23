@@ -2194,32 +2194,108 @@
 /* ============================================================
    POWERPOINT & AI SLIDES STUDIO STYLES
    ============================================================ */
+/* ============================================================
+   POWERPOINT & AI SLIDES STUDIO STYLES (COMPACT & REFINED)
+   ============================================================ */
 .ppt-studio-wrapper {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 0.85rem;
 }
 
+/* ── Brand Identity Sub-Tools 3-Card Grid for PowerPoint ── */
+.ppt-subtools-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 0.75rem !important;
+  margin-bottom: 0.85rem !important;
+}
+
+.ppt-studio-wrapper .prod-brand-card {
+  padding: 0.75rem 0.95rem !important;
+  border-radius: 12px !important;
+  min-height: 66px !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03) !important;
+}
+
+.ppt-studio-wrapper .prod-brand-card:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06) !important;
+}
+
+.ppt-studio-wrapper .prod-brand-card .card-illustration-blob {
+  width: 90px !important;
+  height: 90px !important;
+  top: -15px !important;
+  right: -15px !important;
+}
+
+.ppt-studio-wrapper .prod-brand-card .feature-card-left {
+  gap: 0.65rem !important;
+}
+
+.ppt-studio-wrapper .prod-brand-card .feature-card-icon {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 9px !important;
+  font-size: 1.15rem !important;
+}
+
+.ppt-studio-wrapper .prod-brand-card .feature-card-title {
+  font-size: 0.84rem !important;
+  font-weight: 700 !important;
+  margin-bottom: 0.12rem !important;
+  letter-spacing: -0.01em !important;
+}
+
+.ppt-studio-wrapper .prod-brand-card .feature-card-subtitle {
+  font-size: 0.7rem !important;
+  line-height: 1.3 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+
+.ppt-studio-wrapper .prod-brand-card .prod-action-pill {
+  min-width: unset !important;
+  padding: 0.28rem 0.65rem !important;
+  font-size: 0.7rem !important;
+  font-weight: 700 !important;
+  border-radius: 6px !important;
+}
+
+@media (max-width: 900px) {
+  .ppt-subtools-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ── Top Action Bar ── */
 .ppt-top-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 0.65rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+  margin-bottom: 0.15rem;
 }
 
 .ppt-title-group h2 {
-  font-size: 1.35rem;
+  font-size: 1.15rem;
   font-weight: 800;
   color: #0f172a;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin: 0 0 0.25rem;
+  gap: 0.45rem;
+  margin: 0 0 0.15rem;
 }
 
 .ppt-title-group p {
-  font-size: 0.85rem;
+  font-size: 0.75rem;
   color: #64748b;
   margin: 0;
 }
@@ -2227,18 +2303,26 @@
 .ppt-actions-group {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem;
   flex-wrap: wrap;
+}
+
+.ppt-actions-group .prod-btn {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.75rem;
+  border-radius: 7px;
+  gap: 0.35rem;
+  font-weight: 600;
 }
 
 .ppt-ai-generator-bar {
   display: flex;
-  gap: 0.75rem;
+  gap: 0.65rem;
   background: #ffffff;
   border: 1px solid var(--prod-border-subtle);
-  border-radius: var(--prod-radius-lg);
-  padding: 1.1rem 1.4rem;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
+  border-radius: 12px;
+  padding: 0.85rem 1.15rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
   flex-wrap: wrap;
 }
 
@@ -2247,17 +2331,19 @@
   flex-direction: column;
 }
 
+/* ── Theme Palette Selector ── */
 .ppt-theme-bar {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
   overflow-x: auto;
+  margin: 0.4rem 0 0.65rem !important;
 }
 
 .theme-bar-label {
-  font-size: 0.78rem;
+  font-size: 0.7rem;
   font-weight: 800;
-  color: #475569;
+  color: #64748b;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   white-space: nowrap;
@@ -2266,23 +2352,23 @@
 .theme-pills-list {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
 }
 
 .theme-pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.4rem 0.85rem;
+  gap: 0.35rem;
+  padding: 0.24rem 0.65rem;
   border-radius: 999px;
   background: #ffffff;
   border: 1px solid #cbd5e1;
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: 0.72rem;
+  font-weight: 600;
   color: #334155;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.2s;
+  transition: all 0.18s;
 }
 
 .theme-pill-btn.active {
@@ -2292,56 +2378,64 @@
 }
 
 .theme-color-dot {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 999px;
 }
 
+/* ── Main Studio Workspace Layout ── */
 .ppt-studio-workspace {
   display: grid;
-  grid-template-columns: 260px 1fr;
-  gap: 1.5rem;
+  grid-template-columns: 200px 1fr;
+  gap: 0.85rem;
   align-items: start;
 }
 
+/* ── Thumbnails Sidebar ── */
 .ppt-thumbnails-sidebar {
   background: #ffffff;
   border: 1px solid var(--prod-border-subtle);
-  border-radius: var(--prod-radius-lg);
-  padding: 1rem;
+  border-radius: 12px;
+  padding: 0.7rem;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  box-shadow: var(--prod-shadow-clay);
+  gap: 0.5rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
 }
 
 .thumbnails-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.88rem;
-  font-weight: 800;
+  font-size: 0.78rem;
+  font-weight: 700;
   color: #1e293b;
+}
+
+.thumbnails-header .prod-btn {
+  padding: 0.25rem 0.55rem;
+  font-size: 0.7rem;
+  border-radius: 6px;
 }
 
 .thumbnails-scroll-list {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
-  max-height: 600px;
+  gap: 0.4rem;
+  max-height: 500px;
   overflow-y: auto;
 }
 
 .slide-thumb-card {
   background: #f8fafc;
-  border: 2px solid #e2e8f0;
-  border-radius: var(--prod-radius-md);
-  padding: 0.65rem;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0.4rem 0.45rem;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.18s;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.3rem;
 }
 
 .slide-thumb-card:hover {
@@ -2352,7 +2446,7 @@
 .slide-thumb-card.active {
   border-color: #4338ca;
   background: #eef2ff;
-  box-shadow: 0 4px 12px rgba(67, 56, 202, 0.15);
+  box-shadow: 0 2px 8px rgba(67, 56, 202, 0.12);
 }
 
 .thumb-badge-row {
@@ -2362,12 +2456,12 @@
 }
 
 .thumb-idx {
-  font-size: 0.74rem;
+  font-size: 0.65rem;
   font-weight: 800;
   color: #4338ca;
   background: #e0e7ff;
-  width: 20px;
-  height: 20px;
+  width: 17px;
+  height: 17px;
   border-radius: 999px;
   display: flex;
   align-items: center;
@@ -2375,8 +2469,8 @@
 }
 
 .thumb-layout-tag {
-  font-size: 0.68rem;
-  font-weight: 700;
+  font-size: 0.62rem;
+  font-weight: 600;
   color: #64748b;
   text-transform: capitalize;
 }
@@ -2384,7 +2478,7 @@
 .thumb-mini-actions {
   display: flex;
   align-items: center;
-  gap: 0.2rem;
+  gap: 0.15rem;
 }
 
 .thumb-mini-btn {
@@ -2392,12 +2486,12 @@
   border: none;
   color: #64748b;
   cursor: pointer;
-  padding: 0.15rem;
-  border-radius: 4px;
+  padding: 0.1rem;
+  border-radius: 3px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
 }
 
 .thumb-mini-btn:hover {
@@ -2411,9 +2505,9 @@
 }
 
 .thumb-preview-mini {
-  height: 80px;
-  border-radius: 6px;
-  padding: 0.6rem;
+  height: 56px;
+  border-radius: 5px;
+  padding: 0.35rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -2421,31 +2515,33 @@
 }
 
 .thumb-title-text {
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: 0.65rem;
+  font-weight: 600;
   color: #ffffff;
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+  line-height: 1.25;
 }
 
 .thumb-dots {
   display: flex;
-  gap: 0.25rem;
+  gap: 0.2rem;
 }
 
 .thumb-dots span {
-  width: 5px;
-  height: 5px;
+  width: 3.5px;
+  height: 3.5px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.4);
 }
 
+/* ── Center Slide Editor Stage ── */
 .ppt-slide-editor-stage {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.65rem;
 }
 
 .slide-editor-header {
@@ -2455,24 +2551,30 @@
 }
 
 .stage-slide-counter {
-  font-size: 0.92rem;
-  font-weight: 800;
+  font-size: 0.78rem;
+  font-weight: 700;
   color: #1e293b;
 }
 
-.prod-select-sm {
-  padding: 0.35rem 0.75rem;
-  font-size: 0.8rem;
-  border-radius: 6px;
+.slide-editor-header .prod-select-sm {
+  padding: 0.28rem 0.6rem;
+  font-size: 0.74rem;
+  border-radius: 7px;
+}
+
+.slide-editor-header .prod-btn-sm {
+  padding: 0.28rem 0.6rem;
+  font-size: 0.74rem;
+  border-radius: 7px;
 }
 
 /* ── Live 16:9 Slide Canvas Card ── */
 .slide-canvas-card {
   aspect-ratio: 16 / 9;
   width: 100%;
-  border-radius: var(--prod-radius-lg);
-  padding: 2.5rem 3.5rem;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  padding: 1.35rem 1.85rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -2486,8 +2588,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.8);
 }
@@ -2495,16 +2597,22 @@
 .slide-badge-pill {
   background: rgba(255, 255, 255, 0.15);
   backdrop-filter: blur(8px);
-  padding: 0.25rem 0.75rem;
+  padding: 0.16rem 0.5rem;
   border-radius: 999px;
   font-weight: 700;
+  font-size: 0.62rem;
   border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.slide-counter-top {
+  font-size: 0.65rem;
+  font-weight: 600;
 }
 
 .slide-canvas-content {
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
+  gap: 0.45rem;
   margin: auto 0;
 }
 
@@ -2512,10 +2620,10 @@
   background: transparent;
   border: none;
   outline: none;
-  font-size: 2.1rem;
+  font-size: 1.25rem;
   font-weight: 800;
   color: #ffffff;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .slide-title-input::placeholder {
@@ -2526,9 +2634,9 @@
   background: transparent;
   border: none;
   outline: none;
-  font-size: 1.05rem;
+  font-size: 0.8rem;
   color: rgba(255, 255, 255, 0.85);
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.35rem;
 }
 
 .slide-subtitle-input::placeholder {
@@ -2538,22 +2646,22 @@
 .slide-columns-split {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1.25rem;
-  margin-top: 0.5rem;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
 }
 
 .slide-col-card {
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: var(--prod-radius-md);
-  padding: 1.25rem;
+  border-radius: 9px;
+  padding: 0.65rem 0.75rem;
 }
 
 .slide-col-card h4 {
-  font-size: 1.1rem;
-  font-weight: 800;
-  margin: 0 0 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin: 0 0 0.35rem;
   color: #ffffff;
 }
 
@@ -2563,12 +2671,12 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.3rem;
 }
 
 .slide-col-card li {
-  font-size: 0.88rem;
-  line-height: 1.4;
+  font-size: 0.72rem;
+  line-height: 1.35;
   color: rgba(255, 255, 255, 0.9);
 }
 
@@ -2579,58 +2687,58 @@
 
 .slide-metrics-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 1.25rem;
-  margin-top: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.35rem;
 }
 
 .slide-metric-tile {
   background: rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: var(--prod-radius-md);
-  padding: 1.25rem;
+  border-radius: 9px;
+  padding: 0.65rem 0.75rem;
   text-align: center;
 }
 
 .tile-value {
-  font-size: 2.2rem;
+  font-size: 1.35rem;
   font-weight: 800;
   color: #818cf8;
   line-height: 1.1;
 }
 
 .tile-label {
-  font-size: 0.95rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: #ffffff;
-  margin: 0.35rem 0 0.2rem;
+  margin: 0.15rem 0 0.1rem;
 }
 
 .tile-sub {
-  font-size: 0.78rem;
+  font-size: 0.65rem;
   color: rgba(255, 255, 255, 0.75);
 }
 
 .slide-bullets-container {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 0.35rem;
 }
 
 .slide-bullet-item {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.45rem;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 8px;
-  padding: 0.4rem 0.75rem;
+  border-radius: 7px;
+  padding: 0.24rem 0.55rem;
 }
 
 .bullet-bullet-mark {
   color: #818cf8;
-  font-size: 1rem;
+  font-size: 0.72rem;
 }
 
 .bullet-input {
@@ -2639,7 +2747,7 @@
   border: none;
   outline: none;
   color: #ffffff;
-  font-size: 0.95rem;
+  font-size: 0.76rem;
 }
 
 .bullet-del-btn {
@@ -2647,7 +2755,8 @@
   border: none;
   color: rgba(255, 255, 255, 0.5);
   cursor: pointer;
-  padding: 0.2rem;
+  padding: 0.12rem;
+  font-size: 0.72rem;
 }
 
 .bullet-del-btn:hover {
@@ -2659,14 +2768,14 @@
   background: rgba(255, 255, 255, 0.15);
   border: 1px dashed rgba(255, 255, 255, 0.3);
   color: #ffffff;
-  font-size: 0.8rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  padding: 0.4rem 0.85rem;
+  padding: 0.22rem 0.55rem;
   border-radius: 6px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
   transition: background 0.15s;
 }
 
@@ -2677,11 +2786,11 @@
 .slide-notes-bar {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.45rem;
   background: rgba(0, 0, 0, 0.3);
-  border-radius: 8px;
-  padding: 0.4rem 0.75rem;
-  margin-top: 0.8rem;
+  border-radius: 7px;
+  padding: 0.28rem 0.55rem;
+  margin-top: 0.4rem;
 }
 
 .slide-notes-input {
@@ -2689,8 +2798,8 @@
   background: transparent;
   border: none;
   outline: none;
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.72rem;
 }
 
 /* ── Fullscreen Presenter Mode Modal ── */
@@ -2703,14 +2812,14 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 2rem;
+  padding: 1.5rem;
 }
 
 .fullscreen-hud-bar {
   position: absolute;
-  top: 1.5rem;
-  left: 2rem;
-  right: 2rem;
+  top: 1.25rem;
+  left: 1.5rem;
+  right: 1.5rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -2720,51 +2829,51 @@
 .hud-left {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 .hud-badge {
-  font-size: 0.74rem;
+  font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   background: #dc2626;
   color: #ffffff;
-  padding: 0.25rem 0.75rem;
+  padding: 0.2rem 0.65rem;
   border-radius: 999px;
   animation: pulse 2s infinite;
 }
 
 .hud-timer {
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   font-weight: 800;
   color: #f1f5f9;
 }
 
 .hud-counter {
-  font-size: 0.88rem;
+  font-size: 0.78rem;
   color: #94a3b8;
 }
 
 .hud-right {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .hud-btn {
-  padding: 0.5rem 1rem;
+  padding: 0.38rem 0.8rem;
   background: rgba(255, 255, 255, 0.15);
   border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 8px;
+  border-radius: 7px;
   color: #ffffff;
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  transition: all 0.2s;
+  gap: 0.35rem;
+  transition: all 0.18s;
 }
 
 .hud-btn:hover {
@@ -2779,14 +2888,14 @@
 
 .fullscreen-slide-card {
   width: 90vw;
-  max-width: 1200px;
-  height: 82vh;
-  border-radius: 24px;
-  padding: 4rem 5rem;
+  max-width: 1100px;
+  height: 80vh;
+  border-radius: 18px;
+  padding: 2.5rem 3.5rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  box-shadow: 0 35px 80px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7);
   border: 1px solid rgba(255, 255, 255, 0.18);
   color: #ffffff;
 }
@@ -2794,7 +2903,7 @@
 .fs-top {
   display: flex;
   justify-content: space-between;
-  font-size: 0.9rem;
+  font-size: 0.78rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.8);
@@ -2803,22 +2912,22 @@
 
 .fs-badge {
   background: rgba(255, 255, 255, 0.15);
-  padding: 0.25rem 0.85rem;
+  padding: 0.2rem 0.65rem;
   border-radius: 999px;
 }
 
 .fs-title {
-  font-size: 3rem;
+  font-size: 2.1rem;
   font-weight: 800;
-  margin: 1.5rem 0 0.8rem;
-  line-height: 1.15;
+  margin: 1rem 0 0.5rem;
+  line-height: 1.2;
 }
 
 .fs-sub {
-  font-size: 1.3rem;
+  font-size: 1.05rem;
   color: rgba(255, 255, 255, 0.85);
-  margin-bottom: 2.2rem;
-  line-height: 1.5;
+  margin-bottom: 1.5rem;
+  line-height: 1.45;
 }
 
 .fs-bullets {
@@ -2827,14 +2936,14 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 0.85rem;
 }
 
 .fs-bullets li {
-  font-size: 1.35rem;
+  font-size: 1.05rem;
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.65rem;
   color: #ffffff;
 }
 
@@ -2842,39 +2951,39 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.88rem;
+  font-size: 0.78rem;
   color: rgba(255, 255, 255, 0.7);
 }
 
 .fullscreen-notes-drawer {
   position: absolute;
-  bottom: 2rem;
-  right: 3rem;
-  max-width: 440px;
+  bottom: 1.5rem;
+  right: 2rem;
+  max-width: 380px;
   background: rgba(15, 23, 42, 0.95);
   backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: var(--prod-radius-md);
-  padding: 1.25rem;
+  border-radius: 10px;
+  padding: 1rem;
   color: #ffffff;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
 }
 
 .notes-drawer-title {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.84rem;
+  gap: 0.35rem;
+  font-size: 0.76rem;
   font-weight: 800;
   color: #818cf8;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.4rem;
 }
 
 .notes-drawer-text {
-  font-size: 0.92rem;
-  line-height: 1.5;
+  font-size: 0.82rem;
+  line-height: 1.45;
   color: #e2e8f0;
 }
 

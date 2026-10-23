@@ -563,7 +563,7 @@ Return JSON array with objects containing: title, subtitle, badge, layout ('titl
     return (
     <div className="ppt-studio-wrapper" ref={presentationContainerRef}>
       {/* ── Brand Identity Sub-Tools Grid for PowerPoint ── */}
-      <div className="productivity-feature-grid" style={{ marginBottom: '1.25rem' }}>
+      <div className="productivity-feature-grid ppt-subtools-grid" style={{ marginBottom: '0.85rem' }}>
         {pptSubTools.map((subtool) => {
           const isActive = pptSubTab === subtool.id;
           return (
@@ -573,7 +573,7 @@ Return JSON array with objects containing: title, subtitle, badge, layout ('titl
               role="button"
               tabIndex={0}
               onClick={() => setPptSubTab(subtool.id)}
-              whileHover={{ y: -3, scale: 1.01 }}
+              whileHover={{ y: -2, scale: 1.01 }}
               whileTap={{ scale: 0.99 }}
               style={{
                 borderColor: isActive ? subtool.color : undefined,
@@ -598,7 +598,7 @@ Return JSON array with objects containing: title, subtitle, badge, layout ('titl
                   style={{
                     backgroundColor: subtool.bgLight,
                     color: subtool.color,
-                    fontSize: '1.45rem'
+                    fontSize: '1.15rem'
                   }}
                 >
                   {subtool.icon}
@@ -892,23 +892,28 @@ Return JSON array with objects containing: title, subtitle, badge, layout ('titl
             </div>
           </div>
 
-          <div className="productivity-panel" style={{ maxWidth: '800px', margin: '1rem auto' }}>
+          <div className="productivity-panel" style={{ maxWidth: '620px', margin: '0.75rem auto', padding: '1.15rem' }}>
             <div className="prod-form-group">
-              <label className="prod-form-label">Presentation Topic or Prompt</label>
+              <label className="prod-form-label" style={{ fontSize: '0.78rem', marginBottom: '0.3rem', display: 'block' }}>Presentation Topic or Prompt</label>
               <input
                 type="text"
                 className="prod-input"
                 value={aiTopic}
                 onChange={(e) => setAiTopic(e.target.value)}
                 placeholder="e.g. Artificial Intelligence, Climate Change, Quantum Computing..."
-                style={{ fontSize: '1rem', padding: '0.75rem 1rem' }}
+                style={{ fontSize: '0.82rem', padding: '0.5rem 0.85rem', borderRadius: '8px' }}
               />
             </div>
 
-            <div className="prod-form-row" style={{ margin: '1rem 0' }}>
+            <div className="prod-form-row" style={{ margin: '0.75rem 0', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
               <div className="prod-form-group">
-                <label className="prod-form-label">Target Audience / Level</label>
-                <select className="prod-select" value={aiAudience} onChange={(e) => setAiAudience(e.target.value)}>
+                <label className="prod-form-label" style={{ fontSize: '0.78rem', marginBottom: '0.3rem', display: 'block' }}>Target Audience / Level</label>
+                <select
+                  className="prod-select"
+                  style={{ fontSize: '0.78rem', padding: '0.45rem 0.75rem', borderRadius: '8px' }}
+                  value={aiAudience}
+                  onChange={(e) => setAiAudience(e.target.value)}
+                >
                   <option value="college">🎓 College / University Students</option>
                   <option value="school">🏫 School / High School</option>
                   <option value="startup">🚀 Startup Pitch Deck</option>
@@ -917,8 +922,13 @@ Return JSON array with objects containing: title, subtitle, badge, layout ('titl
               </div>
 
               <div className="prod-form-group">
-                <label className="prod-form-label">Deck Length</label>
-                <select className="prod-select" value={aiSlideCount} onChange={(e) => setAiSlideCount(Number(e.target.value))}>
+                <label className="prod-form-label" style={{ fontSize: '0.78rem', marginBottom: '0.3rem', display: 'block' }}>Deck Length</label>
+                <select
+                  className="prod-select"
+                  style={{ fontSize: '0.78rem', padding: '0.45rem 0.75rem', borderRadius: '8px' }}
+                  value={aiSlideCount}
+                  onChange={(e) => setAiSlideCount(Number(e.target.value))}
+                >
                   <option value={3}>3 Slides (Quick Pitch)</option>
                   <option value={5}>5 Slides (Standard)</option>
                   <option value={8}>8 Slides (Detailed)</option>
@@ -929,7 +939,7 @@ Return JSON array with objects containing: title, subtitle, badge, layout ('titl
 
             <button
               className="prod-btn prod-btn-primary"
-              style={{ width: '100%', padding: '0.85rem' }}
+              style={{ width: '100%', padding: '0.55rem 1rem', fontSize: '0.82rem', borderRadius: '8px', fontWeight: 700 }}
               onClick={generateSlidesWithAi}
               disabled={isAiLoading}
             >
