@@ -7,8 +7,13 @@ import {
   IoExpandOutline, IoContractOutline, IoGridOutline, IoCreateOutline,
   IoColorPaletteOutline, IoCheckmarkCircleOutline, IoStatsChartOutline,
   IoChatbubblesOutline, IoLayersOutline, IoDocumentOutline, IoCloudUploadOutline,
-  IoChevronForward, IoSparklesOutline, IoImageOutline
+  IoChevronForward, IoSparklesOutline, IoImageOutline, IoTextOutline,
+  IoLinkOutline, IoCloseOutline
 } from 'react-icons/io5';
+import {
+  MdFormatBold, MdFormatItalic, MdFormatUnderlined,
+  MdFormatAlignLeft, MdFormatAlignCenter, MdFormatAlignRight
+} from 'react-icons/md';
 import { jsPDF } from 'jspdf';
 import { exportToPptx, downloadTextFile } from '../../utils/exportHelpers';
 import { askAiAssistant } from '../../services/api';
@@ -294,6 +299,7 @@ export default function PptStudio({ onShowFeedback, initialTopic = '' }) {
   const [showNotesDrawer, setShowNotesDrawer] = useState(false);
   const [presenterSeconds, setPresenterSeconds] = useState(0);
   const presentationContainerRef = useRef(null);
+  const fileInputRef = useRef(null);
 
   const currentTheme = THEMES.find((t) => t.id === activeThemeId) || THEMES[0];
   const activeSlide = slides[currentSlideIndex] || slides[0];
@@ -637,6 +643,97 @@ Respond ONLY with a valid JSON object in this format (no markdown blocks, just r
     updateActiveSlide({ bullets: bulletsCopy });
   };
 
+  // ── User Image Upload & Management ──
+  const handleImageUpload = (file) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      onShowFeedback('Please select a valid image file (PNG, JPG, WebP, etc.).');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const dataUrl = e.target.result;
+      updateActiveSlide({ image: dataUrl, imagePrompt: file.name });
+      onShowFeedback('🖼️ Custom image added to slide!');
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleFileInputChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      handleImageUpload(file);
+    }
+    e.target.value = '';
+  };
+
+  // ── Custom Text Blocks Management ──
+  const addCustomTextBlock = () => {
+    const existing = activeSlide.customTexts || [];
+    const newBlock = {
+      id: `ct-${Date.now()}`,
+      content: 'Click here to edit your custom note, callout, or takeaway message...',
+      style: 'callout'
+    };
+    updateActiveSlide({ customTexts: [...existing, newBlock] });
+    onShowFeedback('Added custom text block to slide!');
+  };
+
+  const updateCustomText = (textId, updates) => {
+    const existing = activeSlide.customTexts || [];
+    const updated = existing.map((t) => (t.id === textId ? { ...t, ...updates } : t));
+    updateActiveSlide({ customTexts: updated });
+  };
+
+  const deleteCustomText = (textId) => {
+    const existing = activeSlide.customTexts || [];
+    updateActiveSlide({ customTexts: existing.filter((t) => t.id !== textId) });
+    onShowFeedback('Removed text block.');
+  };
+
+  // ── Two-Column Layout Helpers ──
+  const updateColumnTitle = (colKey, title) => {
+    const current = activeSlide[colKey] || { title: '', points: [] };
+    updateActiveSlide({ [colKey]: { ...current, title } });
+  };
+
+  const updateColumnPoint = (colKey, pIdx, text) => {
+    const current = activeSlide[colKey] || { title: '', points: [] };
+    const points = [...(current.points || [])];
+    points[pIdx] = text;
+    updateActiveSlide({ [colKey]: { ...current, points } });
+  };
+
+  const addColumnPoint = (colKey) => {
+    const current = activeSlide[colKey] || { title: '', points: [] };
+    const points = [...(current.points || []), 'New key insight point'];
+    updateActiveSlide({ [colKey]: { ...current, points } });
+  };
+
+  const deleteColumnPoint = (colKey, pIdx) => {
+    const current = activeSlide[colKey] || { title: '', points: [] };
+    const points = (current.points || []).filter((_, i) => i !== pIdx);
+    updateActiveSlide({ [colKey]: { ...current, points } });
+  };
+
+  // ── Metrics Layout Helpers ──
+  const updateMetric = (mIdx, field, val) => {
+    const metrics = [...(activeSlide.metrics || [])];
+    metrics[mIdx] = { ...metrics[mIdx], [field]: val };
+    updateActiveSlide({ metrics });
+  };
+
+  const addMetric = () => {
+    const metrics = [...(activeSlide.metrics || []), { value: '99.9%', label: 'Key Metric', description: 'Performance benchmark result' }];
+    updateActiveSlide({ metrics });
+    onShowFeedback('Added metric tile!');
+  };
+
+  const deleteMetric = (mIdx) => {
+    const metrics = (activeSlide.metrics || []).filter((_, i) => i !== mIdx);
+    updateActiveSlide({ metrics });
+  };
+
   // ── Slide Deck Merger Logic ──
   const mergeAllIncomingSlides = () => {
     if (incomingSlidesList.length === 0) {
@@ -777,6 +874,7 @@ Respond ONLY with a valid JSON object in this format (no markdown blocks, just r
         <h1 class="slide-title" id="t"></h1>
         <p class="slide-sub" id="s"></p>
         <ul class="slide-bullets" id="b"></ul>
+        <div id="c-wrap" style="margin-top:0.75rem;"></div>
       </div>
       <div class="slide-img-col" id="img-col" style="display:none;">
         <img class="slide-img" id="img" src="" alt="Slide Visual" />
@@ -798,8 +896,14 @@ Respond ONLY with a valid JSON object in this format (no markdown blocks, just r
       document.getElementById('t').innerText = cur.title;
       document.getElementById('s').innerText = cur.subtitle || '';
       document.getElementById('counter').innerText = 'Slide ' + (idx + 1) + ' / ' + slides.length;
-      document.getElementById('badge').innerText = cur.badge || 'EducoLink Presentation';
+      document.getElementById('badge').innerText = cur.badge || 'Presentation Slide';
       document.getElementById('b').innerHTML = (cur.bullets || []).map(b => '<li>' + b + '</li>').join('');
+      const cWrap = document.getElementById('c-wrap');
+      if (cur.customTexts && cur.customTexts.length > 0) {
+        cWrap.innerHTML = cur.customTexts.map(c => '<div style="background:rgba(255,255,255,0.1);border-left:3px solid #38bdf8;padding:0.5rem 0.8rem;border-radius:6px;margin-top:0.5rem;font-size:0.95rem;">' + c.content + '</div>').join('');
+      } else {
+        cWrap.innerHTML = '';
+      }
       const imgCol = document.getElementById('img-col');
       const splitWrap = document.getElementById('split-wrap');
       if (cur.image) {
@@ -1150,24 +1254,173 @@ Respond ONLY with a valid JSON object in this format (no markdown blocks, just r
                 </div>
               </div>
 
+              {/* Slide Text Formatting Toolbar */}
+              <div className="slide-text-formatting-bar">
+                <div className="format-bar-group">
+                  <span style={{ fontSize: '0.68rem', color: '#94a3b8', fontWeight: 'bold' }}>Text Size:</span>
+                  {['sm', 'md', 'lg', 'xl'].map((scale) => (
+                    <button
+                      key={scale}
+                      type="button"
+                      className={`format-btn ${(activeSlide.fontScale || 'md') === scale ? 'is-active' : ''}`}
+                      onClick={() => updateActiveSlide({ fontScale: scale })}
+                      title={`Font size: ${scale.toUpperCase()}`}
+                    >
+                      {scale.toUpperCase()}
+                    </button>
+                  ))}
+
+                  <div className="format-bar-divider" />
+
+                  {/* Font Styling Toggles */}
+                  <button
+                    type="button"
+                    className={`format-btn ${activeSlide.isBold ? 'is-active' : ''}`}
+                    onClick={() => updateActiveSlide({ isBold: !activeSlide.isBold })}
+                    title="Toggle Bold"
+                  >
+                    <MdFormatBold size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    className={`format-btn ${activeSlide.isItalic ? 'is-active' : ''}`}
+                    onClick={() => updateActiveSlide({ isItalic: !activeSlide.isItalic })}
+                    title="Toggle Italic"
+                  >
+                    <MdFormatItalic size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    className={`format-btn ${activeSlide.isUnderline ? 'is-active' : ''}`}
+                    onClick={() => updateActiveSlide({ isUnderline: !activeSlide.isUnderline })}
+                    title="Toggle Underline"
+                  >
+                    <MdFormatUnderlined size={15} />
+                  </button>
+
+                  <div className="format-bar-divider" />
+
+                  {/* Text Alignment */}
+                  <button
+                    type="button"
+                    className={`format-btn ${(activeSlide.textAlign || 'left') === 'left' ? 'is-active' : ''}`}
+                    onClick={() => updateActiveSlide({ textAlign: 'left' })}
+                    title="Align Left"
+                  >
+                    <MdFormatAlignLeft size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    className={`format-btn ${activeSlide.textAlign === 'center' ? 'is-active' : ''}`}
+                    onClick={() => updateActiveSlide({ textAlign: 'center' })}
+                    title="Align Center"
+                  >
+                    <MdFormatAlignCenter size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    className={`format-btn ${activeSlide.textAlign === 'right' ? 'is-active' : ''}`}
+                    onClick={() => updateActiveSlide({ textAlign: 'right' })}
+                    title="Align Right"
+                  >
+                    <MdFormatAlignRight size={15} />
+                  </button>
+
+                  <div className="format-bar-divider" />
+
+                  {/* Text Color Swatches & Native Picker */}
+                  <div className="format-color-picker-wrap">
+                    {[
+                      { color: '#ffffff', title: 'White' },
+                      { color: '#f59e0b', title: 'Gold Amber' },
+                      { color: '#10b981', title: 'Emerald Green' },
+                      { color: '#38bdf8', title: 'Sky Blue' },
+                      { color: '#f43f5e', title: 'Rose Neon' },
+                      { color: '#c084fc', title: 'Lavender Purple' }
+                    ].map((sw) => (
+                      <span
+                        key={sw.color}
+                        className={`color-swatch-dot ${activeSlide.textColor === sw.color ? 'is-active' : ''}`}
+                        style={{ background: sw.color }}
+                        onClick={() => updateActiveSlide({ textColor: activeSlide.textColor === sw.color ? '' : sw.color })}
+                        title={sw.title}
+                      />
+                    ))}
+                    <input
+                      type="color"
+                      className="format-native-color-input"
+                      value={activeSlide.textColor || '#ffffff'}
+                      onChange={(e) => updateActiveSlide({ textColor: e.target.value })}
+                      title="Custom text color"
+                    />
+                  </div>
+                </div>
+
+                <div className="format-bar-group">
+                  <button
+                    type="button"
+                    className="format-btn format-btn-primary"
+                    onClick={addCustomTextBlock}
+                    title="Add custom paragraph, callout box, or quote"
+                  >
+                    <IoAddOutline /> Add Text
+                  </button>
+                  <button
+                    type="button"
+                    className="format-btn"
+                    onClick={() => fileInputRef.current?.click()}
+                    title="Upload custom image from your device"
+                  >
+                    <IoCloudUploadOutline /> Upload Image
+                  </button>
+                </div>
+              </div>
+
+              {/* Hidden File Input for Custom User Image Uploads */}
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileInputChange}
+                accept="image/*"
+                style={{ display: 'none' }}
+              />
+
               {/* 16:9 Slide Canvas Card */}
               <div
                 className={`slide-canvas-card theme-${activeThemeId}`}
                 style={{ background: currentTheme.bg }}
               >
                 <div className="slide-canvas-top">
-                  <span className="slide-badge-pill">{activeSlide.badge || 'EducoLink Slide'}</span>
+                  <input
+                    type="text"
+                    className="slide-badge-pill-input"
+                    value={activeSlide.badge || ''}
+                    onChange={(e) => updateActiveSlide({ badge: e.target.value })}
+                    placeholder="Tag / Category..."
+                    title="Click to edit slide badge/category"
+                  />
                   <span className="slide-counter-top">Slide {currentSlideIndex + 1} / {slides.length}</span>
                 </div>
 
                 <div className={`slide-canvas-content ${activeSlide.image ? 'has-image-layout' : ''}`}>
-                  <div className="slide-canvas-text-col">
+                  <div
+                    className="slide-canvas-text-col"
+                    style={{ textAlign: activeSlide.textAlign || 'left' }}
+                  >
                     <input
                       type="text"
                       className="slide-title-input"
                       value={activeSlide.title}
                       onChange={(e) => updateActiveSlide({ title: e.target.value })}
                       placeholder="Click to enter slide title..."
+                      style={{
+                        textAlign: activeSlide.textAlign || 'left',
+                        fontWeight: activeSlide.isBold ? 900 : 800,
+                        fontStyle: activeSlide.isItalic ? 'italic' : 'normal',
+                        textDecoration: activeSlide.isUnderline ? 'underline' : 'none',
+                        color: activeSlide.textColor || undefined,
+                        fontSize: activeSlide.fontScale === 'sm' ? '1.1rem' : activeSlide.fontScale === 'lg' ? '1.45rem' : activeSlide.fontScale === 'xl' ? '1.65rem' : '1.25rem'
+                      }}
                     />
 
                     <input
@@ -1176,41 +1429,147 @@ Respond ONLY with a valid JSON object in this format (no markdown blocks, just r
                       value={activeSlide.subtitle || ''}
                       onChange={(e) => updateActiveSlide({ subtitle: e.target.value })}
                       placeholder="Click to enter subtitle..."
+                      style={{
+                        textAlign: activeSlide.textAlign || 'left',
+                        fontStyle: activeSlide.isItalic ? 'italic' : 'normal',
+                        fontSize: activeSlide.fontScale === 'sm' ? '0.74rem' : activeSlide.fontScale === 'lg' ? '0.9rem' : activeSlide.fontScale === 'xl' ? '1.0rem' : '0.8rem'
+                      }}
                     />
 
+                    {/* Two Column Layout In-Place Editing */}
                     {activeSlide.layout === 'two_column' && (
                       <div className="slide-columns-split">
                         <div className="slide-col-card">
-                          <h4>{activeSlide.columnLeft?.title || 'Perspective A'}</h4>
-                          <ul>
-                            {activeSlide.columnLeft?.points?.map((pt, i) => (
-                              <li key={i}>{pt}</li>
+                          <input
+                            type="text"
+                            className="slide-col-title-input"
+                            value={activeSlide.columnLeft?.title || ''}
+                            onChange={(e) => updateColumnTitle('columnLeft', e.target.value)}
+                            placeholder="Perspective A (Click to edit)"
+                          />
+                          <div className="slide-col-points-list">
+                            {(activeSlide.columnLeft?.points || []).map((pt, i) => (
+                              <div key={i} className="slide-col-point-row">
+                                <span style={{ color: '#818cf8', fontSize: '0.7rem' }}>✦</span>
+                                <input
+                                  type="text"
+                                  className="slide-col-point-input"
+                                  value={pt}
+                                  onChange={(e) => updateColumnPoint('columnLeft', i, e.target.value)}
+                                  placeholder="Enter point..."
+                                />
+                                <button
+                                  type="button"
+                                  className="bullet-del-btn"
+                                  onClick={() => deleteColumnPoint('columnLeft', i)}
+                                  title="Delete point"
+                                >
+                                  <IoTrashOutline />
+                                </button>
+                              </div>
                             ))}
-                          </ul>
+                          </div>
+                          <button
+                            type="button"
+                            className="slide-col-add-btn"
+                            onClick={() => addColumnPoint('columnLeft')}
+                          >
+                            <IoAddOutline /> Add Point
+                          </button>
                         </div>
+
                         <div className="slide-col-card">
-                          <h4>{activeSlide.columnRight?.title || 'Perspective B'}</h4>
-                          <ul>
-                            {activeSlide.columnRight?.points?.map((pt, i) => (
-                              <li key={i}>{pt}</li>
+                          <input
+                            type="text"
+                            className="slide-col-title-input"
+                            value={activeSlide.columnRight?.title || ''}
+                            onChange={(e) => updateColumnTitle('columnRight', e.target.value)}
+                            placeholder="Perspective B (Click to edit)"
+                          />
+                          <div className="slide-col-points-list">
+                            {(activeSlide.columnRight?.points || []).map((pt, i) => (
+                              <div key={i} className="slide-col-point-row">
+                                <span style={{ color: '#818cf8', fontSize: '0.7rem' }}>✦</span>
+                                <input
+                                  type="text"
+                                  className="slide-col-point-input"
+                                  value={pt}
+                                  onChange={(e) => updateColumnPoint('columnRight', i, e.target.value)}
+                                  placeholder="Enter point..."
+                                />
+                                <button
+                                  type="button"
+                                  className="bullet-del-btn"
+                                  onClick={() => deleteColumnPoint('columnRight', i)}
+                                  title="Delete point"
+                                >
+                                  <IoTrashOutline />
+                                </button>
+                              </div>
                             ))}
-                          </ul>
+                          </div>
+                          <button
+                            type="button"
+                            className="slide-col-add-btn"
+                            onClick={() => addColumnPoint('columnRight')}
+                          >
+                            <IoAddOutline /> Add Point
+                          </button>
                         </div>
                       </div>
                     )}
 
+                    {/* Metrics Layout In-Place Editing */}
                     {activeSlide.layout === 'metrics' && (
                       <div className="slide-metrics-row">
-                        {activeSlide.metrics?.map((m, mIdx) => (
+                        {(activeSlide.metrics || []).map((m, mIdx) => (
                           <div key={mIdx} className="slide-metric-tile">
-                            <div className="tile-value">{m.value}</div>
-                            <div className="tile-label">{m.label}</div>
-                            <div className="tile-sub">{m.description}</div>
+                            <button
+                              type="button"
+                              className="slide-metric-del-btn"
+                              onClick={() => deleteMetric(mIdx)}
+                              title="Delete metric tile"
+                            >
+                              <IoTrashOutline />
+                            </button>
+                            <input
+                              type="text"
+                              className="metric-tile-input-val"
+                              value={m.value || ''}
+                              onChange={(e) => updateMetric(mIdx, 'value', e.target.value)}
+                              placeholder="99%"
+                            />
+                            <input
+                              type="text"
+                              className="metric-tile-input-lbl"
+                              value={m.label || ''}
+                              onChange={(e) => updateMetric(mIdx, 'label', e.target.value)}
+                              placeholder="Metric Label"
+                            />
+                            <input
+                              type="text"
+                              className="metric-tile-input-sub"
+                              value={m.description || ''}
+                              onChange={(e) => updateMetric(mIdx, 'description', e.target.value)}
+                              placeholder="Details"
+                            />
                           </div>
                         ))}
+                        {(activeSlide.metrics || []).length < 4 && (
+                          <button
+                            type="button"
+                            className="slide-add-metric-tile"
+                            onClick={addMetric}
+                            title="Add metric tile"
+                          >
+                            <IoAddOutline size={18} />
+                            <span>Add Tile</span>
+                          </button>
+                        )}
                       </div>
                     )}
 
+                    {/* Standard Bullets Layout In-Place Editing */}
                     {(activeSlide.layout === 'bullets' || activeSlide.layout === 'conclusion' || activeSlide.layout === 'title') && (
                       <div className="slide-bullets-container">
                         {(activeSlide.bullets || []).map((b, bIdx) => (
@@ -1221,6 +1580,13 @@ Respond ONLY with a valid JSON object in this format (no markdown blocks, just r
                               className="bullet-input"
                               value={b}
                               onChange={(e) => updateBullet(bIdx, e.target.value)}
+                              style={{
+                                textAlign: activeSlide.textAlign || 'left',
+                                fontWeight: activeSlide.isBold ? 600 : 400,
+                                fontStyle: activeSlide.isItalic ? 'italic' : 'normal',
+                                color: activeSlide.textColor || undefined,
+                                fontSize: activeSlide.fontScale === 'sm' ? '0.72rem' : activeSlide.fontScale === 'lg' ? '0.84rem' : activeSlide.fontScale === 'xl' ? '0.94rem' : '0.76rem'
+                              }}
                             />
                             <button
                               className="bullet-del-btn"
@@ -1237,19 +1603,91 @@ Respond ONLY with a valid JSON object in this format (no markdown blocks, just r
                       </div>
                     )}
 
+                    {/* Custom Text Blocks Added by User */}
+                    {activeSlide.customTexts && activeSlide.customTexts.length > 0 && (
+                      <div className="slide-custom-texts-wrap">
+                        {activeSlide.customTexts.map((ct) => (
+                          <div key={ct.id} className={`slide-custom-text-card style-${ct.style || 'callout'}`}>
+                            <div className="custom-text-card-top">
+                              <select
+                                className="custom-text-type-select"
+                                value={ct.style || 'callout'}
+                                onChange={(e) => updateCustomText(ct.id, { style: e.target.value })}
+                              >
+                                <option value="callout">Callout Box</option>
+                                <option value="quote">Quote / Takeaway</option>
+                                <option value="highlight">Key Highlight</option>
+                                <option value="paragraph">Standard Paragraph</option>
+                              </select>
+                              <button
+                                type="button"
+                                className="custom-text-del-btn"
+                                onClick={() => deleteCustomText(ct.id)}
+                                title="Delete text block"
+                              >
+                                <IoTrashOutline />
+                              </button>
+                            </div>
+                            <textarea
+                              className="custom-text-input"
+                              value={ct.content || ''}
+                              onChange={(e) => updateCustomText(ct.id, { content: e.target.value })}
+                              placeholder="Type custom note or body text..."
+                              rows={2}
+                              style={{
+                                textAlign: activeSlide.textAlign || 'left',
+                                color: activeSlide.textColor || '#ffffff'
+                              }}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Empty image state: allows Upload, Suggested visual, or custom URL */}
                     {!activeSlide.image && (
-                      <button
-                        className="slide-add-image-btn"
-                        onClick={() => addAiImageToSlide(currentSlideIndex)}
-                      >
-                        <IoImageOutline /> + Add AI Visual to Slide
-                      </button>
+                      <div className="slide-empty-image-actions">
+                        <button
+                          type="button"
+                          className="slide-upload-image-btn"
+                          onClick={() => fileInputRef.current?.click()}
+                          title="Upload image from your local computer"
+                        >
+                          <IoCloudUploadOutline /> Upload Image
+                        </button>
+                        <button
+                          type="button"
+                          className="slide-add-image-btn"
+                          onClick={() => addAiImageToSlide(currentSlideIndex)}
+                          title="Add a curated thematic visual"
+                        >
+                          <IoSparklesOutline /> Suggest Visual
+                        </button>
+                        <button
+                          type="button"
+                          className="slide-add-image-btn"
+                          onClick={() => editSlideImageUrl(currentSlideIndex)}
+                          title="Enter custom image URL or keywords"
+                        >
+                          <IoLinkOutline /> Image URL
+                        </button>
+                      </div>
                     )}
                   </div>
 
+                  {/* Slide Image Col: Watermark removed, supports user replacement & drag-drop */}
                   {activeSlide.image && (
                     <div className="slide-canvas-image-col">
-                      <div className="slide-image-card">
+                      <div
+                        className="slide-image-card"
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                            handleImageUpload(e.dataTransfer.files[0]);
+                          }
+                        }}
+                      >
                         <img
                           src={activeSlide.image}
                           alt={activeSlide.title}
@@ -1258,25 +1696,34 @@ Respond ONLY with a valid JSON object in this format (no markdown blocks, just r
                             e.target.src = 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&auto=format&fit=crop&q=80';
                           }}
                         />
-                        <div className="slide-image-badge-tag">
-                          <IoSparklesOutline /> AI Generated Visual
-                        </div>
+                        {/* No watermark displayed */}
                         <div className="slide-image-overlay-actions">
                           <button
+                            type="button"
+                            className="slide-img-action-btn"
+                            onClick={() => fileInputRef.current?.click()}
+                            title="Upload your own picture from device"
+                          >
+                            <IoCloudUploadOutline /> Upload
+                          </button>
+                          <button
+                            type="button"
                             className="slide-img-action-btn"
                             onClick={() => regenerateSlideImage(currentSlideIndex)}
-                            title="Regenerate with AI"
+                            title="Switch to alternate visual"
                           >
-                            <IoRefreshOutline /> Regenerate
+                            <IoRefreshOutline /> Change
                           </button>
                           <button
+                            type="button"
                             className="slide-img-action-btn"
                             onClick={() => editSlideImageUrl(currentSlideIndex)}
-                            title="Edit Image URL or Prompt"
+                            title="Edit Image URL or Keyword"
                           >
-                            <IoCreateOutline /> Edit
+                            <IoLinkOutline /> URL
                           </button>
                           <button
+                            type="button"
                             className="slide-img-action-btn btn-del"
                             onClick={() => removeSlideImage(currentSlideIndex)}
                             title="Remove Image"
@@ -1562,6 +2009,28 @@ Respond ONLY with a valid JSON object in this format (no markdown blocks, just r
                         </li>
                       ))}
                     </ul>
+                  )}
+
+                  {activeSlide.customTexts && activeSlide.customTexts.length > 0 && (
+                    <div style={{ marginTop: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                      {activeSlide.customTexts.map((ct) => (
+                        <div
+                          key={ct.id}
+                          style={{
+                            background: 'rgba(255,255,255,0.08)',
+                            borderLeft: ct.style === 'quote' ? '3px solid #f59e0b' : ct.style === 'highlight' ? '3px solid #10b981' : '3px solid #38bdf8',
+                            padding: '0.5rem 0.85rem',
+                            borderRadius: '7px',
+                            fontSize: '0.92rem',
+                            fontStyle: ct.style === 'quote' ? 'italic' : 'normal',
+                            color: '#f8fafc',
+                            lineHeight: 1.45
+                          }}
+                        >
+                          {ct.content}
+                        </div>
+                      ))}
+                    </div>
                   )}
                 </div>
 

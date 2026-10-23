@@ -204,11 +204,30 @@ export async function exportToPptx(slides, presentationTitle = 'EducoLink Presen
         });
       }
 
-      // Add image if present
+      // Add custom texts if added by user
+      if (slideData.customTexts && slideData.customTexts.length > 0) {
+        slideData.customTexts.forEach((ct, ctIdx) => {
+          const yPos = 4.8 + ctIdx * 0.7;
+          if (yPos < 6.8) {
+            slide.addText(ct.content || '', {
+              x: 0.8,
+              y: yPos,
+              w: textWidth,
+              h: 0.6,
+              fontSize: 11,
+              italic: ct.style === 'quote',
+              color: colors.sub
+            });
+          }
+        });
+      }
+
+      // Add image if present (handles both remote URLs and local Base64 data uploads)
       if (hasImage) {
         try {
+          const isBase64 = typeof slideData.image === 'string' && slideData.image.startsWith('data:');
           slide.addImage({
-            path: slideData.image,
+            ...(isBase64 ? { data: slideData.image } : { path: slideData.image }),
             x: 6.8,
             y: 2.3,
             w: 5.5,
