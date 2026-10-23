@@ -32,7 +32,9 @@ export async function exportToPptx(slides, presentationTitle = 'EducoLink Presen
     emerald: { bg: '064E3B', card: '065F46', text: 'FFFFFF', sub: 'A7F3D0', accent: '34D399' },
     sunset: { bg: '451A03', card: '78350F', text: 'FFFFFF', sub: 'FDE68A', accent: 'F59E0B' },
     crimson: { bg: '4C0519', card: '881337', text: 'FFFFFF', sub: 'FECDD3', accent: 'FB7185' },
-    minimal: { bg: 'F8FAFC', card: 'FFFFFF', text: '0F172A', sub: '475569', accent: '4338CA' }
+    minimal: { bg: 'F8FAFC', card: 'FFFFFF', text: '0F172A', sub: '475569', accent: '4338CA' },
+    cyberpunk: { bg: '111827', card: '1E1B4B', text: 'FFFFFF', sub: 'A5F3FC', accent: '06B6D4' },
+    purple: { bg: '2E1065', card: '581C87', text: 'FFFFFF', sub: 'E9D5FF', accent: 'A855F7' }
   };
   const colors = themeColors[theme] || themeColors.indigo;
 
@@ -178,13 +180,16 @@ export async function exportToPptx(slides, presentationTitle = 'EducoLink Presen
         });
       });
     } else {
-      // Standard Bullets layout
+      // Standard Bullets layout or Image-split layout
+      const hasImage = Boolean(slideData.image);
+      const textWidth = hasImage ? 5.8 : 11.0;
+
       if (slideData.bullets && slideData.bullets.length > 0) {
         const bulletObjects = slideData.bullets.map((b) => ({
           text: b,
           options: {
             bullet: { type: 'bullet', code: '25CF' },
-            fontSize: 15,
+            fontSize: hasImage ? 13 : 15,
             color: colors.text,
             breakLine: true,
             paraSpaceAfter: 12
@@ -192,11 +197,27 @@ export async function exportToPptx(slides, presentationTitle = 'EducoLink Presen
         }));
 
         slide.addText(bulletObjects, {
-          x: 1.0,
-          y: 2.5,
-          w: 11.0,
+          x: 0.8,
+          y: 2.4,
+          w: textWidth,
           h: 3.8
         });
+      }
+
+      // Add image if present
+      if (hasImage) {
+        try {
+          slide.addImage({
+            path: slideData.image,
+            x: 6.8,
+            y: 2.3,
+            w: 5.5,
+            h: 3.8,
+            rounding: true
+          });
+        } catch (imgErr) {
+          console.warn('Could not embed slide image in PPTX:', imgErr);
+        }
       }
     }
 

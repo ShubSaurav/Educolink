@@ -2315,20 +2315,157 @@
   font-weight: 600;
 }
 
-.ppt-ai-generator-bar {
-  display: flex;
-  gap: 0.65rem;
-  background: #ffffff;
-  border: 1px solid var(--prod-border-subtle);
+.ppt-quick-ai-bar {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+  border: 1px solid rgba(129, 140, 248, 0.3);
   border-radius: 12px;
   padding: 0.85rem 1.15rem;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  margin-bottom: 0.85rem;
+  box-shadow: 0 4px 20px rgba(30, 27, 75, 0.25);
+  color: #ffffff;
+}
+
+.quick-ai-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.65rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  padding-bottom: 0.45rem;
+}
+
+.quick-ai-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #e0e7ff;
+}
+
+.quick-ai-sparkle-icon {
+  color: #fbbf24;
+  font-size: 1.1rem;
+  animation: pulse-glow 2s infinite ease-in-out;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.8; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.quick-ai-toggles {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.quick-ai-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #c7d2fe;
+  cursor: pointer;
+  user-select: none;
+}
+
+.quick-ai-check-label input[type="checkbox"] {
+  accent-color: #818cf8;
+  cursor: pointer;
+}
+
+.quick-ai-inputs-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.65rem;
   flex-wrap: wrap;
 }
 
-.ai-gen-field {
+.quick-ai-input-group {
   display: flex;
   flex-direction: column;
+  gap: 0.25rem;
+}
+
+.quick-ai-input-group.flex-1 {
+  flex: 1.2;
+  min-width: 180px;
+}
+
+.quick-ai-input-group.flex-2 {
+  flex: 2;
+  min-width: 240px;
+}
+
+.quick-ai-input-group label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #a5b4fc;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.quick-ai-text-input {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 0.78rem;
+  padding: 0.45rem 0.75rem;
+  outline: none;
+  transition: all 0.2s;
+}
+
+.quick-ai-text-input:focus {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: #818cf8;
+  box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.25);
+}
+
+.quick-ai-text-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.quick-ai-select {
+  background: #1e1b4b;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 0.76rem;
+  padding: 0.45rem 0.5rem;
+  outline: none;
+  cursor: pointer;
+}
+
+.quick-ai-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: linear-gradient(135deg, #e65100 0%, #f59e0b 100%);
+  border: none;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 0.48rem 1.15rem;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(230, 81, 0, 0.35);
+  transition: all 0.2s;
+  white-space: nowrap;
+  height: 33px;
+}
+
+.quick-ai-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(230, 81, 0, 0.45);
+}
+
+.quick-ai-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 /* ── Theme Palette Selector ── */
@@ -2535,6 +2672,36 @@
   height: 3.5px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.4);
+}
+
+.thumb-preview-mini.with-thumb-img {
+  display: grid;
+  grid-template-columns: 1fr 48px;
+  gap: 0.35rem;
+  padding: 0.28rem;
+}
+
+.thumb-text-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.thumb-image-preview {
+  width: 48px;
+  height: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.thumb-image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 /* ── Center Slide Editor Stage ── */
@@ -2802,6 +2969,145 @@
   font-size: 0.72rem;
 }
 
+/* ── Live Canvas Image & Split Layout ── */
+.slide-canvas-content.has-image-layout {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 1.15rem;
+  align-items: center;
+  width: 100%;
+}
+
+.slide-canvas-text-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.slide-canvas-image-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+}
+
+.slide-image-card {
+  position: relative;
+  width: 100%;
+  max-height: 250px;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.slide-canvas-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.slide-image-card:hover .slide-canvas-image {
+  transform: scale(1.03);
+}
+
+.slide-image-badge-tag {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(8px);
+  color: #fbbf24;
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.slide-image-overlay-actions {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 70%, transparent 100%);
+  padding: 0.6rem 0.5rem 0.4rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  z-index: 3;
+}
+
+.slide-image-card:hover .slide-image-overlay-actions {
+  opacity: 1;
+}
+
+.slide-img-action-btn {
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 0.22rem 0.55rem;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  transition: all 0.18s ease;
+}
+
+.slide-img-action-btn:hover {
+  background: #ffffff;
+  color: #0f172a;
+  transform: translateY(-1px);
+}
+
+.slide-img-action-btn.btn-del:hover {
+  background: #ef4444;
+  color: #ffffff;
+  border-color: #ef4444;
+}
+
+.slide-add-image-btn {
+  margin-top: 0.4rem;
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px dashed rgba(255, 255, 255, 0.35);
+  color: #c7d2fe;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: all 0.2s;
+}
+
+.slide-add-image-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  border-color: #818cf8;
+}
+
 /* ── Fullscreen Presenter Mode Modal ── */
 .ppt-fullscreen-overlay {
   position: fixed;
@@ -2945,6 +3251,30 @@
   align-items: center;
   gap: 0.65rem;
   color: #ffffff;
+}
+
+.fs-content-split {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 2rem;
+  align-items: center;
+  margin: auto 0;
+}
+
+.fs-image-col {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.fs-slide-img {
+  width: 100%;
+  max-height: 420px;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 14px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 .fs-footer {
