@@ -165,12 +165,10 @@ EducoLink includes **3 layers of auto-trigger keep-alive** to prevent this:
    - The backend includes a built-in keepalive service (`backend/src/lib/keepAlive.js`) that automatically pings `/api/health` every 12 minutes so the service never idles out.
    - You can also explicitly set `KEEP_ALIVE_URL=https://your-backend.onrender.com/api/health` in Render environment variables.
 
-2. **GitHub Actions Auto-Trigger Cron (`.github/workflows/keepalive.yml`)**:
-   - Runs every 14 minutes during active study hours (**6:30 AM – 12:30 AM IST**), keeping the server permanently awake when students study.
-   - Lets the server sleep for a few hours overnight, consuming only **~540 hours/month** (out of Render's 750 free hours limit).
-   - Leaves a safe **~210-hour safety buffer** every month so Render **never runs out of free hours or requires payment**.
-   - If a student visits during night hours, the frontend **ServerWarmupSentinel** automatically wakes the backend on-demand and keeps it warm while they study.
-   - To configure: In GitHub repo **Settings → Secrets and variables → Actions**, add a secret named `BACKEND_URL` with your public backend URL (e.g., `https://educolink-backend.onrender.com`).
+2. **External Free Cron Monitors (Recommended - 100% Free & No Quota Limits)**:
+   - Use a free HTTP cron service such as [cron-job.org](https://cron-job.org) or [UptimeRobot.com](https://uptimerobot.com).
+   - Create a free monitor targeting `https://your-backend.onrender.com/api/health` every 14 minutes.
+   - Unlike GitHub Actions (which consumes private repo build minutes and causes startup errors once quotas are reached), dedicated free cron services run 24/7 without affecting your GitHub account.
 
-3. **External Free Monitors (Optional)**:
-   - You can also set up a free monitor at [UptimeRobot.com](https://uptimerobot.com) or [cron-job.org](https://cron-job.org) targeting `https://your-backend.onrender.com/api/health`.
+3. **Frontend In-App Sentinel**:
+   - If a student visits after the server has slept, the frontend `ServerWarmupSentinel` automatically wakes the backend on-demand and keeps it warm while they study.
