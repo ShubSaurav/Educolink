@@ -10,7 +10,6 @@ import {
   IoAlertCircleOutline,
   IoSendOutline,
   IoCallOutline,
-  IoSparklesOutline,
 } from 'react-icons/io5';
 import FlipCardTimer from '../FlipCardTimer';
 import { useAuth } from '../../context/AuthContext';
@@ -507,6 +506,7 @@ export default function Header({ onToggleSidebar, isSidebarOpen }) {
           const subInfo = getSubscriptionValidity(user);
           return (
             <button
+              type="button"
               className={`header-premium-btn ${subInfo.isPremium ? 'active' : 'free'}`}
               onClick={() => navigate('/premium')}
               title={
@@ -515,17 +515,17 @@ export default function Header({ onToggleSidebar, isSidebarOpen }) {
                   : 'Upgrade to EducoLink Premium (₹199/mo or ₹2999/yr)'
               }
             >
-              <IoSparklesOutline className={subInfo.isPremium ? 'premium-sparkle-active' : ''} />
-              <span className="header-premium-label">
-                {subInfo.isPremium ? (
-                  <>
-                    <span className="premium-tag-title">Premium</span>
-                    <span className="header-validity-pill">{subInfo.validityText}</span>
-                  </>
-                ) : (
-                  <span>Upgrade to Pro</span>
-                )}
-              </span>
+              {subInfo.isPremium ? (
+                <>
+                  <span className="premium-label-text">Premium</span>
+                  <span className="premium-sep-dot">·</span>
+                  <span className="premium-days-count">
+                    {subInfo.daysLeft > 0 ? `${subInfo.daysLeft}d left` : `${subInfo.hoursLeft || 1}h left`}
+                  </span>
+                </>
+              ) : (
+                <span className="premium-label-text">Upgrade</span>
+              )}
             </button>
           );
         })()}

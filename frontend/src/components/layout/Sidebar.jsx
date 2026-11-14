@@ -232,11 +232,10 @@ export default function Sidebar({ isOpen = true, onClose }) {
           >
             <div className="sub-widget-header">
               <span className="sub-widget-badge">
-                <IoSparklesOutline />
-                <span>{subInfo.isPremium ? 'Premium Active' : 'Free Learner'}</span>
+                <span>{subInfo.isPremium ? 'Premium' : 'Free Plan'}</span>
               </span>
               <span className="sub-widget-time">
-                {subInfo.isPremium ? subInfo.validityText : 'Upgrade'}
+                {subInfo.isPremium ? (subInfo.daysLeft > 0 ? `${subInfo.daysLeft}d left` : subInfo.validityText) : 'Upgrade'}
               </span>
             </div>
             <div className="sub-widget-footer">

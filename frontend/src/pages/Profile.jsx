@@ -8,7 +8,7 @@ import {
   IoCalendarOutline,
   IoKeyOutline,
   IoCopyOutline,
-  IoSparklesOutline,
+  IoShieldCheckmarkOutline,
 } from 'react-icons/io5';
 import { useAuth } from '../context/AuthContext';
 import { ensureLearnerCode } from '../services/api';
@@ -113,7 +113,7 @@ export default function Profile() {
             <div className="feature-item" style={{ alignItems: 'center', justifyContent: 'space-between', background: subInfo.isPremium ? 'rgba(16, 185, 129, 0.08)' : 'rgba(37, 99, 235, 0.06)', borderRadius: '12px', padding: '0.85rem 1rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                 <div className="feature-item-icon" style={{ background: subInfo.isPremium ? 'rgba(16, 185, 129, 0.18)' : 'rgba(37, 99, 235, 0.18)', color: subInfo.isPremium ? '#047857' : '#1d4ed8' }}>
-                  <IoSparklesOutline />
+                  <IoShieldCheckmarkOutline />
                 </div>
                 <div>
                   <div style={{ fontWeight: 750, color: '#0f172a', fontSize: '0.92rem' }}>

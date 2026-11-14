@@ -926,11 +926,10 @@ export default function Home() {
           <div className="membership-banner-left">
             <div className="membership-badge-row">
               <span className={`membership-status-chip ${subInfo.isPremium ? 'active' : 'free'}`}>
-                <IoSparkles />
                 <span>{subInfo.isPremium ? 'Premium Active' : 'Free Learner Tier'}</span>
               </span>
               <span className="membership-time-chip">
-                {subInfo.isPremium ? `${subInfo.validityText} remaining` : '9 Modules Locked'}
+                {subInfo.isPremium ? `${subInfo.daysLeft > 0 ? `${subInfo.daysLeft}d left` : subInfo.validityText}` : '9 Modules Locked'}
               </span>
             </div>
             <div className="membership-banner-desc">
