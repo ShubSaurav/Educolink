@@ -27,6 +27,7 @@ import {
   SiMastercard
 } from 'react-icons/si';
 import { useAuth } from '../context/AuthContext';
+import { getSubscriptionValidity } from '../utils/subscription';
 import {
   createBillingOrder,
   getBillingPlans,
@@ -310,8 +311,8 @@ export default function PremiumAccess({ lockedPath = '' }) {
     }
   };
 
-  const subscription = user?.subscription || {};
-  const isPremiumActive = Boolean(user?.isPremium);
+  const subInfo = getSubscriptionValidity(user);
+  const isPremiumActive = subInfo.isPremium;
 
   return (
     <div className="premium-container">
@@ -374,15 +375,22 @@ export default function PremiumAccess({ lockedPath = '' }) {
           <div className="status-details">
             <span className="status-details-title">Account Access Tier</span>
             <div className="status-details-main">
-              <span>{isPremiumActive ? (subscription.planLabel || 'Premium Member') : 'Standard Learner (Free Tier)'}</span>
+              <span>{isPremiumActive ? subInfo.label : 'Standard Learner (Free Tier)'}</span>
               <span className={`status-live-tag ${isPremiumActive ? 'active' : 'free'}`}>
                 {isPremiumActive && <span className="pulse-dot"></span>}
                 {isPremiumActive ? 'Active' : 'Free Plan'}
               </span>
+              {isPremiumActive && (
+                <span className="status-validity-countdown-badge">
+                  <IoTimeOutline />
+                  <span>{subInfo.validityText} remaining</span>
+                </span>
+              )}
             </div>
-            {isPremiumActive && subscription.currentPeriodEnd && (
-              <small style={{ color: '#64748b', fontSize: '0.8rem', marginTop: '0.15rem' }}>
-                Active until {new Date(subscription.currentPeriodEnd).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
+            {isPremiumActive && subInfo.validUntilFormatted && (
+              <small style={{ color: '#64748b', fontSize: '0.82rem', marginTop: '0.2rem', display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+                <span>Valid until <strong>{subInfo.validUntilFormatted}</strong></span>
+                <span>• Full uninterrupted access</span>
               </small>
             )}
             {lockedPath && !isPremiumActive && (

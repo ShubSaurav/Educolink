@@ -2238,3 +2238,128 @@
     display: none;
   }
 }
+
+/* Home Dashboard — Membership & Validity Banner */
+.home-membership-banner {
+  margin: 0.5rem 0 1.25rem;
+  padding: 1.15rem 1.5rem;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  backdrop-filter: blur(12px);
+}
+
+.home-membership-banner:hover {
+  transform: translateY(-2px);
+}
+
+.home-membership-banner.premium-active {
+  background: linear-gradient(135deg, rgba(236, 253, 245, 0.95) 0%, rgba(209, 250, 229, 0.95) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  box-shadow: 0 10px 24px -6px rgba(16, 185, 129, 0.15);
+}
+
+.home-membership-banner.free-tier {
+  background: linear-gradient(135deg, rgba(239, 246, 255, 0.95) 0%, rgba(219, 234, 254, 0.95) 100%);
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  box-shadow: 0 10px 24px -6px rgba(37, 99, 235, 0.12);
+}
+
+.membership-banner-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-width: 780px;
+}
+
+.membership-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.membership-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.membership-status-chip.active {
+  background: #059669;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3);
+}
+
+.membership-status-chip.free {
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+}
+
+.membership-time-chip {
+  font-size: 0.78rem;
+  font-weight: 750;
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.75);
+  padding: 0.22rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.membership-banner-desc {
+  font-size: 0.88rem;
+  color: #334155;
+  line-height: 1.5;
+}
+
+.membership-banner-desc strong {
+  color: #0f172a;
+}
+
+.membership-banner-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 12px;
+  font-size: 0.84rem;
+  font-weight: 750;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.home-membership-banner.premium-active .membership-banner-action-btn {
+  background: #059669;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+}
+
+.home-membership-banner.premium-active .membership-banner-action-btn:hover {
+  background: #047857;
+  transform: translateY(-1px);
+}
+
+.home-membership-banner.free-tier .membership-banner-action-btn {
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+.home-membership-banner.free-tier .membership-banner-action-btn:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}

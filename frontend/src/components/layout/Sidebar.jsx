@@ -14,6 +14,7 @@ import {
   IoSettingsOutline,
   IoSparklesOutline, IoSparkles
 } from 'react-icons/io5';
+import { getSubscriptionValidity } from '../../utils/subscription';
 
 const learnerNavItems = [
   {
@@ -134,7 +135,18 @@ const wellwisherNavItems = [
 export default function Sidebar({ isOpen = true, onClose }) {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const navItems = user?.role === 'wellwisher' ? wellwisherNavItems : learnerNavItems;
+  const subInfo = getSubscriptionValidity(user);
+  const baseNavItems = user?.role === 'wellwisher' ? wellwisherNavItems : learnerNavItems;
+  const navItems = baseNavItems.map((item) => {
+    if (item.path === '/premium') {
+      return {
+        ...item,
+        badge: subInfo.isPremium ? subInfo.validityText : 'PRO',
+        badgeType: subInfo.isPremium ? 'live' : 'accent',
+      };
+    }
+    return item;
+  });
 
   const userName = user?.name || user?.email?.split('@')[0] || 'Scholar';
   const userInitial = userName.charAt(0).toUpperCase();
@@ -203,6 +215,40 @@ export default function Sidebar({ isOpen = true, onClose }) {
 
       {/* User Profile Footer Card */}
       <div className="sidebar-footer">
+        {!isWellwisher && (
+          <div
+            className={`sidebar-sub-widget ${subInfo.isPremium ? 'premium-active' : 'free-tier'}`}
+            onClick={() => {
+              navigate('/premium');
+              onClose?.();
+            }}
+            title={
+              subInfo.isPremium
+                ? `${subInfo.label}: ${subInfo.validityText} (Expires ${subInfo.validUntilFormatted})`
+                : 'Click to upgrade to EducoLink Premium'
+            }
+            role="button"
+            tabIndex={0}
+          >
+            <div className="sub-widget-header">
+              <span className="sub-widget-badge">
+                <IoSparklesOutline />
+                <span>{subInfo.isPremium ? 'Premium Active' : 'Free Learner'}</span>
+              </span>
+              <span className="sub-widget-time">
+                {subInfo.isPremium ? subInfo.validityText : 'Upgrade'}
+              </span>
+            </div>
+            <div className="sub-widget-footer">
+              {subInfo.isPremium ? (
+                <span>Valid until {subInfo.validUntilFormatted}</span>
+              ) : (
+                <span>Unlock all 9 AI modules</span>
+              )}
+            </div>
+          </div>
+        )}
+
         <div
           className="sidebar-user-pod"
           onClick={() => {
@@ -220,7 +266,7 @@ export default function Sidebar({ isOpen = true, onClose }) {
           <div className="user-pod-text">
             <span className="user-pod-name">{userName}</span>
             <span className="user-pod-role">
-              {isWellwisher ? 'Wellwisher' : 'Scholar · Pro'}
+              {isWellwisher ? 'Wellwisher' : subInfo.isPremium ? 'Premium Scholar' : 'Free Scholar'}
             </span>
           </div>
           <button

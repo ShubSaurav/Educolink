@@ -8,8 +8,9 @@ import {
   IoColorPaletteOutline, IoMoonSharp, IoBarChartOutline,
   IoCheckmarkSharp, IoTrophyOutline, IoCloseOutline,
   IoTrashOutline, IoClipboardOutline, IoChatbubblesOutline, IoSendOutline,
-  IoCalendarOutline,
+  IoCalendarOutline, IoSparkles, IoArrowForwardOutline,
 } from 'react-icons/io5';
+import { getSubscriptionValidity } from '../utils/subscription';
 import {
   GradientMesh, FloatingParticles, AnimatedGradientBg,
   IllustrationBook3D, IllustrationTrophy, IllustrationLaptop
@@ -60,6 +61,7 @@ const getTodayKey = () => new Date().toISOString().slice(0, 10);
 export default function Home() {
   const navigate = useNavigate();
   const { user, token, updateUser } = useAuth();
+  const subInfo = getSubscriptionValidity(user);
   // Keep a stable ref to updateUser so loadLearnerDashboard doesn't recreate
   // every time user changes (which would restart the polling interval).
   const updateUserRef = useRef(updateUser);
@@ -915,9 +917,47 @@ export default function Home() {
       </div>
 
       {user?.role !== 'wellwisher' && (
-        <>
-          {/* nothing — SOS moved to header, task + messages are mini-cards below */}
-        </>
+        <div
+          className={`home-membership-banner ${subInfo.isPremium ? 'premium-active' : 'free-tier'}`}
+          onClick={() => navigate('/premium')}
+          role="button"
+          tabIndex={0}
+        >
+          <div className="membership-banner-left">
+            <div className="membership-badge-row">
+              <span className={`membership-status-chip ${subInfo.isPremium ? 'active' : 'free'}`}>
+                <IoSparkles />
+                <span>{subInfo.isPremium ? 'Premium Active' : 'Free Learner Tier'}</span>
+              </span>
+              <span className="membership-time-chip">
+                {subInfo.isPremium ? `${subInfo.validityText} remaining` : '9 Modules Locked'}
+              </span>
+            </div>
+            <div className="membership-banner-desc">
+              {subInfo.isPremium ? (
+                <span>
+                  Your <strong>{subInfo.label}</strong> is active. You have full access to all AI tutors, smart workspaces, and study tools until <strong>{subInfo.validUntilFormatted}</strong>.
+                </span>
+              ) : (
+                <span>
+                  Upgrade to <strong>EducoLink Premium</strong> (₹199/mo or ₹2999/yr) for unlimited 24/7 AI tutoring, automated study scheduling, and smart OCR tools.
+                </span>
+              )}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="membership-banner-action-btn"
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate('/premium');
+            }}
+          >
+            <span>{subInfo.isPremium ? 'Manage Membership' : 'Upgrade to Premium'}</span>
+            <IoArrowForwardOutline />
+          </button>
+        </div>
       )}
 
       {/* Mini Modules — initial={false} prevents re-animation on re-renders */}

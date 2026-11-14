@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import {
   IoPersonCircleOutline,
@@ -7,9 +8,11 @@ import {
   IoCalendarOutline,
   IoKeyOutline,
   IoCopyOutline,
+  IoSparklesOutline,
 } from 'react-icons/io5';
 import { useAuth } from '../context/AuthContext';
 import { ensureLearnerCode } from '../services/api';
+import { getSubscriptionValidity } from '../utils/subscription';
 
 const stats = [
   { label: 'Study Streak', value: '18 days' },
@@ -19,6 +22,7 @@ const stats = [
 
 export default function Profile() {
   const { user, token, updateUser } = useAuth();
+  const subInfo = getSubscriptionValidity(user);
   const [copied, setCopied] = useState(false);
   const [syncingCode, setSyncingCode] = useState(false);
   const attemptedSyncUserIdsRef = useRef(new Set());
@@ -105,6 +109,27 @@ export default function Profile() {
           <div className="feature-item"><div className="feature-item-icon" style={{ background: 'rgba(18,59,110,0.14)', color: '#123b6e' }}><IoSchoolOutline /></div>Role: {user?.role === 'wellwisher' ? 'Wellwisher' : 'Learner'}</div>
           <div className="feature-item"><div className="feature-item-icon" style={{ background: 'rgba(18,59,110,0.14)', color: '#123b6e' }}><IoMailOutline /></div>Email: {user?.email || 'Not available'}</div>
           <div className="feature-item"><div className="feature-item-icon" style={{ background: 'rgba(18,59,110,0.14)', color: '#123b6e' }}><IoCalendarOutline /></div>Member since: {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'Recently joined'}</div>
+          {user?.role !== 'wellwisher' && (
+            <div className="feature-item" style={{ alignItems: 'center', justifyContent: 'space-between', background: subInfo.isPremium ? 'rgba(16, 185, 129, 0.08)' : 'rgba(37, 99, 235, 0.06)', borderRadius: '12px', padding: '0.85rem 1rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <div className="feature-item-icon" style={{ background: subInfo.isPremium ? 'rgba(16, 185, 129, 0.18)' : 'rgba(37, 99, 235, 0.18)', color: subInfo.isPremium ? '#047857' : '#1d4ed8' }}>
+                  <IoSparklesOutline />
+                </div>
+                <div>
+                  <div style={{ fontWeight: 750, color: '#0f172a', fontSize: '0.92rem' }}>
+                    Membership: {subInfo.isPremium ? `${subInfo.label} (Active)` : 'Free Tier'}
+                  </div>
+                  <small style={{ color: '#64748b', fontSize: '0.78rem' }}>
+                    {subInfo.isPremium ? `Validity remaining: ${subInfo.validityText} (Expires ${subInfo.validUntilFormatted})` : '9 premium AI modules locked'}
+                  </small>
+                </div>
+              </div>
+
+              <Link to="/premium" className={subInfo.isPremium ? 'btn-ghost' : 'btn-primary'} style={{ fontSize: '0.82rem', padding: '0.5rem 0.9rem', textDecoration: 'none' }}>
+                {subInfo.isPremium ? 'Manage' : 'Upgrade'}
+              </Link>
+            </div>
+          )}
           {user?.role !== 'wellwisher' && (
             <div className="feature-item" style={{ alignItems: 'center' }}>
               <div className="feature-item-icon" style={{ background: 'rgba(18,59,110,0.14)', color: '#123b6e' }}><IoKeyOutline /></div>

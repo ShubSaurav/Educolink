@@ -15,6 +15,7 @@ import {
 import FlipCardTimer from '../FlipCardTimer';
 import { useAuth } from '../../context/AuthContext';
 import { API_BASE_URL, getMessages, submitLearnerSos, initiateCall } from '../../services/api';
+import { getSubscriptionValidity } from '../../utils/subscription';
 
 export default function Header({ onToggleSidebar, isSidebarOpen }) {
   const navigate = useNavigate();
@@ -502,16 +503,32 @@ export default function Header({ onToggleSidebar, isSidebarOpen }) {
           </div>
         )}
 
-        {token && user?.role !== 'wellwisher' && (
-          <button
-            className={`header-premium-btn ${user?.isPremium ? 'active' : ''}`}
-            onClick={() => navigate('/premium')}
-            title={user?.isPremium ? 'Premium Active (Manage)' : 'Upgrade to Premium (₹199/mo or ₹2999/yr)'}
-          >
-            <IoSparklesOutline />
-            <span>{user?.isPremium ? 'Premium' : 'Upgrade'}</span>
-          </button>
-        )}
+        {token && user?.role !== 'wellwisher' && (() => {
+          const subInfo = getSubscriptionValidity(user);
+          return (
+            <button
+              className={`header-premium-btn ${subInfo.isPremium ? 'active' : 'free'}`}
+              onClick={() => navigate('/premium')}
+              title={
+                subInfo.isPremium
+                  ? `${subInfo.label}: ${subInfo.validityText} (Expires ${subInfo.validUntilFormatted})`
+                  : 'Upgrade to EducoLink Premium (₹199/mo or ₹2999/yr)'
+              }
+            >
+              <IoSparklesOutline className={subInfo.isPremium ? 'premium-sparkle-active' : ''} />
+              <span className="header-premium-label">
+                {subInfo.isPremium ? (
+                  <>
+                    <span className="premium-tag-title">Premium</span>
+                    <span className="header-validity-pill">{subInfo.validityText}</span>
+                  </>
+                ) : (
+                  <span>Upgrade to Pro</span>
+                )}
+              </span>
+            </button>
+          );
+        })()}
 
         <button
           className="auth-action-btn"
@@ -520,7 +537,14 @@ export default function Header({ onToggleSidebar, isSidebarOpen }) {
         >
           {token ? 'Logout' : 'Login'}
         </button>
-        <div className="header-avatar" title="Profile">
+        <div
+          className="header-avatar"
+          title="Profile & Settings"
+          onClick={() => navigate('/profile')}
+          style={{ cursor: 'pointer' }}
+          role="button"
+          tabIndex={0}
+        >
           {userInitial}
         </div>
         </div>
