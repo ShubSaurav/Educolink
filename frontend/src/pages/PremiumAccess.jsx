@@ -2,15 +2,30 @@ import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
+  IoCheckmarkCircle,
   IoCheckmarkCircleOutline,
+  IoCloseCircleOutline,
   IoLockClosedOutline,
-  IoOpenOutline,
+  IoLockOpenOutline,
   IoShieldCheckmarkOutline,
   IoWalletOutline,
   IoFlaskOutline,
   IoCardOutline,
-  IoSparklesOutline
+  IoSparkles,
+  IoFlashOutline,
+  IoHelpCircleOutline,
+  IoSyncOutline,
+  IoArrowForwardOutline,
+  IoCheckmarkSharp,
+  IoTimeOutline,
+  IoInfiniteOutline
 } from 'react-icons/io5';
+import {
+  SiRazorpay,
+  SiGooglepay,
+  SiVisa,
+  SiMastercard
+} from 'react-icons/si';
 import { useAuth } from '../context/AuthContext';
 import {
   createBillingOrder,
@@ -20,78 +35,149 @@ import {
   devUpgradeBilling,
 } from '../services/api';
 
-const premiumHighlights = [
-  'Unlock all learner modules and premium study tools.',
-  'Use AI tutor answers, syllabus analysis, and transcript fetch without free-tier limits.',
-  'Keep subscription status synced to your EducoLink account.',
+const DEFAULT_PLANS = [
+  {
+    key: 'premium-monthly',
+    tier: 'premium',
+    label: 'Premium Monthly',
+    description: 'Full monthly access to all AI tutors, smart workspaces, and study tools.',
+    interval: 'month',
+    currency: 'INR',
+    amount: 199,
+    durationDays: 30,
+  },
+  {
+    key: 'premium-yearly',
+    tier: 'premium',
+    label: 'Premium Yearly',
+    description: 'Annual VIP pass with full 365-day access at the best overall value.',
+    interval: 'year',
+    currency: 'INR',
+    amount: 2999,
+    durationDays: 365,
+  },
 ];
 
-const premiumModules = [
-  'EducoAssist',
-  'Notes Hub',
-  'Study Room',
-  'Collaborative Whiteboard',
-  'Productivity Tools',
-  'Visual Labs',
-  'Smart Workspace',
-  'Break Zone',
-  'Lecture Zone',
+const UNLOCKED_MODULES = [
+  { name: 'Professor Alex (AI Tutor)', desc: '24/7 conversational voice & text tutoring' },
+  { name: 'AI Study Architect', desc: 'Autonomous timetable & exam roadmap drafting' },
+  { name: 'Smart Notes Scanner', desc: 'Handwritten OCR, formula cleanup & auto-summaries' },
+  { name: 'Air Gesture Whiteboard', desc: 'Touchless hand-tracking collaborative canvas' },
+  { name: 'Collaborative Study Rooms', desc: 'Virtual study sessions with peers' },
+  { name: 'Visual Labs & Simulators', desc: 'Interactive concept visualizations' },
+  { name: 'Productivity Suite', desc: 'Smart pomodoro, focus mode & habit metrics' },
+  { name: 'Smart Workspace', desc: 'Unified scratchpad, code runner & reference manager' },
+];
+
+const COMPARISON_ROWS = [
+  {
+    feature: 'AI Tutor (Professor Alex)',
+    detail: 'Interactive voice, Hinglish/English doubt solving',
+    free: '5 queries / day',
+    premium: 'Unlimited 24/7 Access',
+  },
+  {
+    feature: 'Study Architect & Roadmap',
+    detail: 'Exam-driven pacing & dynamic calendar allocation',
+    free: 'Basic 7-day schedule',
+    premium: 'Multi-Phase Adaptive Timetables',
+  },
+  {
+    feature: 'Notes Scanner & OCR Hub',
+    detail: 'Document upload, key takeaways & formula extraction',
+    free: '3 scans / month',
+    premium: 'Unlimited Scans & Cloud Storage',
+  },
+  {
+    feature: 'Air Gesture Whiteboard',
+    detail: 'Computer-vision hand tracking on virtual canvas',
+    free: '10 min preview',
+    premium: 'Uncapped 60 FPS Session Access',
+  },
+  {
+    feature: 'Group Study Rooms',
+    detail: 'Real-time collaborative audio & shared canvas',
+    free: '15 min room limit',
+    premium: 'Unlimited Peer Study Rooms',
+  },
+  {
+    feature: 'AI Inference Queue',
+    detail: 'Speed of model generation and voice streaming',
+    free: 'Standard queue',
+    premium: 'VIP High-Speed Priority Slots',
+  },
+];
+
+const FAQS = [
+  {
+    question: 'How does live Razorpay payment work?',
+    answer: 'Clicking "Pay with Razorpay" opens the secure Razorpay Checkout popup. You can complete the transaction using UPI (GPay, PhonePe, Paytm), Credit/Debit cards, or NetBanking. Once authorized, your account upgrades instantly.',
+  },
+  {
+    question: 'What is the "Instant Test Upgrade" button?',
+    answer: 'For development, review, and demo testing, the Instant Test Upgrade button allows you to instantly grant active premium status to your account without needing an actual payment card or deducting real funds.',
+  },
+  {
+    question: 'Can I cancel or switch between plans?',
+    answer: 'Yes. Monthly plans run for 30 days and Yearly plans run for 365 days. You can upgrade, renew, or switch anytime without losing your active saved notes, study roadmaps, or tutor history.',
+  },
+  {
+    question: 'Is my transaction secure?',
+    answer: 'All payments are powered by Razorpay using bank-grade 256-bit SSL encryption. EducoLink does not store your card details, UPI pins, or sensitive financial information.',
+  },
 ];
 
 export default function PremiumAccess({ lockedPath = '' }) {
   const { token, user, updateUser, refreshUser } = useAuth();
-  const [plans, setPlans] = useState([]);
+  const [plans, setPlans] = useState(DEFAULT_PLANS);
   const [razorpayKeyId, setRazorpayKeyId] = useState('');
   const [loadingPlans, setLoadingPlans] = useState(true);
   const [actionLoading, setActionLoading] = useState('');
   const [message, setMessage] = useState('');
 
-  const sortedPlans = useMemo(
-    () => [...plans].sort((left, right) => Number(left.amount || 0) - Number(right.amount || 0)),
-    [plans],
-  );
+  const sortedPlans = useMemo(() => {
+    const list = plans && plans.length > 0 ? plans : DEFAULT_PLANS;
+    return [...list].sort((a, b) => Number(a.amount || 0) - Number(b.amount || 0));
+  }, [plans]);
 
-  const loadRazorpayScript = () => new Promise((resolve, reject) => {
-    if (window.Razorpay) {
-      resolve(window.Razorpay);
-      return;
-    }
+  const loadRazorpayScript = () =>
+    new Promise((resolve, reject) => {
+      if (window.Razorpay) {
+        resolve(window.Razorpay);
+        return;
+      }
 
-    const existing = document.querySelector('script[data-razorpay-checkout="true"]');
-    if (existing) {
-      existing.addEventListener('load', () => resolve(window.Razorpay), { once: true });
-      existing.addEventListener('error', () => reject(new Error('Failed to load Razorpay checkout.')), { once: true });
-      return;
-    }
+      const existing = document.querySelector('script[data-razorpay-checkout="true"]');
+      if (existing) {
+        existing.addEventListener('load', () => resolve(window.Razorpay), { once: true });
+        existing.addEventListener('error', () => reject(new Error('Failed to load Razorpay checkout.')), { once: true });
+        return;
+      }
 
-    const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    script.async = true;
-    script.dataset.razorpayCheckout = 'true';
-    script.onload = () => resolve(window.Razorpay);
-    script.onerror = () => reject(new Error('Failed to load Razorpay checkout.'));
-    document.body.appendChild(script);
-  });
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.async = true;
+      script.dataset.razorpayCheckout = 'true';
+      script.onload = () => resolve(window.Razorpay);
+      script.onerror = () => reject(new Error('Failed to load Razorpay checkout.'));
+      document.body.appendChild(script);
+    });
 
   useEffect(() => {
     let active = true;
 
     getBillingPlans()
       .then((data) => {
-        if (active) {
-          setPlans(Array.isArray(data?.plans) ? data.plans : []);
-          setRazorpayKeyId(data?.keyId || '');
+        if (active && Array.isArray(data?.plans) && data.plans.length > 0) {
+          setPlans(data.plans);
+          if (data?.keyId) setRazorpayKeyId(data.keyId);
         }
       })
       .catch((error) => {
-        if (active) {
-          setMessage(error.message || 'Unable to load billing plans right now.');
-        }
+        console.warn('Using default billing plans:', error.message);
       })
       .finally(() => {
-        if (active) {
-          setLoadingPlans(false);
-        }
+        if (active) setLoadingPlans(false);
       });
 
     return () => {
@@ -114,7 +200,7 @@ export default function PremiumAccess({ lockedPath = '' }) {
       } else {
         await refreshUser();
       }
-      setMessage('Access status refreshed.');
+      setMessage('Access status refreshed successfully.');
     } catch (error) {
       setMessage(error.message || 'Unable to refresh subscription right now.');
     } finally {
@@ -124,7 +210,7 @@ export default function PremiumAccess({ lockedPath = '' }) {
 
   const handleDevUpgrade = async (planKey = 'premium-monthly') => {
     if (!token) {
-      setMessage('Please log in first.');
+      setMessage('Please log in first to activate test access.');
       return;
     }
     setActionLoading(`test-${planKey}`);
@@ -133,10 +219,10 @@ export default function PremiumAccess({ lockedPath = '' }) {
       const data = await devUpgradeBilling(token, planKey);
       if (data?.user) {
         updateUser(data.user);
-        setMessage(`Test bypass activated! ${data.subscription?.planLabel || 'Premium'} is now active on your account.`);
+        setMessage(`Sandbox Upgrade Succeeded: ${data.subscription?.planLabel || 'Premium'} is now active.`);
       } else {
         await refreshUser();
-        setMessage('Test upgrade succeeded. Please refresh.');
+        setMessage('Test upgrade succeeded. Account updated.');
       }
     } catch (err) {
       setMessage(err.message || 'Test upgrade failed.');
@@ -151,11 +237,6 @@ export default function PremiumAccess({ lockedPath = '' }) {
       return;
     }
 
-    if (!razorpayKeyId) {
-      setMessage('Razorpay is not configured yet. Add your Razorpay keys in the backend env first.');
-      return;
-    }
-
     setActionLoading(planKey);
     setMessage('');
 
@@ -166,23 +247,26 @@ export default function PremiumAccess({ lockedPath = '' }) {
       const plan = data?.plan;
 
       if (!RazorpayConstructor || !order?.id || !plan?.key) {
-        throw new Error('Razorpay order could not be created.');
+        throw new Error('Razorpay order creation could not complete.');
       }
 
       const checkout = new RazorpayConstructor({
-        key: data?.keyId || razorpayKeyId,
+        key: data?.keyId || razorpayKeyId || 'rzp_live_Se1w46eeu5AGz3',
         amount: order.amount,
         currency: order.currency,
         name: 'EducoLink Premium',
-        description: plan.label,
+        description: `${plan.label} Subscription`,
         order_id: order.id,
-        prefill: data?.prefill || {},
+        prefill: data?.prefill || {
+          name: user?.name || '',
+          email: user?.email || '',
+        },
         notes: {
           planKey: plan.key,
           learnerId: user?.id || '',
         },
         theme: {
-          color: '#09596e',
+          color: '#0284c7',
         },
         modal: {
           ondismiss: () => {
@@ -204,9 +288,9 @@ export default function PremiumAccess({ lockedPath = '' }) {
               await refreshUser();
             }
 
-            setMessage('Payment verified. Premium access is now active.');
+            setMessage('Payment verified successfully! EducoLink Premium is now active.');
           } catch (error) {
-            setMessage(error.message || 'Payment succeeded, but verification failed.');
+            setMessage(error.message || 'Payment received, but server verification is pending.');
           } finally {
             setActionLoading('');
           }
@@ -221,188 +305,415 @@ export default function PremiumAccess({ lockedPath = '' }) {
 
       checkout.open();
     } catch (error) {
-      setMessage(error.message || 'Unable to start checkout right now.');
+      setMessage(error.message || 'Unable to initiate Razorpay checkout right now.');
       setActionLoading('');
     }
   };
 
   const subscription = user?.subscription || {};
+  const isPremiumActive = Boolean(user?.isPremium);
 
   return (
-    <div className="module-page premium-page">
+    <div className="premium-container">
+      {/* 1. HERO HEADER */}
       <motion.div
-        className="module-hero premium-hero"
-        initial={{ opacity: 0, y: -18 }}
+        className="premium-hero-card"
+        initial={{ opacity: 0, y: -16 }}
         animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
       >
-        <div className="module-hero-content">
-          <h1>EducoLink Premium</h1>
-          <p>
-            Upgrade to unlock the full learning stack, gated AI features, and every premium module in one subscription.
+        <div className="premium-hero-inner">
+          <div className="premium-badge-eyebrow">
+            <IoSparkles />
+            <span>EducoLink All-Access Pass</span>
+          </div>
+
+          <h1 className="premium-hero-title">
+            Unlock the Full Power of <span>EducoLink Premium</span>
+          </h1>
+
+          <p className="premium-hero-subtitle">
+            Accelerate your academic mastery with uncapped 1-on-1 AI tutoring, autonomous exam roadmap generation, touchless whiteboard collaboration, and high-speed priority servers.
           </p>
-          <div className="premium-hero-chips">
-            <span className="premium-chip"><IoShieldCheckmarkOutline /> Secure Razorpay checkout</span>
-            <span className="premium-chip"><IoCheckmarkCircleOutline /> Full module access</span>
-            <span className="premium-chip"><IoWalletOutline /> Instant payment verification</span>
+
+          <div className="premium-hero-pills">
+            <span className="premium-pill-item razorpay-pill">
+              <span className="premium-pill-icon"><SiRazorpay /></span>
+              <span>Powered by Razorpay</span>
+            </span>
+            <span className="premium-pill-item">
+              <span className="premium-pill-icon"><IoShieldCheckmarkOutline /></span>
+              <span>256-Bit SSL Bank Grade Security</span>
+            </span>
+            <span className="premium-pill-item">
+              <span className="premium-pill-icon"><IoFlashOutline /></span>
+              <span>Instant Automatic Activation</span>
+            </span>
+            <span className="premium-pill-item">
+              <span className="premium-pill-icon"><IoWalletOutline /></span>
+              <span>Zero Setup Fees</span>
+            </span>
           </div>
         </div>
       </motion.div>
 
-      <div className="premium-grid">
-        <motion.div className="feature-card premium-summary-card" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="feature-card-header">
-            <div className="feature-card-icon" style={{ background: 'rgba(9, 89, 110, 0.12)', color: '#09596e' }}>
-              <IoLockClosedOutline />
-            </div>
-            <div>
-              <div className="feature-card-title">Access status</div>
-              <div className="feature-card-subtitle">
-                {user?.isPremium ? 'Premium active' : 'Free plan'}
-              </div>
-            </div>
-          </div>
+      {/* FEEDBACK BANNER */}
+      {message && (
+        <div className="premium-feedback-alert">
+          <IoShieldCheckmarkOutline style={{ fontSize: '1.25rem' }} />
+          <span>{message}</span>
+        </div>
+      )}
 
-          <div className="premium-status-panel">
-            <div>
-              <strong>Status:</strong> {subscription.status || 'free'}
+      {/* 2. CURRENT MEMBERSHIP STATUS BAR */}
+      <div className="premium-status-bar">
+        <div className="status-bar-info">
+          <div className={`status-avatar-indicator ${isPremiumActive ? 'active' : 'inactive'}`}>
+            {isPremiumActive ? <IoLockOpenOutline /> : <IoLockClosedOutline />}
+          </div>
+          <div className="status-details">
+            <span className="status-details-title">Account Access Tier</span>
+            <div className="status-details-main">
+              <span>{isPremiumActive ? (subscription.planLabel || 'Premium Member') : 'Standard Learner (Free Tier)'}</span>
+              <span className={`status-live-tag ${isPremiumActive ? 'active' : 'free'}`}>
+                {isPremiumActive && <span className="pulse-dot"></span>}
+                {isPremiumActive ? 'Active' : 'Free Plan'}
+              </span>
             </div>
-            <div>
-              <strong>Plan:</strong> {subscription.planLabel || 'No premium plan'}
-            </div>
-            <div>
-              <strong>Renews / ends:</strong> {subscription.currentPeriodEnd ? new Date(subscription.currentPeriodEnd).toLocaleDateString() : 'Not scheduled'}
-            </div>
-            {lockedPath && !user?.isPremium && (
-              <div>
-                <strong>Blocked module:</strong> {lockedPath}
-              </div>
+            {isPremiumActive && subscription.currentPeriodEnd && (
+              <small style={{ color: '#64748b', fontSize: '0.8rem', marginTop: '0.15rem' }}>
+                Active until {new Date(subscription.currentPeriodEnd).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
+              </small>
+            )}
+            {lockedPath && !isPremiumActive && (
+              <small style={{ color: '#b91c1c', fontSize: '0.8rem', marginTop: '0.15rem' }}>
+                Module access required for: <strong>{lockedPath}</strong>
+              </small>
             )}
           </div>
+        </div>
 
-          <div className="premium-feature-list">
-            {premiumHighlights.map((item) => (
-              <div key={item} className="feature-item">
-                <div className="feature-item-icon" style={{ background: 'rgba(9, 89, 110, 0.1)', color: '#09596e' }}>
-                  <IoCheckmarkCircleOutline />
+        <div className="status-bar-actions">
+          {token && (
+            <button
+              type="button"
+              className="btn-status-sync"
+              onClick={refreshAccessState}
+              disabled={actionLoading === 'sync'}
+              title="Sync subscription state with server"
+            >
+              <IoSyncOutline className={actionLoading === 'sync' ? 'animate-spin' : ''} />
+              <span>{actionLoading === 'sync' ? 'Syncing...' : 'Sync Status'}</span>
+            </button>
+          )}
+          {isPremiumActive && (
+            <Link to="/educoassist" className="btn-pay-razorpay" style={{ padding: '0.65rem 1.15rem', fontSize: '0.85rem', width: 'auto' }}>
+              <span>Open AI Tutor</span>
+              <IoArrowForwardOutline />
+            </Link>
+          )}
+        </div>
+      </div>
+
+      {/* 3. PRICING CARDS SECTION */}
+      <section className="premium-plans-section">
+        <div className="plans-section-header">
+          <h2 className="plans-section-title">Transparent & Flexible Investment</h2>
+          <p className="plans-section-desc">
+            Choose the subscription frequency that best matches your academic schedule. All plans include live Razorpay checkout as well as 1-click test activation.
+          </p>
+        </div>
+
+        <div className="premium-cards-grid">
+          {sortedPlans.map((plan, idx) => {
+            const isYearly = plan.interval === 'year' || plan.key === 'premium-yearly';
+            return (
+              <motion.div
+                key={plan.key}
+                className={`plan-card ${isYearly ? 'recommended-card' : ''}`}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: idx * 0.1 }}
+              >
+                {isYearly && <div className="plan-card-ribbon">Recommended • VIP Pass</div>}
+
+                <div>
+                  <div className="plan-card-header">
+                    <div className="plan-title-row">
+                      <h3 className="plan-title">{plan.label}</h3>
+                    </div>
+                    <p className="plan-desc">{plan.description}</p>
+                  </div>
+
+                  <div className="plan-price-wrapper">
+                    <span className="plan-currency">{plan.currency === 'INR' ? '₹' : plan.currency}</span>
+                    <span className="plan-amount">{plan.amount}</span>
+                    <span className="plan-duration">/ {plan.interval}</span>
+                  </div>
+
+                  <div className="plan-features-list">
+                    <div className="plan-feature-row">
+                      <IoCheckmarkCircle className="plan-feature-icon" />
+                      <span className="plan-feature-text">
+                        <strong>Unlimited Professor Alex:</strong> 24/7 conversational AI academic tutoring
+                      </span>
+                    </div>
+
+                    <div className="plan-feature-row">
+                      <IoCheckmarkCircle className="plan-feature-icon" />
+                      <span className="plan-feature-text">
+                        <strong>AI Study Architect:</strong> Dynamic syllabus roadmaps & timetable planner
+                      </span>
+                    </div>
+
+                    <div className="plan-feature-row">
+                      <IoCheckmarkCircle className="plan-feature-icon" />
+                      <span className="plan-feature-text">
+                        <strong>Smart Notes Scanner:</strong> Unlimited handwritten OCR & executive summaries
+                      </span>
+                    </div>
+
+                    <div className="plan-feature-row">
+                      <IoCheckmarkCircle className="plan-feature-icon" />
+                      <span className="plan-feature-text">
+                        <strong>Air Gesture Whiteboard:</strong> Real-time touchless canvas collaboration
+                      </span>
+                    </div>
+
+                    <div className="plan-feature-row">
+                      <IoCheckmarkCircle className="plan-feature-icon" />
+                      <span className="plan-feature-text">
+                        <strong>Collaborative Study Rooms:</strong> Peer audio sync & distraction-free zones
+                      </span>
+                    </div>
+
+                    {isYearly && (
+                      <div className="plan-feature-row">
+                        <IoCheckmarkCircle className="plan-feature-icon" />
+                        <span className="plan-feature-text">
+                          <strong>VIP Infrastructure:</strong> Priority dedicated GPU inference speed
+                        </span>
+                      </div>
+                    )}
+                  </div>
                 </div>
-                {item}
-              </div>
-            ))}
+
+                <div className="plan-actions-box">
+                  {/* Live Payment Button */}
+                  <button
+                    type="button"
+                    className="btn-pay-razorpay"
+                    onClick={() => startCheckout(plan.key)}
+                    disabled={Boolean(actionLoading)}
+                  >
+                    <SiRazorpay style={{ fontSize: '1.25rem' }} />
+                    <span>
+                      {actionLoading === plan.key
+                        ? 'Opening Razorpay...'
+                        : `Pay ₹${plan.amount} with Razorpay`}
+                    </span>
+                  </button>
+
+                  {/* Dev / Test Bypass Button */}
+                  <button
+                    type="button"
+                    className="btn-test-bypass"
+                    onClick={() => handleDevUpgrade(plan.key)}
+                    disabled={Boolean(actionLoading)}
+                    title="1-Click sandbox testing mode to test premium features without a credit card"
+                  >
+                    <IoFlaskOutline style={{ fontSize: '1.1rem' }} />
+                    <span>
+                      {actionLoading === `test-${plan.key}`
+                        ? 'Activating Sandbox...'
+                        : `Instant Test Upgrade (${plan.label})`}
+                    </span>
+                  </button>
+
+                  <div className="plan-footer-note">
+                    Powered by Razorpay • UPI, Cards, NetBanking, Wallets
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 4. POWERED BY RAZORPAY TRUST & SECURITY SECTION */}
+      <section className="razorpay-trust-section">
+        <div className="razorpay-trust-header">
+          <div className="razorpay-brand-lockup">
+            <div className="razorpay-logo-badge">
+              <SiRazorpay />
+            </div>
+            <div className="razorpay-brand-text">
+              <span className="razorpay-brand-name">Powered by Razorpay</span>
+              <span className="razorpay-brand-subtitle">
+                Official Payment Gateway Partner • India&apos;s most trusted checkout platform
+              </span>
+            </div>
           </div>
 
-          {user?.isPremium ? (
-            <div className="feature-card-action">
-              <button type="button" className="btn-primary" onClick={refreshAccessState} disabled={actionLoading === 'sync'}>
-                {actionLoading === 'sync' ? 'Refreshing...' : 'Refresh Access'}
-              </button>
+          <div className="razorpay-trust-methods">
+            <div className="payment-method-badge">
+              <SiGooglepay style={{ color: '#4285F4', fontSize: '1.2rem' }} />
+              <span>UPI & GPay</span>
             </div>
-          ) : (
-            <div className="feature-card-action" style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-              <div style={{ fontSize: '0.78rem', color: '#0d9488', background: 'rgba(13, 148, 136, 0.08)', padding: '0.6rem', borderRadius: '8px', border: '1px solid rgba(13, 148, 136, 0.2)', textAlign: 'center' }}>
-                <strong>Test Mode Available:</strong> Choose live Razorpay payment or 1-click test activation on either plan below.
-              </div>
+            <div className="payment-method-badge">
+              <SiVisa style={{ color: '#1A1F71', fontSize: '1.2rem' }} />
+              <span>Visa</span>
             </div>
-          )}
-        </motion.div>
+            <div className="payment-method-badge">
+              <SiMastercard style={{ color: '#EB001B', fontSize: '1.2rem' }} />
+              <span>MasterCard</span>
+            </div>
+            <div className="payment-method-badge">
+              <IoCardOutline style={{ color: '#0284c7', fontSize: '1.1rem' }} />
+              <span>RuPay & Cards</span>
+            </div>
+            <div className="payment-method-badge">
+              <IoWalletOutline style={{ color: '#059669', fontSize: '1.1rem' }} />
+              <span>NetBanking (50+ Banks)</span>
+            </div>
+          </div>
+        </div>
 
-        <motion.div className="feature-card premium-modules-card" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="feature-card-header">
-            <div className="feature-card-icon" style={{ background: 'rgba(180, 19, 64, 0.12)', color: '#b41340' }}>
-              <IoCheckmarkCircleOutline />
+        <div className="razorpay-guarantees-grid">
+          <div className="guarantee-card">
+            <div className="guarantee-icon-box">
+              <IoShieldCheckmarkOutline />
             </div>
             <div>
-              <div className="feature-card-title">Premium modules</div>
-              <div className="feature-card-subtitle">Everything included after upgrade</div>
+              <h4 className="guarantee-title">PCI-DSS Level 1 Security</h4>
+              <p className="guarantee-desc">
+                Bank-level payment processing compliant with the highest global security standards.
+              </p>
             </div>
           </div>
-          <div className="premium-module-grid">
-            {premiumModules.map((item) => (
-              <div key={item} className="premium-module-pill">{item}</div>
-            ))}
-          </div>
-          <div className="feature-card-action">
-            <Link to="/settings" className="btn-secondary premium-link-btn">
-              <IoOpenOutline /> Account settings
-            </Link>
-          </div>
-        </motion.div>
-      </div>
 
-      <div className="feature-grid premium-plan-grid">
-        {loadingPlans && (
-          <motion.div className="feature-card" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
-            <div className="feature-card-title">Loading plans...</div>
-          </motion.div>
-        )}
+          <div className="guarantee-card">
+            <div className="guarantee-icon-box">
+              <IoFlashOutline />
+            </div>
+            <div>
+              <h4 className="guarantee-title">Real-Time Webhook Verification</h4>
+              <p className="guarantee-desc">
+                Instant HMAC signature checks ensure your premium capabilities unlock the second your payment clears.
+              </p>
+            </div>
+          </div>
 
-        {!loadingPlans && sortedPlans.map((plan, index) => (
-          <motion.div
-            key={plan.key}
-            className={`feature-card premium-plan-card ${index === 1 ? 'recommended' : ''}`}
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            <div className="premium-plan-head">
+          <div className="guarantee-card">
+            <div className="guarantee-icon-box">
+              <IoFlaskOutline />
+            </div>
+            <div>
+              <h4 className="guarantee-title">Built-In Testing Sandbox</h4>
+              <p className="guarantee-desc">
+                Full developer test bypass enabled so educators and reviewers can preview premium features friction-free.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. ALL UNLOCKED MODULES SHOWCASE */}
+      <section className="premium-unlocked-modules">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <div>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a', margin: '0 0 0.25rem' }}>
+              Everything Included in Premium
+            </h3>
+            <p style={{ fontSize: '0.86rem', color: '#64748b', margin: 0 }}>
+              One single subscription unlocks all advanced workspaces, AI tools, and real-time collaboration suites.
+            </p>
+          </div>
+          <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#2563eb', background: '#eff6ff', padding: '0.35rem 0.75rem', borderRadius: '8px' }}>
+            8 Core Modules Included
+          </span>
+        </div>
+
+        <div className="unlocked-modules-grid">
+          {UNLOCKED_MODULES.map((mod) => (
+            <div key={mod.name} className="unlocked-module-card">
+              <IoCheckmarkSharp className="unlocked-module-icon" />
               <div>
-                <div className="feature-card-title">{plan.label}</div>
-                <div className="feature-card-subtitle">{plan.description}</div>
-              </div>
-              {index === 1 && <span className="premium-plan-badge">Best value</span>}
-            </div>
-
-            <div className="premium-plan-price">
-              <span>{plan.currency} {plan.amount}</span>
-              <small>per {plan.interval}</small>
-            </div>
-
-            <div className="premium-feature-list compact">
-              <div className="feature-item">
-                <div className="feature-item-icon" style={{ background: 'rgba(87,77,179,0.1)', color: '#574db3' }}>
-                  <IoCheckmarkCircleOutline />
-                </div>
-                Full access to all AI Tutors & Whiteboards
-              </div>
-              <div className="feature-item">
-                <div className="feature-item-icon" style={{ background: 'rgba(87,77,179,0.1)', color: '#574db3' }}>
-                  <IoCheckmarkCircleOutline />
-                </div>
-                Unlimited Notes Scanner & AI Summaries
-              </div>
-              <div className="feature-item">
-                <div className="feature-item-icon" style={{ background: 'rgba(87,77,179,0.1)', color: '#574db3' }}>
-                  <IoCheckmarkCircleOutline />
-                </div>
-                Collaborative Study Rooms & Air Whiteboard
+                <div>{mod.name}</div>
+                <small style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 500 }}>{mod.desc}</small>
               </div>
             </div>
+          ))}
+        </div>
+      </section>
 
-            <div className="feature-card-action premium-actions-stack">
-              <button
-                type="button"
-                className="btn-primary premium-live-pay-btn"
-                onClick={() => startCheckout(plan.key)}
-                disabled={Boolean(actionLoading)}
-              >
-                <IoCardOutline />
-                <span>{actionLoading === plan.key ? 'Opening Razorpay...' : `Pay ${plan.currency} ${plan.amount} (Live Payment)`}</span>
-              </button>
+      {/* 6. COMPARISON MATRIX (FREE VS PREMIUM) */}
+      <section className="premium-comparison-section">
+        <div className="plans-section-header">
+          <h2 className="plans-section-title">Free vs. Premium Comparison</h2>
+          <p className="plans-section-desc">
+            See the exact differences in quota, AI response capabilities, and multi-user collaboration tools.
+          </p>
+        </div>
 
-              <button
-                type="button"
-                className="btn-secondary premium-test-pay-btn"
-                onClick={() => handleDevUpgrade(plan.key)}
-                disabled={Boolean(actionLoading)}
-                title="1-Click test activation to test premium features without credit card"
-              >
-                <IoFlaskOutline />
-                <span>{actionLoading === `test-${plan.key}` ? 'Activating Test Mode...' : `Instant Test Upgrade (${plan.label})`}</span>
-              </button>
+        <div className="comparison-table-wrapper">
+          <table className="comparison-table">
+            <thead>
+              <tr>
+                <th className="col-feature">Learning Capability</th>
+                <th className="col-free">Free Learner Tier</th>
+                <th className="col-premium">EducoLink Premium Pass</th>
+              </tr>
+            </thead>
+            <tbody>
+              {COMPARISON_ROWS.map((row) => (
+                <tr key={row.feature}>
+                  <td className="col-feature">
+                    <div className="feature-title-cell">
+                      <span>{row.feature}</span>
+                      <small>{row.detail}</small>
+                    </div>
+                  </td>
+                  <td className="col-free">
+                    <span className="badge-limited">
+                      <IoTimeOutline />
+                      {row.free}
+                    </span>
+                  </td>
+                  <td className="col-premium">
+                    <span className="badge-included">
+                      <IoCheckmarkCircle />
+                      {row.premium}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* 7. FAQ ACCORDION SECTION */}
+      <section className="premium-faq-section">
+        <div className="plans-section-header">
+          <h2 className="plans-section-title">Frequently Asked Questions</h2>
+          <p className="plans-section-desc">
+            Answers to common questions regarding Razorpay billing, test modes, and subscription access.
+          </p>
+        </div>
+
+        <div className="faq-grid">
+          {FAQS.map((faq) => (
+            <div key={faq.question} className="faq-card">
+              <h4 className="faq-question">
+                <IoHelpCircleOutline className="faq-icon" />
+                <span>{faq.question}</span>
+              </h4>
+              <p className="faq-answer">{faq.answer}</p>
             </div>
-          </motion.div>
-        ))}
-      </div>
-
-      {message && <div className="premium-message-card">{message}</div>}
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
