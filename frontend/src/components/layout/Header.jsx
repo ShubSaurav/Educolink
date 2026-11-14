@@ -102,10 +102,17 @@ export default function Header({ onToggleSidebar, isSidebarOpen }) {
   };
 
   const handleInitiateCall = async () => {
-    const phoneNumber = callPhoneNumber.trim();
+    let phoneNumber = callPhoneNumber.trim().replace(/[\s-()]/g, '');
     if (!phoneNumber) {
       setCallMsg('Please enter a phone number.');
       return;
+    }
+    if (!phoneNumber.startsWith('+')) {
+      if (/^\d{10}$/.test(phoneNumber)) {
+        phoneNumber = `+91${phoneNumber}`;
+      } else {
+        phoneNumber = `+${phoneNumber}`;
+      }
     }
     if (!token || !user?.id) {
       setCallMsg('Not authenticated.');
@@ -121,7 +128,7 @@ export default function Header({ onToggleSidebar, isSidebarOpen }) {
         learnerPhoneNumber: phoneNumber,
       });
 
-      setCallMsg(`Call initiated! Execution ID: ${result.executionSid}`);
+      setCallMsg(`Call placed to ${phoneNumber}! Ringing...`);
       setCallPhoneNumber('');
 
       // Clear message after 4 seconds
@@ -130,7 +137,7 @@ export default function Header({ onToggleSidebar, isSidebarOpen }) {
         setShowCallCard(false);
       }, 4000);
     } catch (err) {
-      setCallMsg(`Call failed: ${err.message}`);
+      setCallMsg(err.message || 'Call failed.');
     } finally {
       setCallLoading(false);
     }
@@ -416,6 +423,26 @@ export default function Header({ onToggleSidebar, isSidebarOpen }) {
                   <button type="button" className="search-card-close" onClick={() => setShowCallCard(false)} aria-label="Close Call"><IoCloseOutline /></button>
                 </div>
                 <p className="call-popup-hint">Enter phone number to call</p>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.5rem' }}>
+                  <button
+                    type="button"
+                    onClick={() => setCallPhoneNumber('+917870099934')}
+                    style={{
+                      border: '1px solid #bfdbfe',
+                      background: '#eff6ff',
+                      color: '#1d4ed8',
+                      borderRadius: '6px',
+                      padding: '0.2rem 0.5rem',
+                      fontSize: '0.72rem',
+                      fontWeight: 650,
+                      cursor: 'pointer'
+                    }}
+                    title="Click to fill verified recipient number"
+                  >
+                    +917870099934
+                  </button>
+                  <span style={{ fontSize: '0.68rem', color: '#64748b' }}>(Verified)</span>
+                </div>
                 <input
                   type="tel"
                   className="call-popup-input"
@@ -425,7 +452,7 @@ export default function Header({ onToggleSidebar, isSidebarOpen }) {
                   onKeyDown={(e) => { if (e.key === 'Enter') handleInitiateCall(); }}
                 />
                 {callMsg && (
-                  <div className={`call-popup-msg ${callMsg.includes('initiated') ? 'success' : 'error'}`}>{callMsg}</div>
+                  <div className={`call-popup-msg ${callMsg.includes('placed') || callMsg.includes('initiated') ? 'success' : 'error'}`}>{callMsg}</div>
                 )}
                 <button
                   type="button"
