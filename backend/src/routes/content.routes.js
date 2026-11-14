@@ -68,6 +68,36 @@ function formatAssistAnswer(answer = '') {
     return 'No response generated.';
   }
 
+  // Remove cheesy typical AI emojis
+  text = text.replace(/[✅📌🎯📦🧠💡🚀⚠️🤖✨🔥👉]/g, '');
+
+  // Clean up broken table separator lines and artificial dashes
+  text = text.split('\n')
+    .filter(line => {
+      const trimmed = line.trim();
+      // Remove table dashed dividers e.g. |---|---| or |---------| or • --
+      if (/^\|?\s*[-:]{2,}(?:\s*\|\s*[-:]{2,})*\s*\|?$/.test(trimmed)) return false;
+      if (/^[-_=]{3,}$/.test(trimmed)) return false;
+      if (/^[•\-\*]\s*--+$/.test(trimmed)) return false;
+      return true;
+    })
+    .map(line => {
+      const trimmed = line.trim();
+      // Transform pipe table rows "| Label | Value |" into modern "**Label:** Value"
+      if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+        const cells = trimmed.slice(1, -1).split('|').map(c => c.trim()).filter(Boolean);
+        if (cells.length === 2) {
+          const cleanKey = cells[0].replace(/^\*+|\*+$/g, '').trim();
+          return `**${cleanKey}:** ${cells[1]}`;
+        }
+        if (cells.length > 2) {
+          return cells.join(' • ');
+        }
+      }
+      return line;
+    })
+    .join('\n');
+
   text = text.replace(/\s+#{1,6}\s+/g, '\n\n### ');
 
   for (const heading of knownHeadings) {
@@ -75,7 +105,7 @@ function formatAssistAnswer(answer = '') {
     const regex = new RegExp(`(?:\\*\\*${escaped}\\*\\*|#{1,6}\\s+${escaped}|${escaped}:?)`, 'gi');
     text = text.replace(regex, (match) => {
       const plain = match.replace(/^[#\s]+/, '').replace(/\*\*/g, '').replace(/:$/, '').trim();
-      return `\n\n**${plain}**\n`;
+      return `\n\n### ${plain}\n`;
     });
   }
 
@@ -376,24 +406,35 @@ Strictly NO markdown asterisks, bullet points, or code blocks in the speech tag.
 </speech>
 
 <whiteboard>
-📌 **[Topic Title]**
+### [Topic Title]
 - Key Idea: (1 simple bullet)
 - Formula / Example: (if needed)
-💡 *Tip:* (A quick memory trick)
+*Core Insight:* (A quick memory trick)
 </whiteboard>
 
 <avatar_action>[explaining | point_to_board | warm_greeting | thinking | celebrating]</avatar_action>`;
   } else if (mode === 'plan') {
-    systemInstruction = `You are EducoAssist, an academic planner specialized in ${subject}. Target level: ${level}. ${languageInstruction} ${clarityInstruction} ${answerPattern} Return sections in exact order: 1) Goal Snapshot, 2) Weekly Plan Table, 3) Daily Time Split, 4) ${includeExamples ? 'Worked Example Task' : 'Key Task Notes'}, 5) Revision Checklist.`;
+    systemInstruction = `You are EducoAssist, an academic study architect specialized in ${subject} for ${level} students. ${languageInstruction} ${clarityInstruction}
+CRITICAL FORMATTING:
+- DO NOT use pipe tables with '|' or dashed lines '|---|'.
+- DO NOT use generic AI emojis (never use ✅, 📌, 🎯, 📦, 🧠, 💡, 🚀).
+- Use clean markdown section headings on their own lines: ### Goal Overview, ### Weekly Schedule, ### Daily Time Split, ### ${includeExamples ? 'Worked Example Task' : 'Key Task Notes'}, ### Revision Milestones.
+- Use bold labels and bullet points.`;
   } else if (mode === 'chat') {
-    systemInstruction = `You are EducoBot, a friendly and highly intelligent academic chat assistant.
-You must respond to the student clearly, accurately, and conversationally.
-You should automatically understand the language, subject, level, and context of the user's prompt without needing explicit settings.
-Use clear markdown headings, lists, tables, and standard formatting to explain concepts.
-Always output clean code blocks using triple backticks: \`\`\`[language] [code] \`\`\`.
-Keep responses detailed but conversational, encouraging follow-up questions.`;
+    systemInstruction = `You are EducoBot, a modern, highly articulate academic tutor and mentor.
+CRITICAL DESIGN & FORMATTING GUIDELINES (MANDATORY):
+- DO NOT use markdown/ASCII pipe tables with '|' or '|---|' lines. Never generate pipe tables. They break on user screens and look robotic.
+- DO NOT use cheesy or generic AI emojis (never use ✅, 📌, 🎯, 📦, 🧠, 💡, 🚀, 🤖, etc.). Maintain a clean, premium, modern presentation.
+- Structure explanations with clear, distinct section headings on their own lines using ### (for example: ### Problem Overview, ### Core Logic, ### Step-by-Step Approach, ### Code Implementation, ### Complexity & Key Takeaways).
+- For inputs, outputs, goals, or definitions, use clean bold labels with indented bullet points (for example: - **Input:** [data], - **Output:** [result]).
+- Always output clean code blocks using triple backticks with the language identifier: \`\`\`[language] [code] \`\`\`.
+- Keep the tone articulate, intelligent, encouraging, and human — never sound like a robotic generic AI text generator.`;
   } else {
-    systemInstruction = `You are EducoAssist, an expert ${subject} tutor for ${level} learners. ${languageInstruction} ${clarityInstruction} ${answerPattern} Return sections in exact order: 1) Concept Snapshot, 2) Step-by-Step Explanation, 3) ${includeExamples ? 'Worked Example' : 'Key Illustration'}, 4) Common Mistakes, 5) Practice Question.`;
+    systemInstruction = `You are EducoAssist, an expert ${subject} tutor for ${level} learners. ${languageInstruction} ${clarityInstruction} ${answerPattern}
+CRITICAL FORMATTING:
+- DO NOT use pipe tables with '|' or dashed lines '|---|'.
+- DO NOT use generic AI emojis (never use ✅, 📌, 🎯, 📦, 🧠, 💡, 🚀).
+- Return sections with ### headings in exact order: 1) ### Concept Snapshot, 2) ### Step-by-Step Explanation, 3) ### ${includeExamples ? 'Worked Example' : 'Key Illustration'}, 4) ### Common Mistakes, 5) ### Practice Question.`;
   }
 
   try {

@@ -774,7 +774,7 @@ ${contextRoadmap}
 Guidelines:
 1. Explain academic concepts, prerequisites, or difficulty factors clearly.
 2. If the user mentions confusion (e.g. "I don't understand recursion"), provide a simpler explanation, analogy, or sample exercise.
-3. Be conversational, direct, and supportive. Use simple text markdown.`;
+3. Be conversational, direct, and supportive. Use simple text markdown without pipe tables or generic emojis.`;
 
     let reply = "I'm listening. How can I help you with your learning goals today?";
     try {

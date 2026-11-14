@@ -8257,8 +8257,15 @@
 }
 
 .eb-chat-p {
-  margin: 0 0 0.65rem 0;
+  margin: 0 0 0.75rem 0;
   color: #334155 !important;
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+.eb-chat-p strong {
+  color: #0f172a;
+  font-weight: 700;
 }
 
 .eb-chat-p:last-child {
@@ -8266,31 +8273,112 @@
 }
 
 .eb-chat-h1, .eb-chat-h2, .eb-chat-h3 {
-  color: #0f172a !important;
   font-weight: 800;
-  margin: 1rem 0 0.5rem 0;
-  letter-spacing: -0.01em;
+  margin: 1.25rem 0 0.5rem 0;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
 }
 
-.eb-chat-h1 { font-size: 1.2rem; }
-.eb-chat-h2 { font-size: 1.1rem; }
-.eb-chat-h3 { font-size: 1rem; }
+/* Distinct heading colors */
+.eb-chat-h1 { 
+  font-size: 1.25rem; 
+  color: #2563eb !important; /* Royal Blue */
+  border-bottom: 2px solid rgba(37, 99, 235, 0.15);
+  padding-bottom: 0.35rem;
+}
+
+.eb-chat-h2 { 
+  font-size: 1.12rem; 
+  color: #4f46e5 !important; /* Deep Indigo */
+}
+
+.eb-chat-h3 { 
+  font-size: 1.02rem; 
+  color: #0d9488 !important; /* Vibrant Teal */
+}
 
 .eb-chat-li {
-  margin-left: 1.15rem;
+  margin-left: 1.25rem;
   list-style-type: disc;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.45rem;
   color: #475569 !important;
+  line-height: 1.6;
+}
+
+/* Modern Key-Value Card (Replaces unaligned pipe tables) */
+.eb-chat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  margin: 0.65rem 0;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #4f46e5;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  transition: all 0.2s ease;
+}
+
+.eb-chat-card:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.eb-chat-card-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #4f46e5 !important; /* Distinct label color */
+}
+
+.eb-chat-card-value {
+  font-size: 0.88rem;
+  color: #334155 !important; /* Distinct content color */
+  line-height: 1.55;
+}
+
+/* Numbered Step Block */
+.eb-chat-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin: 0.55rem 0;
+  padding: 0.55rem 0.85rem;
+  background: #f8faff;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+}
+
+.eb-chat-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+
+.eb-chat-step-text {
+  font-size: 0.86rem;
+  color: #334155;
+  line-height: 1.55;
 }
 
 .eb-chat-inline-code {
-  background: rgba(239, 68, 68, 0.05) !important;
-  border: 1px solid rgba(239, 68, 68, 0.15) !important;
+  background: rgba(99, 102, 241, 0.08) !important;
+  border: 1px solid rgba(99, 102, 241, 0.2) !important;
   padding: 0.15rem 0.35rem;
   border-radius: 4px;
   font-family: 'Fira Code', monospace;
   font-size: 0.78rem;
-  color: #dc2626 !important;
+  color: #4338ca !important;
 }
 
 .eb-chat-code-block {

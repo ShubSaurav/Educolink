@@ -24,17 +24,17 @@ import CartoonAvatar from '../components/avatar/CartoonAvatar';
 import '../styles/alex-classroom.css';
 
 // Initial welcome notes on the digital chalkboard
-const INITIAL_WHITEBOARD_MD = `### 🎓 Welcome to Alex's Classroom
-> 💡 Your personal 1-on-1 AI tutor for all classes & subjects. Ask any problem, concept, formula, or code!
+const INITIAL_WHITEBOARD_MD = `### Classroom Overview
+> Interactive 1-on-1 academic tutor. Ask any problem, concept, formula, or code.
 
-#### 📌 How We Study Together:
-- **Instant Speech & Text:** Just speak into your microphone or type your question below!
-- **Automatic Language Detection:** Speak or type in English, Hinglish, or Hindi—I will automatically detect and respond in your language.
-- **Active Dialogue:** Once we start chatting, ask follow-up questions freely!
-- **Mid-Speech Interrupt:** Say *"Alex"* or click **"Stop & Speak"** at any point while I'm speaking, and I'll immediately stop and listen to you.
-- **Visual Chalkboard:** Clean formulas, step-by-step notes, and key intuition appear in real-time.
+#### How We Study Together:
+- **Instant Speech & Text:** Speak into your microphone or type your question below.
+- **Language Adaptability:** English, Hinglish, or Hindi—I respond naturally in your preferred language.
+- **Continuous Dialogue:** Ask follow-up questions, drill down into subtopics, or clarify steps.
+- **Interruption Support:** Say *"Alex"* or click **"Stop & Speak"** at any point to jump in.
+- **Real-Time Chalkboard:** Clean formulas, structured walkthroughs, and key insights appear live.
 
-💡 *Ready:* Click the microphone or type any question below!`;
+*Ready:* Select your mic or type a question to begin.`;
 
 /**
  * Normalizes text for clear, human-like speech synthesis.
@@ -168,22 +168,22 @@ function convertWhiteboardJsonToMarkdown(obj) {
   const args = obj.args || obj;
   let md = '';
   if (args.topic) {
-    md += `### 📌 ${args.topic}\n\n`;
+    md += `### ${args.topic}\n\n`;
   }
   if (args.summary) {
-    md += `> 💡 ${args.summary}\n\n`;
+    md += `> ${args.summary}\n\n`;
   }
   if (Array.isArray(args.key_points) && args.key_points.length > 0) {
-    md += `#### 📝 Key Highlights:\n` + args.key_points.map((p) => `- ${p}`).join('\n') + '\n\n';
+    md += `#### Key Highlights:\n` + args.key_points.map((p) => `- ${p}`).join('\n') + '\n\n';
   }
   if (args.formula_or_diagram) {
-    md += `#### 📐 Formula / Code / Diagram:\n\`\`\`\n${args.formula_or_diagram}\n\`\`\`\n\n`;
+    md += `#### Formula / Code / Diagram:\n\`\`\`\n${args.formula_or_diagram}\n\`\`\`\n\n`;
   }
   if (args.pro_tip) {
-    md += `⚠️ **Pro-Tip:** ${args.pro_tip}\n\n`;
+    md += `**Key Insight:** ${args.pro_tip}\n\n`;
   }
   if (args.follow_up_question) {
-    md += `💡 *Check:* ${args.follow_up_question}\n`;
+    md += `*Check:* ${args.follow_up_question}\n`;
   }
   return md.trim();
 }
@@ -722,7 +722,7 @@ export default function AvatarChat() {
 
   // Clear Whiteboard
   const handleClearBoard = () => {
-    setWhiteboardMarkdown('### 📌 Fresh Study Session\n\n> 💡 Ask a new concept to populate notes!');
+    setWhiteboardMarkdown('### Fresh Study Session\n\n> Ask a new concept to populate notes.');
   };
 
   // Helper to extract clean chat topic for notes
@@ -892,7 +892,6 @@ export default function AvatarChat() {
           .trim();
         sections.push(
           <div key={`h3-${i}`} className="alex-card-topic">
-            <span className="alex-card-topic-icon">📌</span>
             <h3 className="alex-card-topic-title">{cleanTitle}</h3>
           </div>
         );
@@ -909,13 +908,12 @@ export default function AvatarChat() {
             <p className="alex-card-intuition-text">{trimmed.replace(/^>\s*/, '')}</p>
           </div>
         );
-      } else if (trimmed.startsWith('💡') || trimmed.startsWith('⚠️') || trimmed.includes('*Check:*') || trimmed.includes('*Tip:*')) {
+      } else if (trimmed.startsWith('💡') || trimmed.startsWith('⚠️') || trimmed.includes('*Check:*') || trimmed.includes('*Tip:*') || trimmed.includes('**Key Insight:**')) {
         sections.push(
           <div key={`tip-${i}`} className="alex-card-tip">
-            <div className="alex-card-tip-icon">💡</div>
             <div className="alex-card-tip-body">
-              <strong>Understanding Check & Key Tip:</strong>
-              <p>{trimmed.replace(/^[💡⚠️]\s*(?:\*(?:Check|Tip):\*|Tip:|Check:)?\s*/i, '')}</p>
+              <strong>Key Insight:</strong>
+              <p>{trimmed.replace(/^[💡⚠️]\s*(?:\*(?:Check|Tip):\*|Tip:|Check:|\*\*Key Insight:\*\*)?\s*/i, '')}</p>
             </div>
           </div>
         );

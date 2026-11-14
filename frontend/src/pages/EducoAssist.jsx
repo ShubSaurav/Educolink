@@ -7,7 +7,8 @@ import {
   IoSchoolOutline, IoLanguageOutline, IoSendOutline, IoDownloadOutline, IoChevronDown,
   IoVideocamOutline, IoPeopleOutline, IoDocumentTextOutline,
   IoChatbubbleEllipsesOutline, IoMapOutline, IoAnalyticsOutline,
-  IoAddOutline, IoTrashOutline, IoChatboxEllipsesOutline, IoChevronBackOutline
+  IoAddOutline, IoTrashOutline, IoChatboxEllipsesOutline, IoChevronBackOutline,
+  IoSparklesOutline, IoPersonOutline
 } from 'react-icons/io5';
 import { FloatingParticles, GradientMesh, IllustrationMind } from '../components/SVGBackgrounds/SVGBackgrounds';
 import { askEducoAssist, analyzeSyllabus } from '../services/api';
@@ -500,9 +501,22 @@ export default function EducoAssist() {
     }
   };
 
+  const renderInlineFormatting = (str = '') => {
+    const boldRegex = /\*\*(.*?)\*\*/g;
+    const inlineCodeRegex = /`([^`]+)`/g;
+    return String(str)
+      .replace(boldRegex, '<strong>$1</strong>')
+      .replace(inlineCodeRegex, '<code class="eb-chat-inline-code">$1</code>');
+  };
+
   const formatChatText = (text) => {
     if (!text) return '';
-    const parts = text.split(/(```\w*\n[\s\S]*?\n```)/g);
+    // Strip typical cheesy AI emojis and broken divider artifacts
+    const sanitized = String(text)
+      .replace(/[✅📌🎯📦🧠💡🚀⚠️🤖✨🔥👉]/g, '')
+      .replace(/^[•\-\*]\s*--+$/gm, '');
+
+    const parts = sanitized.split(/(```\w*\n[\s\S]*?\n```)/g);
     
     return parts.map((part, index) => {
       if (part.startsWith('```')) {
@@ -523,8 +537,64 @@ export default function EducoAssist() {
       const lines = part.split('\n');
       return lines.map((line, lIdx) => {
         let content = line.trim();
-        if (!content) return <div key={lIdx} style={{ height: '0.5rem' }} />;
+        if (!content) return <div key={lIdx} style={{ height: '0.4rem' }} />;
         
+        // Discard markdown table dashed divider lines (e.g. |---|---| or |---------| or ---)
+        if (/^\|?\s*[-:]{2,}(?:\s*\|\s*[-:]{2,})*\s*\|?$/.test(content)) {
+          return null;
+        }
+        if (/^[-_=]{3,}$/.test(content)) {
+          return null;
+        }
+
+        // Transform table row with pipes "| Key | Value |" into a modern, perfectly aligned card
+        if (content.startsWith('|') && content.endsWith('|')) {
+          const cells = content.slice(1, -1).split('|').map(c => c.trim()).filter(Boolean);
+          if (cells.length >= 2) {
+            const keyText = cells[0].replace(/^\*+|\*+$/g, '').trim();
+            const valText = cells.slice(1).join(' • ');
+            return (
+              <div key={lIdx} className="eb-chat-card">
+                <span className="eb-chat-card-label">{keyText}</span>
+                <span className="eb-chat-card-value" dangerouslySetInnerHTML={{ __html: renderInlineFormatting(valText) }} />
+              </div>
+            );
+          }
+        }
+
+        // Bold key-value pattern: "**Key:** Value" rendered as a card
+        const boldKvMatch = content.match(/^\*\*([A-Za-z0-9\s:_-]{2,40}):\*\*\s*(.+)$/);
+        if (boldKvMatch) {
+          const keyText = boldKvMatch[1].trim();
+          const valText = boldKvMatch[2].trim();
+          return (
+            <div key={lIdx} className="eb-chat-card">
+              <span className="eb-chat-card-label">{keyText}</span>
+              <span className="eb-chat-card-value" dangerouslySetInnerHTML={{ __html: renderInlineFormatting(valText) }} />
+            </div>
+          );
+        }
+
+        // Standalone bold titles like **Problem Overview**
+        if (/^\*\*[A-Za-z0-9\s:_-]{3,60}\*\*$/.test(content)) {
+          const title = content.replace(/\*\*/g, '').trim();
+          return <h3 key={lIdx} className="eb-chat-h3">{title}</h3>;
+        }
+
+        // Numbered steps e.g. 1. Brute-force - check every pair
+        const stepMatch = content.match(/^(\d+)[\.)]\s+(.*)$/);
+        if (stepMatch) {
+          const num = stepMatch[1];
+          const stepText = stepMatch[2];
+          return (
+            <div key={lIdx} className="eb-chat-step">
+              <span className="eb-chat-step-num">{num}</span>
+              <span className="eb-chat-step-text" dangerouslySetInnerHTML={{ __html: renderInlineFormatting(stepText) }} />
+            </div>
+          );
+        }
+
+        // Headings with distinct colors
         if (content.startsWith('#')) {
           const depth = (content.match(/^#+/) || ['#'])[0].length;
           const textVal = content.replace(/^#+\s*/, '');
@@ -533,22 +603,18 @@ export default function EducoAssist() {
           return <h3 key={lIdx} className="eb-chat-h3">{textVal}</h3>;
         }
         
-        if (content.startsWith('-') || content.startsWith('*')) {
-          return <li key={lIdx} className="eb-chat-li">{content.replace(/^[-*]\s*/, '')}</li>;
+        // Bullet points
+        if (content.startsWith('-') || content.startsWith('*') || content.startsWith('•')) {
+          const cleanItem = content.replace(/^[-*•]\s*/, '');
+          return (
+            <li key={lIdx} className="eb-chat-li" dangerouslySetInnerHTML={{ __html: renderInlineFormatting(cleanItem) }} />
+          );
         }
 
-        const boldRegex = /\*\*(.*?)\*\*/g;
-        const inlineCodeRegex = /`([^`]+)`/g;
-        let hasBoldOrCode = boldRegex.test(content) || inlineCodeRegex.test(content);
-        
-        if (hasBoldOrCode) {
-          let html = content
-            .replace(boldRegex, '<strong>$1</strong>')
-            .replace(inlineCodeRegex, '<code class="eb-chat-inline-code">$1</code>');
-          return <p key={lIdx} className="eb-chat-p" dangerouslySetInnerHTML={{ __html: html }} />;
-        }
-
-        return <p key={lIdx} className="eb-chat-p">{content}</p>;
+        // Normal paragraph
+        return (
+          <p key={lIdx} className="eb-chat-p" dangerouslySetInnerHTML={{ __html: renderInlineFormatting(content) }} />
+        );
       });
     });
   };
@@ -1007,7 +1073,9 @@ export default function EducoAssist() {
                 </div>
                 <div className="eb-sidebar-footer">
                   <div className="eb-user-info">
-                    <div className="eb-user-avatar">👨‍🎓</div>
+                    <div className="eb-user-avatar">
+                      <IoPersonOutline />
+                    </div>
                     <div className="eb-user-details">
                       <div className="eb-user-name">EducoLink Student</div>
                       <div className="eb-user-sub">Academic Lounge</div>
@@ -1020,8 +1088,8 @@ export default function EducoAssist() {
               <div className="eb-workspace">
                 <div className="eb-workspace-header">
                   <div>
-                    <h3>🤖 EducoBot Chat</h3>
-                    <p>Conversational AI learning assistant. Auto-detects subject and language context.</p>
+                    <h3>EducoBot Studio</h3>
+                    <p>Conversational academic tutor. Auto-detects subject and language context.</p>
                   </div>
                   <button className="eb-btn-close" onClick={() => setWorkbenchOpen(false)}>Close</button>
                 </div>
@@ -1029,22 +1097,24 @@ export default function EducoAssist() {
                 <div className="eb-messages-container">
                   {chatMessages.length === 0 ? (
                     <div className="eb-empty-state">
-                      <div className="eb-empty-icon">🤖</div>
-                      <h2>How can I help you today?</h2>
-                      <p>Ask me anything about your homework, coding tasks, or complex definitions. I am here to explain.</p>
+                      <div className="eb-empty-icon">
+                        <IoSparklesOutline />
+                      </div>
+                      <h2>How can I assist your study today?</h2>
+                      <p>Ask anything about concepts, exam preparation, or problem-solving approaches.</p>
                       
                       <div className="eb-quick-chips">
                         <button className="eb-quick-chip" onClick={() => sendChatMessage('Explain Binary Search algorithm with a simple example and code')}>
-                          <span>🔍</span> Explain Binary Search
+                          Explain Binary Search
                         </button>
                         <button className="eb-quick-chip" onClick={() => sendChatMessage('Write a JavaScript function to filter even numbers from an array')}>
-                          <span>💻</span> JS Array Filter Code
+                          JS Array Filter Code
                         </button>
                         <button className="eb-quick-chip" onClick={() => sendChatMessage('Explain photosynthesis in simple terms for a school test')}>
-                          <span>🌱</span> Explain Photosynthesis
+                          Explain Photosynthesis
                         </button>
                         <button className="eb-quick-chip" onClick={() => sendChatMessage('Summarize Newtons three laws of motion with examples')}>
-                          <span>🍎</span> Newton's Three Laws
+                          Newton's Three Laws
                         </button>
                       </div>
                     </div>
@@ -1053,7 +1123,7 @@ export default function EducoAssist() {
                       {chatMessages.map((msg, idx) => (
                         <div key={idx} className={`eb-message-row ${msg.sender}`}>
                           <div className="eb-message-avatar">
-                            {msg.sender === 'user' ? '👤' : '🤖'}
+                            {msg.sender === 'user' ? <IoPersonOutline /> : <IoSparklesOutline />}
                           </div>
                           <div className="eb-message-bubble">
                             <div className="eb-message-text">
@@ -1064,7 +1134,9 @@ export default function EducoAssist() {
                       ))}
                       {chatLoading && (
                         <div className="eb-message-row bot">
-                          <div className="eb-message-avatar">🤖</div>
+                          <div className="eb-message-avatar">
+                            <IoSparklesOutline />
+                          </div>
                           <div className="eb-message-bubble typing">
                             <div className="eb-typing-indicator">
                               <span></span>
@@ -1076,7 +1148,7 @@ export default function EducoAssist() {
                       )}
                       {chatError && (
                         <div className="eb-chat-error-row">
-                          <p>⚠️ {chatError}</p>
+                          <p>{chatError}</p>
                         </div>
                       )}
                       <div ref={chatEndRef} />
