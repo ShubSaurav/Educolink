@@ -181,6 +181,89 @@ export function getPhaseColor(phaseIndex) {
   return PHASE_COLORS[phaseIndex % PHASE_COLORS.length];
 }
 
+export function renderArchitectMessage(text = '') {
+  if (!text) return '';
+  // Strip typical emojis and divider lines
+  const clean = String(text)
+    .replace(/[👋✅📌🎯📦🧠💡🚀⚠️🤖✨🔥👉]/g, '')
+    .replace(/^[-_=]{3,}$/gm, '')
+    .trim();
+
+  const lines = clean.split('\n');
+
+  return lines.map((rawLine, idx) => {
+    const line = rawLine.trim();
+    if (!line) return <div key={idx} style={{ height: '0.45rem' }} />;
+
+    // Headings (###, ####, ##)
+    if (line.startsWith('#')) {
+      const depth = (line.match(/^#+/) || ['#'])[0].length;
+      let textVal = line.replace(/^#+\s*/, '').trim();
+      textVal = textVal.replace(/\*\*(.*?)\*\*/g, '$1');
+      if (depth <= 3) {
+        return <h3 key={idx} className="sp-msg-h3">{textVal}</h3>;
+      }
+      return <h4 key={idx} className="sp-msg-h4">{textVal}</h4>;
+    }
+
+    // Numbered item or question (e.g. 1. **Target timeline** - description)
+    const numberedMatch = line.match(/^(\d+)[\.)]\s*(?:\*\*(.*?)\*\*)?\s*[-–:]?\s*(.*)$/);
+    if (numberedMatch && (numberedMatch[2] || numberedMatch[3])) {
+      const num = numberedMatch[1];
+      const title = numberedMatch[2] ? numberedMatch[2].trim() : '';
+      const desc = numberedMatch[3] ? numberedMatch[3].trim() : '';
+
+      return (
+        <div key={idx} className="sp-msg-item">
+          <span className="sp-msg-step-badge">{num}</span>
+          <div className="sp-msg-item-body">
+            {title && <span className="sp-msg-item-title">{title}</span>}
+            <span
+              className="sp-msg-item-desc"
+              dangerouslySetInnerHTML={{
+                __html: desc
+                  .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                  .replace(/`([^`]+)`/g, '<code class="sp-msg-code">$1</code>')
+              }}
+            />
+          </div>
+        </div>
+      );
+    }
+
+    // Bullet points
+    if (line.startsWith('-') || line.startsWith('*') || line.startsWith('•')) {
+      const cleanBullet = line.replace(/^[-*•]\s*/, '').trim();
+      return (
+        <div key={idx} className="sp-msg-bullet-row">
+          <span className="sp-msg-bullet-dot" />
+          <span
+            className="sp-msg-p"
+            dangerouslySetInnerHTML={{
+              __html: cleanBullet
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/`([^`]+)`/g, '<code class="sp-msg-code">$1</code>')
+            }}
+          />
+        </div>
+      );
+    }
+
+    // Normal paragraph
+    return (
+      <p
+        key={idx}
+        className="sp-msg-p"
+        dangerouslySetInnerHTML={{
+          __html: line
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/`([^`]+)`/g, '<code class="sp-msg-code">$1</code>')
+        }}
+      />
+    );
+  });
+}
+
 export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
   const { token, user } = useAuth();
 
@@ -204,7 +287,7 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
   const [architectChat, setArchitectChat] = useState([
     {
       role: 'assistant',
-      text: "👋 Hello! I am your AI Study Architect. Tell me: what examination, course, or subject are you preparing for, and what is your target date?",
+      text: "Welcome to your Study Architect Studio. What exam, subject, or certification are you targeting?",
       timestamp: new Date().toISOString()
     }
   ]);
@@ -853,7 +936,7 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
                 onClick={() => setArchitectChat([
                   {
                     role: 'assistant',
-                    text: "👋 Restarting our planning session! What exam, course, or subject are you targeting?",
+                    text: "Planning session reset. What exam, course, or subject are you targeting?",
                     timestamp: new Date().toISOString()
                   }
                 ])}
@@ -867,7 +950,7 @@ export default function StudyPlanner({ isEmbedded = false, onClose = null }) {
               {architectChat.map((msg, idx) => (
                 <div key={idx} className={`sp-chat-bubble ${msg.role}`}>
                   <div className="sp-bubble-content">
-                    <div style={{ whiteSpace: 'pre-line' }}>{msg.text}</div>
+                    {msg.role === 'assistant' ? renderArchitectMessage(msg.text) : <div style={{ whiteSpace: 'pre-line' }}>{msg.text}</div>}
                     <div className="sp-bubble-time">
                       {msg.timestamp ? new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
                     </div>

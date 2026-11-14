@@ -1257,8 +1257,116 @@
 
 .sp-bubble-time {
   font-size: 0.68rem;
-  margin-top: 4px;
+  margin-top: 6px;
   opacity: 0.75;
+}
+
+/* AI Study Architect Modern Structured Message Styles */
+.sp-msg-h3 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #2563eb !important; /* Distinct Royal Blue */
+  margin: 0.2rem 0 0.5rem 0;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+.sp-msg-h4 {
+  font-size: 0.8rem;
+  font-weight: 750;
+  color: #0d9488 !important; /* Distinct Teal */
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0.65rem 0 0.45rem 0;
+}
+
+.sp-msg-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  margin: 0.45rem 0;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 3.5px solid #4f46e5;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+.sp-msg-step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-weight: 800;
+  font-size: 0.72rem;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.sp-msg-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sp-msg-item-title {
+  font-size: 0.84rem;
+  font-weight: 750;
+  color: #1e293b;
+}
+
+.sp-msg-item-desc {
+  font-size: 0.82rem;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.sp-msg-bullet-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin: 0.35rem 0;
+}
+
+.sp-msg-bullet-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #6366f1;
+  margin-top: 7px;
+  flex-shrink: 0;
+}
+
+.sp-msg-p {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: #334155 !important;
+  margin: 0 0 0.55rem 0;
+}
+
+.sp-msg-p:last-child {
+  margin-bottom: 0;
+}
+
+.sp-msg-p strong, .sp-msg-item-desc strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.sp-msg-code {
+  background: rgba(99, 102, 241, 0.08);
+  border: 1px solid rgba(99, 102, 241, 0.18);
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.76rem;
+  color: #4338ca;
 }
 
 /* Quick prompt chips */

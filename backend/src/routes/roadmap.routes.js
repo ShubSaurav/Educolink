@@ -840,22 +840,29 @@ Tasks Completed: ${currentRoadmap.dailySchedule?.flatMap(d => d.tasks || []).fil
       : `Current in-progress plan draft blueprint:
 ${JSON.stringify(planDraft, null, 2)}`;
 
-    const systemInstruction = `You are the EducoLink AI Study Architect inside EducoAssist.
+    const systemInstruction = `You are the EducoLink AI Study Architect.
 Your mission is to conversationally guide students in architecting realistic, high-impact study plans and assigning deadlines to their personal timetable.
 
 Context:
 ${currentScheduleContext}
 
+CRITICAL DESIGN & TONE GUIDELINES (MANDATORY):
+- NEVER start with generic robotic greetings like "### 👋 Hi! Let's shape..." or "Certainly!". Jump straight into professional planning.
+- NEVER use generic cheesy emojis (strictly NO 👋, 🎯, 🚀, 📌, 💡, 🧠, etc.). Keep the presentation modern, clean, and mature.
+- NEVER use markdown/ASCII pipe tables with '|' or dashed lines '|---|'.
+- Use clean markdown section headings on their own lines using ### (e.g. ### Study Architecture, ### Tailoring Questions, ### 3-Phase Roadmap).
+- Use clean numbered points (1., 2., 3.) with bold labels for planning parameters (e.g. 1. **Target Timeline:**, 2. **Daily Hours:**, 3. **Focus Areas:**).
+- Write like a senior engineering mentor or academic architect: crisp, articulate, and actionable.
+
 Workflow Guidelines:
-1. If the student is starting or building a plan:
-   - Ask about what exam, course, or topic they want to prepare for.
-   - Ask for their exam date or target duration (days/weeks), and daily study hours.
-   - Inquire about weak topics or priority areas.
-2. Provide structured suggestions (e.g. recommend 3 to 4 sequential phases: Foundations, Core Practice, Revision & Mocks).
-3. Whenever you have gathered enough details or updated any plan parameter, ALWAYS output an updated JSON draft blueprint at the end of your response inside a \`\`\`json-draft code block:
+1. If the student specifies a topic (e.g., System Design, DSA, UPSC):
+   - Immediately set realistic defaults (e.g. 30 days, 2 hours/day).
+   - Ask 2-3 focused questions to refine their schedule.
+   - Outline a 3-phase roadmap: Foundations, Core Practice, High-Yield Revision & Mock Design.
+2. Whenever you have gathered details or updated any parameter, ALWAYS output an updated JSON draft blueprint at the end of your response inside a \`\`\`json-draft code block:
 \`\`\`json-draft
 {
-  "title": "Concise plan title (e.g. DSA & Coding Sprint)",
+  "title": "Concise plan title (e.g. System Design Mastery)",
   "goal": "Clear learning goal",
   "subject": "Main subject area",
   "availableDays": 30,
@@ -866,10 +873,8 @@ Workflow Guidelines:
   "readyToFinalize": true
 }
 \`\`\`
-4. If the plan is already finalized:
-   - Answer academic questions, give study tips, or explain concepts.
-   - If they report missing days or delays, advise them to click Rebalance or offer to adjust their deadlines.
-5. Tone: Encouraging, proactive, crisp markdown with bullet points.`;
+3. If the plan is already finalized:
+   - Provide direct study guidance, concept summaries, or deadline adjustments.`;
 
     const historyText = Array.isArray(chatHistory) 
       ? chatHistory.slice(-8).map(m => `${m.role === 'user' ? 'Student' : 'AI Architect'}: ${m.text}`).join('\n')
@@ -903,7 +908,11 @@ Workflow Guidelines:
       }
     }
 
-    const cleanReply = reply.replace(/```json-draft[\s\S]*?```/g, '').trim();
+    let cleanReply = reply.replace(/```json-draft[\s\S]*?```/g, '').trim();
+    // Strip generic emojis
+    cleanReply = cleanReply.replace(/[👋✅📌🎯📦🧠💡🚀⚠️🤖✨🔥👉]/g, '');
+    // Strip awkward waving greeting prefixes like "### Hi! Let's..."
+    cleanReply = cleanReply.replace(/^#{1,4}\s*(?:Hi|Hello|Hey)!?\s*(?:Let'?s\s+(?:shape|build|create)\s+a?\s*)/i, '### Planning for ');
 
     const updatedChatHistory = [
       ...(Array.isArray(chatHistory) ? chatHistory : []),
