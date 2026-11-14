@@ -53,7 +53,28 @@ router.post('/calls/initiate', requireAuth, async (req, res, next) => {
     }
 
     const client = getTwilioClient();
-    const fromNumber = process.env.TWILIO_PHONE_NUMBER;
+    let fromNumber = process.env.TWILIO_PHONE_NUMBER;
+
+    // Helper to auto-resolve active Twilio phone number on this account
+    const resolveActiveTwilioNumber = async () => {
+      try {
+        const activeNumbers = await client.incomingPhoneNumbers.list({ limit: 1 });
+        if (activeNumbers && activeNumbers.length > 0) {
+          return activeNumbers[0].phoneNumber;
+        }
+      } catch (err) {
+        console.warn('Could not auto-fetch Twilio number:', err.message);
+      }
+      return null;
+    };
+
+    // If the configured number is the expired number (+16627074757) or empty, auto-switch to active number
+    if (!fromNumber || fromNumber === '+16627074757') {
+      const activeNumber = await resolveActiveTwilioNumber();
+      if (activeNumber) {
+        fromNumber = activeNumber;
+      }
+    }
 
     if (!fromNumber) {
       return res.status(500).json({
@@ -72,18 +93,41 @@ router.post('/calls/initiate', requireAuth, async (req, res, next) => {
       }
     }
 
-    // Ultra-low-latency direct outbound voice call
-    // Bypasses Studio flow queue and answering machine detection delays so phone rings in ~1-2 seconds
-    const call = await client.calls.create({
-      twiml: `<Response>
+    const twimlPayload = `<Response>
         <Say voice="Polly.Aditi" language="en-IN">Namaste! This is an urgent call from EducoLink. Your scholar has requested an instant connection on the platform.</Say>
         <Pause length="1"/>
         <Say voice="Polly.Aditi" language="en-IN">Please check your EducoLink portal for live updates.</Say>
-      </Response>`,
-      to: toNumber,
-      from: fromNumber,
-      timeout: 35,
-    });
+      </Response>`;
+
+    let call;
+    try {
+      // Ultra-low-latency direct outbound voice call (~700ms dispatch)
+      call = await client.calls.create({
+        twiml: twimlPayload,
+        to: toNumber,
+        from: fromNumber,
+        timeout: 35,
+      });
+    } catch (callErr) {
+      // If error 21210 (caller ID unverified/expired), auto-resolve active account number and retry instantly
+      if (callErr?.code === 21210) {
+        console.warn(`From number ${fromNumber} was unverified/expired. Auto-resolving active account number...`);
+        const activeNumber = await resolveActiveTwilioNumber();
+        if (activeNumber && activeNumber !== fromNumber) {
+          fromNumber = activeNumber;
+          call = await client.calls.create({
+            twiml: twimlPayload,
+            to: toNumber,
+            from: fromNumber,
+            timeout: 35,
+          });
+        } else {
+          throw callErr;
+        }
+      } else {
+        throw callErr;
+      }
+    }
 
     return res.status(200).json({
       success: true,
