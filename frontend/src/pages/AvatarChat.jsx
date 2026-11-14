@@ -1100,21 +1100,21 @@ export default function AvatarChat() {
               className="alex-chip"
               onClick={() => handleUserSpeech("Newton's 3rd Law of Motion")}
             >
-              ⚡ Newton's 3rd Law
+              Newton's 3rd Law
             </button>
             <button
               type="button"
               className="alex-chip"
               onClick={() => handleUserSpeech("Pythagoras Theorem formula and proof")}
             >
-              📐 Pythagoras Theorem
+              Pythagoras Theorem
             </button>
             <button
               type="button"
               className="alex-chip"
               onClick={() => handleUserSpeech("Binary Search algorithm step-by-step")}
             >
-              💻 Binary Search
+              Binary Search
             </button>
           </div>
         </section>
@@ -1122,7 +1122,8 @@ export default function AvatarChat() {
         {/* Right Column: EducoLink Smart Blackboard */}
         <section className="alex-smartboard-card">
           <div className="alex-board-topbar">
-            <div className="alex-board-heading centered">
+            <div className="alex-board-heading">
+              <span className="alex-board-pulse-dot" />
               <span className="alex-board-title">Digital Smartboard</span>
             </div>
 
