@@ -53,12 +53,11 @@ router.post('/calls/initiate', requireAuth, async (req, res, next) => {
     }
 
     const client = getTwilioClient();
-    const flowSid = process.env.TWILIO_FLOW_SID;
     const fromNumber = process.env.TWILIO_PHONE_NUMBER;
 
-    if (!flowSid || !fromNumber) {
+    if (!fromNumber) {
       return res.status(500).json({
-        message: 'Twilio Studio flow configuration missing.',
+        message: 'Twilio phone number configuration missing. Check TWILIO_PHONE_NUMBER in backend/.env',
       });
     }
 
@@ -73,19 +72,25 @@ router.post('/calls/initiate', requireAuth, async (req, res, next) => {
       }
     }
 
-    // Execute Twilio Studio flow
-    const execution = await client.studio.v2
-      .flows(flowSid)
-      .executions.create({
-        to: toNumber,
-        from: fromNumber,
-      });
+    // Ultra-low-latency direct outbound voice call
+    // Bypasses Studio flow queue and answering machine detection delays so phone rings in ~1-2 seconds
+    const call = await client.calls.create({
+      twiml: `<Response>
+        <Say voice="Polly.Aditi" language="en-IN">Namaste! This is an urgent call from EducoLink. Your scholar has requested an instant connection on the platform.</Say>
+        <Pause length="1"/>
+        <Say voice="Polly.Aditi" language="en-IN">Please check your EducoLink portal for live updates.</Say>
+      </Response>`,
+      to: toNumber,
+      from: fromNumber,
+      timeout: 35,
+    });
 
     return res.status(200).json({
       success: true,
-      message: 'Call initiated successfully.',
-      executionSid: execution.sid,
-      status: execution.status,
+      message: 'Call initiated instantly.',
+      callSid: call.sid,
+      executionSid: call.sid,
+      status: call.status,
     });
   } catch (err) {
     console.error('Twilio call initiation error:', err);
@@ -122,36 +127,50 @@ router.post('/calls/initiate', requireAuth, async (req, res, next) => {
   }
 });
 
-// GET /api/calls/status/:executionSid - Check call status
+// GET /api/calls/status/:executionSid - Check call status (supports direct callSid or Studio executionSid)
 router.get('/calls/status/:executionSid', requireAuth, async (req, res, next) => {
   try {
     const { executionSid } = req.params;
 
     if (!executionSid) {
-      return res.status(400).json({ message: 'executionSid is required.' });
+      return res.status(400).json({ message: 'executionSid or callSid is required.' });
     }
 
     const client = getTwilioClient();
-    const flowSid = process.env.TWILIO_FLOW_SID;
 
-    if (!flowSid) {
-      return res.status(500).json({ message: 'Twilio Studio flow configuration missing.' });
+    // If it's a direct voice call SID (starts with CA)
+    if (executionSid.startsWith('CA')) {
+      const call = await client.calls(executionSid).fetch();
+      return res.json({
+        executionSid: call.sid,
+        callSid: call.sid,
+        status: call.status,
+        duration: call.duration,
+        dateCreated: call.dateCreated,
+        dateUpdated: call.dateUpdated,
+      });
     }
 
-    const execution = await client.studio.v2
-      .flows(flowSid)
-      .executions(executionSid)
-      .fetch();
+    // Fallback for Studio flow executions (starts with FN)
+    const flowSid = process.env.TWILIO_FLOW_SID;
+    if (flowSid) {
+      const execution = await client.studio.v2
+        .flows(flowSid)
+        .executions(executionSid)
+        .fetch();
 
-    return res.json({
-      executionSid: execution.sid,
-      status: execution.status,
-      dateCreated: execution.dateCreated,
-      dateUpdated: execution.dateUpdated,
-    });
+      return res.json({
+        executionSid: execution.sid,
+        status: execution.status,
+        dateCreated: execution.dateCreated,
+        dateUpdated: execution.dateUpdated,
+      });
+    }
+
+    return res.status(404).json({ message: 'Call or execution not found.' });
   } catch (err) {
     console.error('Twilio status check error:', err);
-    return next(err);
+    return res.status(400).json({ message: err?.message || 'Unable to check call status.' });
   }
 });
 
