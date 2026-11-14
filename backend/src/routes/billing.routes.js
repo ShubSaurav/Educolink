@@ -233,6 +233,7 @@ router.post('/billing/dev-upgrade', requireAuth, async (req, res) => {
       return res.status(400).json({ message: 'Selected plan is not available.' });
     }
 
+    const durationDays = plan.durationDays || (plan.interval === 'year' ? 365 : 30);
     const updatedUser = await upsertUser(withSubscriptionUpdate(user, {
       tier: 'premium',
       status: 'active',
@@ -242,7 +243,7 @@ router.post('/billing/dev-upgrade', requireAuth, async (req, res) => {
       currency: plan.currency,
       amount: plan.amount,
       provider: 'dev_bypass',
-      currentPeriodEnd: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+      currentPeriodEnd: new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString(),
       purchasedAt: new Date().toISOString(),
     }));
 

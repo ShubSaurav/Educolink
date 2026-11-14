@@ -7,6 +7,9 @@ import {
   IoOpenOutline,
   IoShieldCheckmarkOutline,
   IoWalletOutline,
+  IoFlaskOutline,
+  IoCardOutline,
+  IoSparklesOutline
 } from 'react-icons/io5';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -119,24 +122,24 @@ export default function PremiumAccess({ lockedPath = '' }) {
     }
   };
 
-  const handleDevUpgrade = async () => {
+  const handleDevUpgrade = async (planKey = 'premium-monthly') => {
     if (!token) {
       setMessage('Please log in first.');
       return;
     }
-    setActionLoading('dev-upgrade');
+    setActionLoading(`test-${planKey}`);
     setMessage('');
     try {
-      const data = await devUpgradeBilling(token, 'premium-monthly');
+      const data = await devUpgradeBilling(token, planKey);
       if (data?.user) {
         updateUser(data.user);
-        setMessage('Bypass successful! Premium access has been activated for this account.');
+        setMessage(`Test bypass activated! ${data.subscription?.planLabel || 'Premium'} is now active on your account.`);
       } else {
         await refreshUser();
-        setMessage('Dev upgrade succeeded. Please refresh.');
+        setMessage('Test upgrade succeeded. Please refresh.');
       }
     } catch (err) {
-      setMessage(err.message || 'Dev upgrade failed.');
+      setMessage(err.message || 'Test upgrade failed.');
     } finally {
       setActionLoading('');
     }
@@ -295,12 +298,9 @@ export default function PremiumAccess({ lockedPath = '' }) {
             </div>
           ) : (
             <div className="feature-card-action" style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-              <div style={{ fontSize: '0.78rem', color: '#ffb300', background: 'rgba(255,179,0,0.06)', padding: '0.6rem', borderRadius: '8px', border: '1px solid rgba(255,179,0,0.15)', textAlign: 'center' }}>
-                ⚠️ <strong>Dev Bypass:</strong> If Razorpay checkout fails or shows "Authentication failed" in development, activate premium instantly below:
+              <div style={{ fontSize: '0.78rem', color: '#0d9488', background: 'rgba(13, 148, 136, 0.08)', padding: '0.6rem', borderRadius: '8px', border: '1px solid rgba(13, 148, 136, 0.2)', textAlign: 'center' }}>
+                <strong>Test Mode Available:</strong> Choose live Razorpay payment or 1-click test activation on either plan below.
               </div>
-              <button type="button" className="btn-primary" style={{ background: '#e65100', borderColor: '#e65100', color: '#fff' }} onClick={handleDevUpgrade} disabled={Boolean(actionLoading)}>
-                {actionLoading === 'dev-upgrade' ? 'Activating...' : 'Activate Free Dev Premium'}
-              </button>
             </div>
           )}
         </motion.div>
@@ -360,24 +360,42 @@ export default function PremiumAccess({ lockedPath = '' }) {
                 <div className="feature-item-icon" style={{ background: 'rgba(87,77,179,0.1)', color: '#574db3' }}>
                   <IoCheckmarkCircleOutline />
                 </div>
-                Premium-only module routes unlocked
+                Full access to all AI Tutors & Whiteboards
               </div>
               <div className="feature-item">
                 <div className="feature-item-icon" style={{ background: 'rgba(87,77,179,0.1)', color: '#574db3' }}>
                   <IoCheckmarkCircleOutline />
                 </div>
-                AI answer and transcript endpoints enabled
+                Unlimited Notes Scanner & AI Summaries
+              </div>
+              <div className="feature-item">
+                <div className="feature-item-icon" style={{ background: 'rgba(87,77,179,0.1)', color: '#574db3' }}>
+                  <IoCheckmarkCircleOutline />
+                </div>
+                Collaborative Study Rooms & Air Whiteboard
               </div>
             </div>
 
-            <div className="feature-card-action">
+            <div className="feature-card-action premium-actions-stack">
               <button
                 type="button"
-                className="btn-primary"
+                className="btn-primary premium-live-pay-btn"
                 onClick={() => startCheckout(plan.key)}
                 disabled={Boolean(actionLoading)}
               >
-                {actionLoading === plan.key ? 'Opening...' : `Choose ${plan.label}`}
+                <IoCardOutline />
+                <span>{actionLoading === plan.key ? 'Opening Razorpay...' : `Pay ${plan.currency} ${plan.amount} (Live Payment)`}</span>
+              </button>
+
+              <button
+                type="button"
+                className="btn-secondary premium-test-pay-btn"
+                onClick={() => handleDevUpgrade(plan.key)}
+                disabled={Boolean(actionLoading)}
+                title="1-Click test activation to test premium features without credit card"
+              >
+                <IoFlaskOutline />
+                <span>{actionLoading === `test-${plan.key}` ? 'Activating Test Mode...' : `Instant Test Upgrade (${plan.label})`}</span>
               </button>
             </div>
           </motion.div>

@@ -10,6 +10,7 @@ import {
   IoAlertCircleOutline,
   IoSendOutline,
   IoCallOutline,
+  IoSparklesOutline,
 } from 'react-icons/io5';
 import FlipCardTimer from '../FlipCardTimer';
 import { useAuth } from '../../context/AuthContext';
@@ -499,6 +500,17 @@ export default function Header({ onToggleSidebar, isSidebarOpen }) {
               </div>
             )}
           </div>
+        )}
+
+        {token && user?.role !== 'wellwisher' && (
+          <button
+            className={`header-premium-btn ${user?.isPremium ? 'active' : ''}`}
+            onClick={() => navigate('/premium')}
+            title={user?.isPremium ? 'Premium Active (Manage)' : 'Upgrade to Premium (₹199/mo or ₹2999/yr)'}
+          >
+            <IoSparklesOutline />
+            <span>{user?.isPremium ? 'Premium' : 'Upgrade'}</span>
+          </button>
         )}
 
         <button

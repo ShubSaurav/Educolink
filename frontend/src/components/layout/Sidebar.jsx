@@ -11,7 +11,8 @@ import {
   IoGlobeOutline, IoGlobe,
   IoCafeOutline, IoCafe,
   IoPlayCircleOutline, IoPlayCircle,
-  IoSettingsOutline
+  IoSettingsOutline,
+  IoSparklesOutline, IoSparkles
 } from 'react-icons/io5';
 
 const learnerNavItems = [
@@ -104,6 +105,15 @@ const learnerNavItems = [
     accent: '#ef4444',
     accentLight: 'rgba(239, 68, 68, 0.12)',
     gradient: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
+  },
+  {
+    path: '/premium',
+    label: 'Premium',
+    icon: IoSparklesOutline,
+    activeIcon: IoSparkles,
+    accent: '#f59e0b',
+    accentLight: 'rgba(245, 158, 11, 0.15)',
+    gradient: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
   },
 ];
 

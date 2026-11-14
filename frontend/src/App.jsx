@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import PremiumRoute from './components/PremiumRoute';
+import PremiumAccess from './pages/PremiumAccess';
 import Home from './pages/Home';
 import EducoAssist from './pages/EducoAssist';
 import AvatarChat from './pages/AvatarChat';
@@ -60,7 +61,7 @@ function App() {
                 <Routes>
                   <Route path="/" element={<RoleHome />} />
                   <Route path="/wellwisher" element={<WellwisherDashboard />} />
-                  <Route path="/premium" element={<Navigate to="/" replace />} />
+                  <Route path="/premium" element={<PremiumAccess />} />
                   <Route path="/educoassist" element={<PremiumRoute><EducoAssist /></PremiumRoute>} />
                   <Route path="/educoassist/avatar" element={<PremiumRoute><AvatarChat /></PremiumRoute>} />
                   <Route path="/study-planner" element={<PremiumRoute><StudyPlanner /></PremiumRoute>} />
