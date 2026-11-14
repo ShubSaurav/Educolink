@@ -235,6 +235,18 @@ router.post('/wellwisher/focus-control', requireAuth, requireRole('wellwisher'),
 
   await upsertUser(updatedLearner);
 
+  const io = req.app.get('io');
+  if (io) {
+    io.to(`learner:${learnerId}`).emit('focus:updated', {
+      managedFocus: updatedLearner.preferences.managedFocus,
+      message: updatedLearner.preferences.managedFocus.message || `Focus Mode set to ${normalizedStatus} by wellwisher.`,
+    });
+    io.to(`wellwisher:${wellwisher.id}`).emit('wellwisher:focus-updated', {
+      learnerId,
+      managedFocus: updatedLearner.preferences.managedFocus,
+    });
+  }
+
   return res.json({ learner: sanitizeLearner(updatedLearner) });
 });
 

@@ -102,6 +102,20 @@ export default function WellwisherDashboard() {
       addToast(message);
     });
 
+    socket.on('wellwisher:focus-updated', ({ learnerId, managedFocus }) => {
+      setDashboard((prev) => {
+        if (!prev?.learners) return prev;
+        return {
+          ...prev,
+          learners: prev.learners.map((l) =>
+            l.id === learnerId
+              ? { ...l, preferences: { ...(l.preferences || {}), managedFocus } }
+              : l
+          ),
+        };
+      });
+    });
+
     return () => {
       socket.emit('room:leave');
       socket.disconnect();

@@ -189,6 +189,22 @@ export async function syncLearnerFocusState(token, payload) {
   });
 }
 
+export async function unlockLearnerFocus(token, pin) {
+  return authorizedJson('/api/learner/focus-unlock', token, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ pin }),
+  });
+}
+
+export async function completeLearnerFocus(token) {
+  return authorizedJson('/api/learner/focus-complete', token, {
+    method: 'POST',
+  });
+}
+
 export async function submitLearnerSos(token, payload) {
   return authorizedJson('/api/learner/sos', token, {
     method: 'POST',

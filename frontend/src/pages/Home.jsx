@@ -646,15 +646,21 @@ export default function Home() {
       return;
     }
 
-    if (managedFocus.status === 'active' && !dndActive) {
-      enableFocusMode(managedFocus.durationMinutes);
+    if (managedFocus.status === 'active') {
+      setDndActive(true);
+      if (managedFocus.durationMinutes) {
+        setFocusDuration(Number(managedFocus.durationMinutes));
+      }
       return;
     }
 
-    if ((managedFocus.status === 'paused' || managedFocus.status === 'stopped' || managedFocus.status === 'idle') && dndActive) {
-      exitManagedFocus(managedFocus.message || 'Focus mode updated by your wellwisher.');
+    if (managedFocus.status === 'paused' || managedFocus.status === 'stopped' || managedFocus.status === 'idle') {
+      setDndActive(false);
+      setFocusEndAt(null);
+      setFocusTimeLeft(0);
+      setShowPinUnlockModal(false);
     }
-  }, [dndActive, exitManagedFocus, learnerDashboard?.learner?.preferences?.managedFocus?.updatedAt]);
+  }, [learnerDashboard?.learner?.preferences?.managedFocus]);
 
   useEffect(() => {
     if (!token || user?.role === 'wellwisher') {
@@ -799,20 +805,6 @@ export default function Home() {
 
   return (
     <div className="home-page">
-    
-      {/* Gesture Bypass Overlay */}
-      {needsGesture && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 9999999, background: 'rgba(15, 23, 42, 0.95)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
-          <IoTimerOutline style={{ fontSize: '5rem', color: '#f59e0b', margin: '0 auto 1rem' }} />
-          <h2 style={{ marginBottom: '1rem', color: '#fff', textAlign: 'center' }}>Wellwisher Focus Mode Activated</h2>
-          <p style={{ marginBottom: '2rem', color: '#cbd5e1', textAlign: 'center', maxWidth: '600px', lineHeight: '1.6' }}>
-            Your wellwisher has started a deep focus session for <strong>{focusDuration} minutes</strong>. 
-            <br/><br/>
-            You must enter Fullscreen mode to begin. During this time, the platform will be locked into focus mode to eliminate all distractions.
-          </p>
-          <button className="btn-primary" onClick={enterFullscreen} style={{ background: '#f59e0b', fontSize: '1.2rem', padding: '1rem 3rem' }}>Click to Enter Fullscreen</button>
-        </div>
-      )}
 
       {(showPinSetupModal || showPinUnlockModal) && <div className="focus-lock-overlay" />}
 

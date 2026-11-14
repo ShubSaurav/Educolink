@@ -22,6 +22,7 @@ import WellwisherDashboard from './pages/WellwisherDashboard';
 import { useAuth } from './context/AuthContext';
 import { IdleProvider } from './context/IdleContext';
 import ServerWarmupSentinel from './components/common/ServerWarmupSentinel';
+import GlobalFocusLock from './components/common/GlobalFocusLock';
 import './App.css';
 import './styles/layout.css';
 import './styles/modern.css';
@@ -50,6 +51,7 @@ function App() {
     <IdleProvider>
       <ServerWarmupSentinel />
       <Router>
+        <GlobalFocusLock />
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/wellwisher/login" element={<Login />} />

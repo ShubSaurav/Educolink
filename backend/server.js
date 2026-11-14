@@ -47,6 +47,8 @@ const io = new SocketIOServer(httpServer, {
   },
 });
 
+app.set('io', io);
+
 const roomSnapshots = new Map();
 const videoRooms = new Map(); // roomId → Set of { socketId, userName, peerId }
 const sharedResources = new Map(); // roomId → [{ id, type, title, content, sharedBy, timestamp }]
@@ -87,6 +89,16 @@ io.on('connection', (socket) => {
       if (socket.data.role === 'learner') {
         const wellwisherId = user.linkedWellwisherId;
         socket.data.linkedWellwisherId = wellwisherId;
+
+        socket.join(`learner:${user.id}`);
+        socket.join(`user:${user.id}`);
+
+        if (user.preferences?.managedFocus?.status === 'active') {
+          socket.emit('focus:updated', {
+            managedFocus: user.preferences.managedFocus,
+            message: user.preferences.managedFocus.message || 'Focus mode is active.',
+          });
+        }
 
         if (!onlineLearners.has(user.id)) onlineLearners.set(user.id, new Set());
         const sockets = onlineLearners.get(user.id);

@@ -152,10 +152,23 @@ router.post('/learner/ensure-code', requireAuth, requireRole('learner'), async (
 
 router.post('/learner/focus-state', requireAuth, requireRole('learner'), async (req, res) => {
   const learner = req.auth.user;
-  const { totalFocusMinutes, lastActiveAt } = req.body || {};
+  const { totalFocusMinutes, lastActiveAt, status, message } = req.body || {};
   const preferences = getLearnerPreferences(learner);
+
+  const currentFocus = preferences.managedFocus || {};
+  let nextFocus = currentFocus;
+  if (status && ['idle', 'active', 'paused', 'stopped'].includes(status)) {
+    nextFocus = {
+      ...currentFocus,
+      status,
+      message: message || currentFocus.message || '',
+      updatedAt: new Date().toISOString(),
+    };
+  }
+
   const nextPreferences = {
     ...preferences,
+    managedFocus: nextFocus,
     learnerAnalytics: {
       ...preferences.learnerAnalytics,
       ...(Number.isFinite(Number(totalFocusMinutes)) ? { totalFocusMinutes: Math.max(0, Number(totalFocusMinutes)) } : {}),
@@ -170,10 +183,125 @@ router.post('/learner/focus-state', requireAuth, requireRole('learner'), async (
 
   await upsertUser(updatedUser);
 
-  await upsertUser(updatedUser);
+  if (status && status !== currentFocus.status) {
+    const io = req.app.get('io');
+    if (io) {
+      io.to(`learner:${learner.id}`).emit('focus:updated', {
+        managedFocus: nextFocus,
+        message: message || `Focus mode set to ${status}.`,
+      });
+      if (learner.linkedWellwisherId) {
+        io.to(`wellwisher:${learner.linkedWellwisherId}`).emit('wellwisher:focus-updated', {
+          learnerId: learner.id,
+          managedFocus: nextFocus,
+        });
+      }
+    }
+  }
 
   return res.json({
     preferences: nextPreferences,
+  });
+});
+
+router.post('/learner/focus-unlock', requireAuth, requireRole('learner'), async (req, res) => {
+  const learner = req.auth.user;
+  const { pin } = req.body || {};
+  const currentFocus = (learner.preferences || {}).managedFocus || {};
+
+  if (currentFocus.status !== 'active') {
+    return res.json({ message: 'Focus Mode is not currently active.', managedFocus: currentFocus });
+  }
+
+  const expectedPin = String(currentFocus.pin || '').trim();
+  if (!expectedPin || String(pin || '').trim() !== expectedPin) {
+    return res.status(400).json({ message: 'Incorrect Focus PIN. Please enter the valid PIN to unlock.' });
+  }
+
+  const updatedFocus = {
+    ...currentFocus,
+    status: 'idle',
+    unlockedAt: new Date().toISOString(),
+    unlockedBy: 'learner-pin',
+    updatedAt: new Date().toISOString(),
+  };
+
+  const updatedUser = {
+    ...learner,
+    preferences: {
+      ...(learner.preferences || {}),
+      managedFocus: updatedFocus,
+    },
+  };
+
+  await upsertUser(updatedUser);
+
+  const io = req.app.get('io');
+  if (io) {
+    io.to(`learner:${learner.id}`).emit('focus:updated', {
+      managedFocus: updatedFocus,
+      message: 'Focus session unlocked successfully.',
+    });
+    if (learner.linkedWellwisherId) {
+      io.to(`wellwisher:${learner.linkedWellwisherId}`).emit('wellwisher:focus-updated', {
+        learnerId: learner.id,
+        managedFocus: updatedFocus,
+      });
+      io.to(`wellwisher:${learner.linkedWellwisherId}`).emit('learner:notification', {
+        message: `${learner.name || 'Learner'} entered PIN and unlocked Focus Mode.`,
+        type: 'focus',
+      });
+    }
+  }
+
+  return res.json({
+    message: 'Focus Mode unlocked successfully.',
+    managedFocus: updatedFocus,
+  });
+});
+
+router.post('/learner/focus-complete', requireAuth, requireRole('learner'), async (req, res) => {
+  const learner = req.auth.user;
+  const currentFocus = (learner.preferences || {}).managedFocus || {};
+
+  const updatedFocus = {
+    ...currentFocus,
+    status: 'idle',
+    completedAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+
+  const updatedUser = {
+    ...learner,
+    preferences: {
+      ...(learner.preferences || {}),
+      managedFocus: updatedFocus,
+    },
+  };
+
+  await upsertUser(updatedUser);
+
+  const io = req.app.get('io');
+  if (io) {
+    io.to(`learner:${learner.id}`).emit('focus:updated', {
+      managedFocus: updatedFocus,
+      message: 'Focus session completed.',
+    });
+    if (learner.linkedWellwisherId) {
+      io.to(`wellwisher:${learner.linkedWellwisherId}`).emit('wellwisher:focus-updated', {
+        learnerId: learner.id,
+        managedFocus: updatedFocus,
+      });
+      io.to(`wellwisher:${learner.linkedWellwisherId}`).emit('learner:notification', {
+        message: `${learner.name || 'Learner'} completed their ${currentFocus.durationMinutes || 45}-minute focus session.`,
+        type: 'focus',
+      });
+    }
+  }
+
+  return res.json({
+    message: 'Focus session completed.',
+    managedFocus: updatedFocus,
   });
 });
 
