@@ -40,6 +40,7 @@ export default function GlobalFocusLock() {
 
   const socketRef = useRef(null);
   const isCompletingRef = useRef(false);
+  const hasEnteredFullscreenRef = useRef(false);
 
   const isActive = user?.role === 'learner' && managedFocus?.status === 'active';
 
@@ -95,7 +96,11 @@ export default function GlobalFocusLock() {
   // 3. Track Fullscreen Changes
   useEffect(() => {
     const handleFullscreenChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
+      const active = Boolean(document.fullscreenElement);
+      setIsFullscreen(active);
+      if (active) {
+        hasEnteredFullscreenRef.current = true;
+      }
     };
 
     document.addEventListener('fullscreenchange', handleFullscreenChange);
@@ -107,6 +112,7 @@ export default function GlobalFocusLock() {
     if (!isActive) {
       setTimeLeft(0);
       setTotalSeconds(0);
+      hasEnteredFullscreenRef.current = false;
       return undefined;
     }
 
@@ -165,9 +171,9 @@ export default function GlobalFocusLock() {
     return () => clearInterval(timer);
   }, [isActive, managedFocus?.durationMinutes, managedFocus?.startedAt, token]);
 
-  // 5. Prevent Body Scroll when Overlay is Active
+  // 5. Prevent Body Scroll ONLY when Lock Overlay is Active (Not in Fullscreen)
   useEffect(() => {
-    if (isActive) {
+    if (isActive && !isFullscreen) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -175,7 +181,7 @@ export default function GlobalFocusLock() {
     return () => {
       document.body.style.overflow = '';
     };
-  }, [isActive]);
+  }, [isActive, isFullscreen]);
 
   // 6. Enter Fullscreen Handler (triggered by direct user gesture)
   const handleEnterFullscreen = async () => {
@@ -260,147 +266,128 @@ export default function GlobalFocusLock() {
   const progressPercent = totalSeconds > 0 ? Math.min(100, Math.max(0, ((totalSeconds - timeLeft) / totalSeconds) * 100)) : 0;
 
   return (
-    <div className="focus-lock-takeover" role="dialog" aria-modal="true" aria-label="Focus Mode Lock">
+    <>
       {!isFullscreen ? (
-        /* State A: Not in Fullscreen - Full-screen Lock Overlay */
-        <div className="focus-lock-card">
-          <div className="focus-lock-icon-wrap">
-            <IoLockClosedOutline />
-          </div>
-
-          <div className="focus-lock-badge">
-            <span className="badge-dot" />
-            <span>Wellwisher Focus Mode Active</span>
-          </div>
-
-          <h2 className="focus-lock-title">Screen Locked for Study Focus</h2>
-          <p className="focus-lock-subtitle">
-            Your wellwisher has initiated a deep study focus session for <strong>{managedFocus?.durationMinutes || 45} minutes</strong>. Fullscreen mode is enforced to eliminate background distractions.
-          </p>
-
-          {managedFocus?.message && (
-            <div className="focus-lock-message-box">
-              <strong>Wellwisher Note</strong>
-              {managedFocus.message}
+        /* State A: Not in Fullscreen - Full-screen Blocking Lock Overlay */
+        <div className="focus-lock-takeover" role="dialog" aria-modal="true" aria-label="Focus Mode Lock">
+          <div className="focus-lock-card">
+            <div className="focus-lock-icon-wrap">
+              <IoLockClosedOutline />
             </div>
-          )}
 
-          <div className="focus-timer-display">
-            <div className="focus-timer-unit">
-              <span>{formattedMinutes}</span>
-              <span className="unit-label">Min</span>
-            </div>
-            <span className="focus-timer-sep">:</span>
-            <div className="focus-timer-unit">
-              <span>{formattedSeconds}</span>
-              <span className="unit-label">Sec</span>
-            </div>
-          </div>
-
-          <div className="focus-progress-track">
-            <div className="focus-progress-fill" style={{ width: `${progressPercent}%` }} />
-          </div>
-
-          <button
-            type="button"
-            className="focus-fullscreen-cta"
-            onClick={handleEnterFullscreen}
-          >
-            <IoScanOutline style={{ fontSize: '1.4rem' }} />
-            <span>Lock Screen & Enter Fullscreen</span>
-          </button>
-
-          <div className="focus-actions-row">
-            <button
-              type="button"
-              className="focus-sub-action"
-              onClick={() => {
-                setShowPinModal(true);
-                setPinError('');
-              }}
-            >
-              <IoKeyOutline />
-              <span>Unlock with PIN</span>
-            </button>
-
-            <button
-              type="button"
-              className="focus-sub-action sos-btn"
-              onClick={handleEmergencySos}
-              disabled={sosSending}
-            >
-              <IoAlertCircleOutline />
-              <span>{sosSent ? 'SOS Dispatched' : sosSending ? 'Sending...' : 'Emergency SOS'}</span>
-            </button>
-          </div>
-        </div>
-      ) : (
-        /* State B: In Fullscreen - Distraction-Free Active Focus Environment */
-        <div className="focus-active-env">
-          <header className="focus-active-header">
-            <span className="focus-brand-pill">EducoLink Focus Protocol</span>
-            <div className="focus-lock-badge" style={{ margin: 0 }}>
+            <div className="focus-lock-badge">
               <span className="badge-dot" />
-              <span>Deep Focus Active</span>
-            </div>
-          </header>
-
-          <main className="focus-active-center">
-            <div className="focus-lock-icon-wrap" style={{ width: 64, height: 64, fontSize: '2rem' }}>
-              <IoTimerOutline />
+              <span>{hasEnteredFullscreenRef.current ? 'Focus Session Interrupted' : 'Wellwisher Focus Mode Active'}</span>
             </div>
 
-            <h1 className="focus-lock-title" style={{ fontSize: '2.5rem' }}>Stay Locked In</h1>
-            <p className="focus-lock-subtitle" style={{ marginBottom: '1.5rem' }}>
-              Session in progress. All distractions are filtered out.
+            <h2 className="focus-lock-title">
+              {hasEnteredFullscreenRef.current ? 'Fullscreen Exited · Screen Locked' : 'Screen Locked for Study Focus'}
+            </h2>
+            <p className="focus-lock-subtitle">
+              {hasEnteredFullscreenRef.current
+                ? 'You exited fullscreen mode. Please return to Fullscreen to resume your study session, or enter the Master PIN to unlock.'
+                : `Your wellwisher has initiated a deep study focus session for ${managedFocus?.durationMinutes || 45} minutes. Fullscreen mode is enforced to eliminate background distractions.`}
             </p>
 
             {managedFocus?.message && (
-              <div className="focus-lock-message-box" style={{ textAlign: 'center', maxWidth: 440 }}>
+              <div className="focus-lock-message-box">
+                <strong>Wellwisher Note</strong>
                 {managedFocus.message}
               </div>
             )}
 
-            <div className="focus-timer-display" style={{ fontSize: '4.5rem', margin: '1rem 0 1.5rem' }}>
+            <div className="focus-timer-display">
               <div className="focus-timer-unit">
                 <span>{formattedMinutes}</span>
-                <span className="unit-label">Minutes</span>
+                <span className="unit-label">Min</span>
               </div>
-              <span className="focus-timer-sep" style={{ fontSize: '4rem' }}>:</span>
+              <span className="focus-timer-sep">:</span>
               <div className="focus-timer-unit">
                 <span>{formattedSeconds}</span>
-                <span className="unit-label">Seconds</span>
+                <span className="unit-label">Sec</span>
               </div>
             </div>
 
-            <div className="focus-progress-track" style={{ maxWidth: 400 }}>
+            <div className="focus-progress-track">
               <div className="focus-progress-fill" style={{ width: `${progressPercent}%` }} />
             </div>
-          </main>
 
-          <footer className="focus-active-footer">
             <button
               type="button"
-              className="focus-sub-action"
+              className="focus-fullscreen-cta"
+              onClick={handleEnterFullscreen}
+            >
+              <IoScanOutline style={{ fontSize: '1.4rem' }} />
+              <span>{hasEnteredFullscreenRef.current ? 'Resume Fullscreen Study' : 'Lock Screen & Enter Fullscreen'}</span>
+            </button>
+
+            <div className="focus-actions-row">
+              <button
+                type="button"
+                className="focus-sub-action"
+                onClick={() => {
+                  setShowPinModal(true);
+                  setPinError('');
+                }}
+              >
+                <IoKeyOutline />
+                <span>Unlock with PIN</span>
+              </button>
+
+              <button
+                type="button"
+                className="focus-sub-action sos-btn"
+                onClick={handleEmergencySos}
+                disabled={sosSending}
+              >
+                <IoAlertCircleOutline />
+                <span>{sosSent ? 'SOS Dispatched' : sosSending ? 'Sending...' : 'Emergency SOS'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* State B: In Fullscreen - Sleek Non-Intrusive Floating Focus HUD */
+        <div className="focus-hud-pill" role="status" aria-label="Active Focus Mode">
+          <div className="focus-hud-status">
+            <span className="focus-hud-dot" />
+            <span className="focus-hud-label">Focus Active</span>
+          </div>
+
+          <div className="focus-hud-timer-wrap">
+            <IoTimerOutline className="focus-hud-timer-icon" />
+            <span className="focus-hud-time">{formattedMinutes}:{formattedSeconds}</span>
+          </div>
+
+          <div className="focus-hud-progress" title={`${Math.round(progressPercent)}% elapsed`}>
+            <div className="focus-hud-progress-fill" style={{ width: `${progressPercent}%` }} />
+          </div>
+
+          <div className="focus-hud-actions">
+            <button
+              type="button"
+              className="focus-hud-btn unlock"
               onClick={() => {
                 setShowPinModal(true);
                 setPinError('');
               }}
+              title="Unlock with Master PIN"
             >
               <IoKeyOutline />
-              <span>Unlock with PIN</span>
+              <span>Unlock</span>
             </button>
 
             <button
               type="button"
-              className="focus-sub-action sos-btn"
+              className="focus-hud-btn sos"
               onClick={handleEmergencySos}
               disabled={sosSending}
+              title="Send Emergency SOS to Wellwisher"
             >
               <IoAlertCircleOutline />
-              <span>{sosSent ? 'SOS Dispatched' : sosSending ? 'Sending...' : 'Emergency SOS'}</span>
+              <span>{sosSent ? 'Sent' : sosSending ? '...' : 'SOS'}</span>
             </button>
-          </footer>
+          </div>
         </div>
       )}
 
@@ -453,6 +440,6 @@ export default function GlobalFocusLock() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

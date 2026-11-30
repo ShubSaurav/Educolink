@@ -260,49 +260,141 @@
   border-color: rgba(239, 68, 68, 0.4);
 }
 
-/* ── Fullscreen Environment (Active State) ── */
-.focus-active-env {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  height: 100%;
-  max-width: 900px;
-  padding: 2rem 0;
-  box-sizing: border-box;
-}
-
-.focus-active-header {
-  width: 100%;
+/* ── Floating Focus HUD Pill (When Fullscreen is Active) ── */
+.focus-hud-pill {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483640;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 1.1rem;
+  padding: 0.45rem 1.35rem;
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.6), 0 0 20px rgba(56, 189, 248, 0.15);
+  color: #f8fafc;
+  animation: hudSlideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  pointer-events: auto;
 }
 
-.focus-brand-pill {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #94a3b8;
-  letter-spacing: 0.06em;
+@keyframes hudSlideDown {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -24px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.focus-hud-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.focus-hud-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+  animation: pulseDot 2s infinite ease-in-out;
+}
+
+.focus-hud-label {
+  font-size: 0.78rem;
+  font-weight: 700;
   text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #93c5fd;
 }
 
-.focus-active-center {
+.focus-hud-timer-wrap {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  text-align: center;
-  width: 100%;
-  max-width: 580px;
+  gap: 0.45rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
 }
 
-.focus-active-footer {
-  width: 100%;
+.focus-hud-timer-icon {
+  font-size: 1.1rem;
+  color: #38bdf8;
+}
+
+.focus-hud-time {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.05em;
+}
+
+.focus-hud-progress {
+  width: 80px;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.focus-hud-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #818cf8);
+  border-radius: 9999px;
+  transition: width 0.5s ease;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+}
+
+.focus-hud-actions {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 1.25rem;
+  gap: 0.5rem;
+}
+
+.focus-hud-btn {
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: none;
+}
+
+.focus-hud-btn.unlock {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #e2e8f0;
+}
+
+.focus-hud-btn.unlock:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.focus-hud-btn.sos {
+  background: rgba(239, 68, 68, 0.22);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
+
+.focus-hud-btn.sos:hover {
+  background: rgba(239, 68, 68, 0.38);
+  color: #ffffff;
 }
 
 /* ── PIN Unlock Modal ── */
