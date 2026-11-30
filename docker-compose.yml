@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: educolink-backend
+    ports:
+      - "5001:5001"
+    environment:
+      - PORT=5001
+      - JWT_SECRET=educolink_secret_jwt_key_2026
+      - CORS_ORIGINS=http://localhost:5000,http://localhost:5173,http://127.0.0.1:5173,http://127.0.0.1:5000
+      - FRONTEND_APP_URL=http://localhost:5000
+    volumes:
+      - ./backend/data:/app/data
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: educolink-frontend
+    ports:
+      - "5000:5000"
+    environment:
+      - VITE_API_BASE_URL=http://localhost:5001
+    depends_on:
+      - backend
+    restart: unless-stopped
