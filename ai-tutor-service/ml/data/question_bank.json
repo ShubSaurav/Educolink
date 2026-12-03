@@ -1,0 +1,121 @@
+[
+  {
+    "question_id": "qb_arr_1",
+    "concept_slug": "arrays",
+    "subject": "DSA",
+    "difficulty": 1,
+    "prompt": "Find the maximum element and its index in an unsorted array in O(n) time."
+  },
+  {
+    "question_id": "qb_arr_2",
+    "concept_slug": "arrays",
+    "subject": "DSA",
+    "difficulty": 2,
+    "prompt": "Use Two Pointers on a sorted array to find a pair summing to target K."
+  },
+  {
+    "question_id": "qb_sort_1",
+    "concept_slug": "sorted-arrays",
+    "subject": "DSA",
+    "difficulty": 2,
+    "prompt": "Trace Merge Sort splitting [38, 27, 43, 3, 9, 82] and merging sorted halves."
+  },
+  {
+    "question_id": "qb_bs_1",
+    "concept_slug": "binary-search",
+    "subject": "DSA",
+    "difficulty": 2,
+    "prompt": "Trace Binary Search to find target 23 in [4, 8, 12, 16, 23, 38, 56]."
+  },
+  {
+    "question_id": "qb_bs_2",
+    "concept_slug": "binary-search",
+    "subject": "DSA",
+    "difficulty": 3,
+    "prompt": "Find the first and last occurrence of a duplicate value in a sorted array."
+  },
+  {
+    "question_id": "qb_bsa_1",
+    "concept_slug": "binary-search-on-answer",
+    "subject": "DSA",
+    "difficulty": 3,
+    "prompt": "Find floor(sqrt(N)) using Binary Search on Answer without built-in sqrt()."
+  },
+  {
+    "question_id": "qb_bsa_2",
+    "concept_slug": "binary-search-on-answer",
+    "subject": "DSA",
+    "difficulty": 4,
+    "prompt": "Allocate minimum number of pages among M students using binary search on answer space."
+  },
+  {
+    "question_id": "qb_rec_1",
+    "concept_slug": "recursion",
+    "subject": "Programming",
+    "difficulty": 2,
+    "prompt": "Trace factorial(4) showing every push and pop on the recursion call stack."
+  },
+  {
+    "question_id": "qb_cs_1",
+    "concept_slug": "call-stack",
+    "subject": "Programming",
+    "difficulty": 2,
+    "prompt": "Explain why missing a base case leads to stack overflow using stack frames."
+  },
+  {
+    "question_id": "qb_dp_1",
+    "concept_slug": "dynamic-programming",
+    "subject": "DSA",
+    "difficulty": 3,
+    "prompt": "Solve Climbing Stairs using bottom-up tabulation and state recurrence."
+  },
+  {
+    "question_id": "qb_dp_2",
+    "concept_slug": "dynamic-programming",
+    "subject": "DSA",
+    "difficulty": 4,
+    "prompt": "Fill the 2D table for 0/1 Knapsack with weights [2, 3, 4] and capacity 5."
+  },
+  {
+    "question_id": "qb_bfs_1",
+    "concept_slug": "graph-traversal",
+    "subject": "DSA",
+    "difficulty": 3,
+    "prompt": "Run BFS starting from node A and track visited set and queue state."
+  },
+  {
+    "question_id": "qb_oop_1",
+    "concept_slug": "oop-polymorphism",
+    "subject": "OOP",
+    "difficulty": 2,
+    "prompt": "Compare compile-time method overloading with runtime method overriding."
+  },
+  {
+    "question_id": "qb_dbms_1",
+    "concept_slug": "sql-normalization",
+    "subject": "DBMS",
+    "difficulty": 2,
+    "prompt": "Decompose a table with partial and transitive dependencies into 3NF."
+  },
+  {
+    "question_id": "qb_os_1",
+    "concept_slug": "os-deadlock",
+    "subject": "OS",
+    "difficulty": 3,
+    "prompt": "Check whether a resource allocation state has a safe sequence using Banker's Algorithm."
+  },
+  {
+    "question_id": "qb_net_1",
+    "concept_slug": "tcp-handshake",
+    "subject": "Computer Networks",
+    "difficulty": 2,
+    "prompt": "Walk through SYN, SYN-ACK, and ACK sequence/acknowledgment numbers in TCP."
+  },
+  {
+    "question_id": "qb_math_1",
+    "concept_slug": "derivatives",
+    "subject": "Mathematics",
+    "difficulty": 2,
+    "prompt": "Find the equation of the tangent line to f(x) = x^2 + 3x at x = 2."
+  }
+]

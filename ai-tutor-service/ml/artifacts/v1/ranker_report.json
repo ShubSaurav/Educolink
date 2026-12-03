@@ -1,0 +1,10 @@
+{
+  "version_tag": "v1.0.0",
+  "evaluated_at": "2026-12-03T15:26:17.510539+00:00",
+  "ranker_mode": "zpd_prerequisite_spaced_repetition_v1",
+  "xgboost_ranker_gate": "gated_insufficient_real_data (requires >= 1500 ranked impression pairs across >= 40 students)",
+  "precision_at_5": 0.3,
+  "recall_at_5": 0.9167,
+  "map_at_5": 0.9167,
+  "ndcg_at_5": 0.9413
+}

@@ -974,6 +974,43 @@ export default function EducoAssist() {
             </div>
           </div>
         </motion.div>
+
+        <motion.div
+          className="feature-card holo-card feature-card-popout card-educobot"
+          variants={item}
+          role="button"
+          tabIndex={0}
+          onClick={() => navigate('/educoassist/ai-tutor')}
+          onKeyDown={(e) => e.key === 'Enter' && navigate('/educoassist/ai-tutor')}
+          whileHover={{ y: -4, scale: 1.015 }}
+          whileTap={{ scale: 0.985 }}
+        >
+          <div className="card-illustration-blob">
+            <svg viewBox="-50 -50 100 100" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="blob-grad-aitutor" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#574db3" stopOpacity="0.32" />
+                  <stop offset="100%" stopColor="#00685a" stopOpacity="0.05" />
+                </linearGradient>
+              </defs>
+              <path fill="url(#blob-grad-aitutor)" d="M40.2,-51.4C52.1,-43.1,61.6,-30.1,64.9,-15.5C68.1,-0.9,65.2,15.2,57.4,28.7C49.7,42.1,37.2,52.8,22.8,58.5C8.5,64.1,-7.6,64.6,-22.4,59.7C-37.3,54.8,-50.9,44.4,-59,30.8C-67.1,17.2,-69.8,0.4,-65.6,-14.3C-61.5,-29,-50.6,-41.7,-37.9,-49.9C-25.2,-58.1,-10.7,-61.7,3.1,-65.4C16.9,-69.1,28.3,-59.7,40.2,-51.4Z" />
+            </svg>
+          </div>
+          <div className="feature-card-left">
+            <div className="feature-card-icon card-icon-educobot">
+              <IoSparklesOutline />
+            </div>
+            <div className="feature-card-text">
+              <div className="feature-card-title">AI Tutor Companion</div>
+              <div className="feature-card-subtitle">Interactive AI learning with voice, visualization and personalized memory.</div>
+            </div>
+          </div>
+          <div className="feature-card-action">
+            <div className="btn-primary" style={{ pointerEvents: 'none' }}>
+              Open <IoChevronForward style={{ marginLeft: '2px' }} />
+            </div>
+          </div>
+        </motion.div>
       </motion.div>
         </>
       )}

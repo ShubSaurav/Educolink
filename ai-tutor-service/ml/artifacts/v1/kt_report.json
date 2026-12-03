@@ -1,0 +1,38 @@
+{
+  "version_tag": "v1.0.0",
+  "trained_at": "2026-12-03T15:26:17.510038+00:00",
+  "gbdt_algorithm_used": "sklearn_hist_gradient_boosting_mac_fallback",
+  "dataset_contains_only_synthetic_for_benchmark": true,
+  "real_sample_count": 0,
+  "real_student_count": 0,
+  "active_production_model": "bkt_baseline",
+  "gated_status": {
+    "bkt_baseline": "active",
+    "xgboost": "gated_insufficient_real_data (need >= 2000 real interactions & >= 50 real students; current=0/0)",
+    "dkt_pytorch": "gated_research_experiment (need >= 10000 sequential real interactions)"
+  },
+  "bkt_test_metrics": {
+    "roc_auc": 0.6346,
+    "pr_auc": 0.6523,
+    "log_loss": 0.6855,
+    "rmse": 0.4956,
+    "accuracy": 0.5883
+  },
+  "xgboost_test_metrics": {
+    "roc_auc": 0.7261,
+    "pr_auc": 0.7341,
+    "log_loss": 0.6133,
+    "rmse": 0.4598,
+    "accuracy": 0.6667
+  },
+  "feature_columns": [
+    "attempt_idx",
+    "difficulty",
+    "hints_used",
+    "time_spent_sec",
+    "prev_accuracy",
+    "streak",
+    "days_since_last",
+    "prereq_mastery"
+  ]
+}

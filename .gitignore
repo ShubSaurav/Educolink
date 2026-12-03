@@ -8,6 +8,9 @@ backend/dist/
 **/local.env
 venv/
 **/venv/
+**/.venv/
+.pytest_cache/
+ai-tutor-service/data/
 __pycache__/
 **/__pycache__/
 backend/uploads/1789620378603*

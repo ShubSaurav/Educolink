@@ -1,0 +1,58 @@
+{
+  "datasets": {
+    "question_corpus": {
+      "total_samples": 1681,
+      "train": 1176,
+      "val": 252,
+      "test": 253,
+      "hinglish_ratio": 0.195,
+      "dataset_hash": "598435b0a6e58ef7"
+    },
+    "kt_benchmark": {
+      "rows": 3000,
+      "students": 120,
+      "is_synthetic": true
+    },
+    "question_bank_size": 17
+  },
+  "question_classifier": {
+    "intent_model": "tfidf_logistic_regression",
+    "intent_macro_f1": 1.0,
+    "intent_accuracy": 1.0,
+    "subject_model": "tfidf_logistic_regression",
+    "subject_macro_f1": 1.0,
+    "subject_accuracy": 1.0
+  },
+  "knowledge_tracing": {
+    "active_production_model": "bkt_baseline",
+    "gated_status": {
+      "bkt_baseline": "active",
+      "xgboost": "gated_insufficient_real_data (need >= 2000 real interactions & >= 50 real students; current=0/0)",
+      "dkt_pytorch": "gated_research_experiment (need >= 10000 sequential real interactions)"
+    },
+    "bkt_test_metrics": {
+      "roc_auc": 0.6346,
+      "pr_auc": 0.6523,
+      "log_loss": 0.6855,
+      "rmse": 0.4956,
+      "accuracy": 0.5883
+    },
+    "xgboost_test_metrics": {
+      "roc_auc": 0.7261,
+      "pr_auc": 0.7341,
+      "log_loss": 0.6133,
+      "rmse": 0.4598,
+      "accuracy": 0.6667
+    }
+  },
+  "question_ranker": {
+    "version_tag": "v1.0.0",
+    "evaluated_at": "2026-12-03T15:26:17.510539+00:00",
+    "ranker_mode": "zpd_prerequisite_spaced_repetition_v1",
+    "xgboost_ranker_gate": "gated_insufficient_real_data (requires >= 1500 ranked impression pairs across >= 40 students)",
+    "precision_at_5": 0.3,
+    "recall_at_5": 0.9167,
+    "map_at_5": 0.9167,
+    "ndcg_at_5": 0.9413
+  }
+}

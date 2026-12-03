@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import PremiumRoute from './components/PremiumRoute';
@@ -5,6 +6,8 @@ import PremiumAccess from './pages/PremiumAccess';
 import Home from './pages/Home';
 import EducoAssist from './pages/EducoAssist';
 import AvatarChat from './pages/AvatarChat';
+
+const AiTutorCompanion = lazy(() => import('./pages/AiTutorCompanion'));
 import NotesHub from './pages/NotesHub';
 import StudyRoom from './pages/StudyRoom';
 import Whiteboard from './pages/Whiteboard';
@@ -67,6 +70,16 @@ function App() {
                   <Route path="/premium" element={<PremiumAccess />} />
                   <Route path="/educoassist" element={<PremiumRoute><EducoAssist /></PremiumRoute>} />
                   <Route path="/educoassist/avatar" element={<PremiumRoute><AvatarChat /></PremiumRoute>} />
+                  <Route
+                    path="/educoassist/ai-tutor"
+                    element={
+                      <PremiumRoute>
+                        <Suspense fallback={<div className="module-page"><div className="feature-card"><div className="feature-card-title">Loading AI Tutor Companion...</div></div></div>}>
+                          <AiTutorCompanion />
+                        </Suspense>
+                      </PremiumRoute>
+                    }
+                  />
                   <Route path="/study-planner" element={<PremiumRoute><StudyPlanner /></PremiumRoute>} />
                   <Route path="/notes" element={<PremiumRoute><NotesHub /></PremiumRoute>} />
                   <Route path="/study-room" element={<PremiumRoute><StudyRoom /></PremiumRoute>} />
